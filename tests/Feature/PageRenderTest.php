@@ -1,0 +1,62 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Payment;
+use App\Models\Plan;
+use App\Models\Restaurant;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Support\InteractsWithRestaurants;
+use Tests\TestCase;
+
+class PageRenderTest extends TestCase
+{
+    use InteractsWithRestaurants;
+    use RefreshDatabase;
+
+    public function test_admin_stub_pages_render(): void
+    {
+        $this->seedPlans();
+        [$user, $restaurant] = $this->createOwnerWithRestaurant();
+
+        foreach (['admin.menu.index', 'admin.orders.index', 'admin.reports.index'] as $route) {
+            $this->actingAsMember($user, $restaurant)
+                ->get(route($route))
+                ->assertOk();
+        }
+    }
+
+    public function test_platform_pages_render(): void
+    {
+        $this->seedPlans();
+        $admin = User::factory()->create(['is_platform_admin' => true]);
+        Restaurant::factory()->count(2)->create();
+
+        foreach (['platform.restaurants.index', 'platform.subscriptions.index', 'platform.plans.index'] as $route) {
+            $this->actingAs($admin)->get(route($route))->assertOk();
+        }
+    }
+
+    public function test_billing_fake_pay_and_result_pages_render(): void
+    {
+        $this->seedPlans();
+        config(['billing.gateway' => 'fake']);
+        [$user, $restaurant] = $this->createOwnerWithRestaurant();
+        $pro = Plan::where('code', Plan::PRO)->firstOrFail();
+
+        $this->actingAsMember($user, $restaurant)->post(route('billing.checkout'), [
+            'plan_id' => $pro->id,
+        ]);
+
+        $payment = Payment::sole();
+
+        $this->actingAsMember($user, $restaurant)
+            ->get(route('billing.fake-pay', $payment->reference))
+            ->assertOk();
+
+        $this->actingAsMember($user, $restaurant)
+            ->get(route('billing.result', $payment->reference))
+            ->assertOk();
+    }
+}

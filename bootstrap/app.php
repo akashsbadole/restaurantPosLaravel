@@ -1,5 +1,10 @@
 <?php
 
+use App\Http\Middleware\EnforcePlanLimits;
+use App\Http\Middleware\EnsurePlatformAdmin;
+use App\Http\Middleware\EnsureRestaurantMember;
+use App\Http\Middleware\EnsureRole;
+use App\Http\Middleware\SetCurrentBranch;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -12,7 +17,17 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->validateCsrfTokens(except: [
+            'webhooks/*',
+        ]);
+
+        $middleware->alias([
+            'restaurant.member' => EnsureRestaurantMember::class,
+            'platform.admin' => EnsurePlatformAdmin::class,
+            'role' => EnsureRole::class,
+            'branch' => SetCurrentBranch::class,
+            'plan-limit' => EnforcePlanLimits::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

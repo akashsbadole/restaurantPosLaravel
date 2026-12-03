@@ -1,0 +1,46 @@
+<?php
+
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\MenuController;
+use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\PosController;
+use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\UserController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware(['auth', 'restaurant.member', 'branch'])->group(function () {
+    Route::get('/admin', DashboardController::class)->name('admin.dashboard');
+
+    Route::middleware('role:owner,manager')->group(function () {
+        Route::get('/admin/settings', [SettingsController::class, 'edit'])->name('admin.settings');
+        Route::put('/admin/settings', [SettingsController::class, 'update'])->name('admin.settings.update');
+
+        Route::get('/admin/users', [UserController::class, 'index'])->name('admin.users.index');
+        Route::post('/admin/users', [UserController::class, 'store'])->name('admin.users.store');
+        Route::put('/admin/users/{userId}/role', [UserController::class, 'updateRole'])->name('admin.users.role');
+        Route::delete('/admin/users/{userId}', [UserController::class, 'destroy'])->name('admin.users.destroy');
+
+        Route::post('/admin/menu/categories', [MenuController::class, 'storeCategory'])->name('admin.menu.categories.store');
+        Route::put('/admin/menu/categories/{categoryId}', [MenuController::class, 'updateCategory'])->name('admin.menu.categories.update');
+        Route::delete('/admin/menu/categories/{categoryId}', [MenuController::class, 'destroyCategory'])->name('admin.menu.categories.destroy');
+
+        Route::post('/admin/menu/items', [MenuController::class, 'storeItem'])
+            ->middleware('plan-limit:menu_items')
+            ->name('admin.menu.items.store');
+        Route::put('/admin/menu/items/{itemId}', [MenuController::class, 'updateItem'])->name('admin.menu.items.update');
+        Route::delete('/admin/menu/items/{itemId}', [MenuController::class, 'destroyItem'])->name('admin.menu.items.destroy');
+        Route::post('/admin/menu/items/{itemId}/toggle/{field}', [MenuController::class, 'toggleItem'])->name('admin.menu.items.toggle');
+    });
+
+    Route::get('/admin/menu', [MenuController::class, 'index'])->name('admin.menu.index');
+
+    Route::get('/admin/pos', [PosController::class, 'index'])->name('admin.pos.index');
+    Route::post('/admin/pos/orders', [PosController::class, 'store'])->name('admin.pos.orders.store');
+
+    Route::get('/admin/orders', [OrderController::class, 'index'])->name('admin.orders.index');
+    Route::get('/admin/orders/{orderId}', [OrderController::class, 'show'])->name('admin.orders.show');
+    Route::post('/admin/orders/{orderId}/status', [OrderController::class, 'updateStatus'])->name('admin.orders.status');
+
+    Route::get('/admin/reports', [ReportController::class, 'index'])->name('admin.reports.index');
+});

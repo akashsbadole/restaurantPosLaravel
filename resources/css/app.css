@@ -2,8 +2,145 @@
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@plugin '@tailwindcss/forms';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-brand-50: #eef7ff;
+    --color-brand-100: #d9edff;
+    --color-brand-200: #bce0ff;
+    --color-brand-300: #8ecdff;
+    --color-brand-400: #59b0ff;
+    --color-brand-500: #338eff;
+    --color-brand-600: #1b6ef5;
+    --color-brand-700: #1457e1;
+    --color-brand-800: #1747b6;
+    --color-brand-900: #193f8f;
+    --color-brand-950: #142857;
+
+    --color-glass: rgb(255 255 255 / 0.72);
+    --color-glass-strong: rgb(255 255 255 / 0.88);
+    --color-glass-border: rgb(255 255 255 / 0.35);
+    --color-glass-dark: rgb(17 24 39 / 0.66);
+    --color-glass-dark-strong: rgb(17 24 39 / 0.82);
+    --color-glass-dark-border: rgb(255 255 255 / 0.12);
+
+    --radius-glass: 1rem;
 }
+
+@layer base {
+    body {
+        background-color: #0b1220;
+        background-image:
+            radial-gradient(1200px 600px at 10% -10%, rgb(51 142 255 / 0.22), transparent 60%),
+            radial-gradient(900px 500px at 110% 10%, rgb(147 51 234 / 0.18), transparent 55%),
+            radial-gradient(800px 700px at 50% 120%, rgb(16 185 129 / 0.12), transparent 60%),
+            linear-gradient(180deg, #0b1220 0%, #101827 100%);
+        background-attachment: fixed;
+    }
+}
+
+@layer components {
+    .glass-card {
+        background-color: var(--color-glass);
+        border: 1px solid var(--color-glass-border);
+        border-radius: var(--radius-glass);
+        box-shadow: 0 8px 32px rgb(15 23 42 / 0.12);
+        backdrop-filter: blur(14px) saturate(160%);
+        -webkit-backdrop-filter: blur(14px) saturate(160%);
+    }
+
+    .glass-strong {
+        background-color: var(--color-glass-strong);
+        border: 1px solid rgb(255 255 255 / 0.5);
+        border-radius: var(--radius-glass);
+        box-shadow: 0 10px 40px rgb(15 23 42 / 0.16);
+        backdrop-filter: blur(18px) saturate(180%);
+        -webkit-backdrop-filter: blur(18px) saturate(180%);
+    }
+
+    .glass-nav {
+        background-color: rgb(255 255 255 / 0.6);
+        border-bottom: 1px solid rgb(255 255 255 / 0.35);
+        backdrop-filter: blur(16px) saturate(160%);
+        -webkit-backdrop-filter: blur(16px) saturate(160%);
+    }
+
+    .glass-input {
+        background-color: rgb(255 255 255 / 0.75);
+        border: 1px solid rgb(255 255 255 / 0.45);
+        border-radius: 0.75rem;
+        transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+    }
+
+    .glass-input:focus {
+        background-color: rgb(255 255 255 / 0.92);
+        border-color: var(--color-brand-400);
+        outline: none;
+        box-shadow: 0 0 0 4px rgb(51 142 255 / 0.18);
+    }
+
+    .glass-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border-radius: 0.75rem;
+        padding: 0.5rem 1rem;
+        font-weight: 600;
+        transition: transform 120ms ease, box-shadow 150ms ease, background-color 150ms ease;
+    }
+
+    .glass-btn:active {
+        transform: translateY(1px);
+    }
+
+    .glass-btn-primary {
+        background-color: var(--color-brand-600);
+        color: #fff;
+        box-shadow: 0 6px 20px rgb(27 110 245 / 0.35);
+    }
+
+    .glass-btn-primary:hover {
+        background-color: var(--color-brand-500);
+    }
+
+    .glass-btn-ghost {
+        background-color: rgb(255 255 255 / 0.6);
+        border: 1px solid rgb(255 255 255 / 0.5);
+        color: #1f2937;
+    }
+
+    .glass-btn-ghost:hover {
+        background-color: rgb(255 255 255 / 0.85);
+    }
+
+    .glass-sidebar {
+        background-color: rgb(15 23 42 / 0.72);
+        border-right: 1px solid rgb(255 255 255 / 0.1);
+        backdrop-filter: blur(18px) saturate(150%);
+        -webkit-backdrop-filter: blur(18px) saturate(150%);
+    }
+
+    .glass-table thead th {
+        background-color: rgb(255 255 255 / 0.55);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #475569;
+    }
+
+    .glass-table tbody tr {
+        border-top: 1px solid rgb(255 255 255 / 0.45);
+    }
+
+    .glass-table tbody tr:hover {
+        background-color: rgb(255 255 255 / 0.45);
+    }
+}
+
