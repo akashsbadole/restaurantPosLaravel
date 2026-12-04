@@ -18,7 +18,7 @@
             </div>
         @endif
 
-        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 border border-slate-200 rounded-xl">
             @php
                 $cards = [
                     ['label' => __('Current plan'), 'value' => $plan->name, 'sub' => $subscription?->isTrialing() ? __('Trial until :date', ['date' => $subscription->trial_ends_at->format('d M Y')]) : ($subscription?->current_period_ends_at?->format('d M Y') ?? '')],
@@ -31,7 +31,7 @@
             @foreach ($cards as $card)
                 <div class="glass-card p-5">
                     <div class="text-xs font-semibold uppercase tracking-wide text-slate-400">{{ $card['label'] }}</div>
-                    <div class="mt-2 text-2xl font-extrabold text-slate-800">{{ $card['value'] }}</div>
+                    <div class="mt-2 text-2xl font-extrabold text-black">{{ $card['value'] }}</div>
                     <div class="mt-1 text-xs text-slate-500">{{ $card['sub'] }}</div>
                 </div>
             @endforeach
@@ -39,7 +39,7 @@
 
         <div class="grid gap-6 lg:grid-cols-2">
             <div class="glass-card p-6">
-                <h2 class="font-bold text-slate-800">{{ __('Setup checklist') }}</h2>
+                <h2 class="font-bold text-black">{{ __('Setup checklist') }}</h2>
                 <ul class="mt-4 space-y-3">
                     @foreach ($setupChecklist as $item)
                         <li class="flex items-center justify-between gap-3">
@@ -62,16 +62,16 @@
             </div>
 
             <div class="glass-card p-6">
-                <h2 class="font-bold text-slate-800">{{ __('Quick actions') }}</h2>
+                <h2 class="font-bold text-black">{{ __('Quick actions') }}</h2>
                 <div class="mt-4 grid grid-cols-2 gap-3">
-                    <a href="{{ route('admin.menu.index') }}" class="glass-btn glass-btn-ghost">{{ __('Menu') }}</a>
-                    <a href="{{ route('admin.orders.index') }}" class="glass-btn glass-btn-ghost">{{ __('Orders') }}</a>
-                    <a href="{{ route('admin.reports.index') }}" class="glass-btn glass-btn-ghost">{{ __('Reports') }}</a>
+                    <a href="{{ route('admin.menu.index') }}" class="glass-btn glass-btn-blue">{{ __('Menu') }}</a>
+                    <a href="{{ route('admin.orders.index') }}" class="glass-btn glass-btn-blue">{{ __('Orders') }}</a>
+                    <a href="{{ route('admin.reports.index') }}" class="glass-btn glass-btn-blue">{{ __('Reports') }}</a>
                     @if ($canManage)
-                        <a href="{{ route('admin.users.index') }}" class="glass-btn glass-btn-ghost">{{ __('Staff') }}</a>
-                        <a href="{{ route('admin.settings') }}" class="glass-btn glass-btn-ghost">{{ __('Settings') }}</a>
+                        <a href="{{ route('admin.users.index') }}" class="glass-btn glass-btn-blue">{{ __('Staff') }}</a>
+                        <a href="{{ route('admin.settings') }}" class="glass-btn glass-btn-blue">{{ __('Settings') }}</a>
                     @endif
-                    <a href="{{ route('billing.plans') }}" class="glass-btn glass-btn-ghost">{{ __('Billing') }}</a>
+                    <a href="{{ route('billing.plans') }}" class="glass-btn glass-btn-blue">{{ __('Billing') }}</a>
                 </div>
             </div>
         </div>

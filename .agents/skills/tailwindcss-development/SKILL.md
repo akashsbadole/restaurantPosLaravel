@@ -48,7 +48,7 @@ In Tailwind v4, import Tailwind with a regular CSS `@import` statement instead o
 
 ### Replaced utilities
 
-Tailwind v4 removed deprecated utilities. Use the replacements shown below. For opacity, drop the `*-opacity-*` class and append the value as a modifier on the existing color: `bg-blue-500 bg-opacity-50` becomes `bg-blue-500/50`, `text-white text-opacity-75` becomes `text-white/75`.
+Tailwind v4 removed deprecated utilities. Use the replacements shown below. For opacity, drop the `*-opacity-*` class and append the value as a modifier on the existing color: `bg-blue-500 bg-opacity-50` becomes `bg-blue-500/50`, `text-black text-opacity-75` becomes `text-black/75`.
 
 | Deprecated | Replacement |
 |------------|-------------|
@@ -82,7 +82,7 @@ If existing pages and components support dark mode, new pages and components mus
 
 <!-- Dark Mode -->
 ```html
-<div class="bg-white dark:bg-gray-900 text-gray-900 dark:text-white">
+<div class="bg-white dark:bg-gray-900 text-gray-900 dark:text-black">
     Content adapts to color scheme
 </div>
 ```

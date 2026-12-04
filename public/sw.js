@@ -1,4 +1,4 @@
-const CACHE = 'restoflow-v1';
+const CACHE = 'Appixen -v1';
 const ASSETS = ['/', '/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', (event) => {

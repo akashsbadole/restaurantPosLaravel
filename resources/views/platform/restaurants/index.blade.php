@@ -11,10 +11,10 @@
             <form method="GET" action="{{ route('platform.restaurants.index') }}" class="flex gap-2">
                 <input type="text" name="q" value="{{ $q }}" placeholder="{{ __('Search name or slug…') }}"
                        class="glass-input flex-1 border-gray-300 text-sm">
-                <button type="submit" class="glass-btn glass-btn-ghost">{{ __('Search') }}</button>
+                <button type="submit" class="glass-btn glass-btn-blue">{{ __('Search') }}</button>
             </form>
 
-            <table class="glass-table mt-4 w-full min-w-[720px] text-sm">
+            <table class="glass-table mt-4 w-full min-w-[720px] text-sm border border-blue-500 rounded-md">
                 <thead>
                     <tr>
                         <th class="px-3 py-2 text-start">{{ __('Restaurant') }}</th>

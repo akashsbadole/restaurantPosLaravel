@@ -1,6 +1,6 @@
 {
-    "name": "RestoFlow — Restaurant Operations",
-    "short_name": "RestoFlow",
+    "name": "Appixen  — Restaurant Operations",
+    "short_name": "Appixen ",
     "description": "POS, kitchen display, inventory and QR menus for restaurants.",
     "start_url": "/admin",
     "scope": "/",

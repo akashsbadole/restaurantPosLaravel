@@ -27,7 +27,7 @@
         </div>
 
         <div class="glass-card overflow-x-auto p-5">
-            <table class="glass-table w-full min-w-[720px] text-sm">
+            <table class="glass-table w-full min-w-[720px] text-sm border border-blue-500 rounded-md">
                 <thead>
                     <tr>
                         <th class="px-3 py-2 text-start">{{ __('Order') }}</th>

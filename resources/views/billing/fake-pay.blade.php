@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h1 class="text-lg font-bold text-slate-800">{{ __('Simulate payment (test mode)') }}</h1>
+        <h1 class="text-lg font-bold text-black">{{ __('Simulate payment (test mode)') }}</h1>
         <p class="text-sm text-slate-500">{{ __('The fake gateway is active — no real money moves.') }}</p>
     </x-slot>
 
@@ -29,7 +29,7 @@
                 <input type="hidden" name="reference" value="{{ $payment->reference }}">
                 <input type="hidden" name="token" value="{{ $token }}">
                 <input type="hidden" name="decision" value="failed">
-                <button type="submit" class="glass-btn glass-btn-ghost w-full">{{ __('Simulate failed payment') }}</button>
+                <button type="submit" class="glass-btn glass-btn-blue w-full">{{ __('Simulate failed payment') }}</button>
             </form>
         </div>
 

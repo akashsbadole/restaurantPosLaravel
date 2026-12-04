@@ -1,3 +1,3 @@
-<button {{ $attributes->merge(['type' => 'submit', 'class' => 'glass-btn glass-btn-primary inline-flex items-center px-4 py-2 text-xs font-semibold uppercase tracking-widest']) }}>
+<button {{ $attributes->merge(['type' => 'submit', 'class' => 'glass-btn glass-btn-primary inline-flex items-center px-4 py-2 text-xs font-semibold uppercase tracking-widest p-2 border border-blue-500 rounded-md']) }}>
     {{ $slot }}
 </button>

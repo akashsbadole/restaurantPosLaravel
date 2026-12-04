@@ -4,68 +4,107 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
-        <meta name="theme-color" content="#0b1220">
 
         <title>{{ $title ?? config('app.name', 'Laravel') }}</title>
 
         <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet">
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased text-slate-800">
-        <div class="flex min-h-screen">
-            <div x-data="{ sidebarOpen: false }" class="fixed inset-0 z-40 lg:hidden" :class="sidebarOpen ? '' : 'hidden'">
-                <div class="absolute inset-0 bg-slate-950/50" @click="sidebarOpen = false"></div>
-                <aside class="glass-sidebar relative h-full w-64 p-4 text-slate-100">
-                    @include('layouts.sidebar')
-                </aside>
-            </div>
+    <body class="font-sans antialiased bg-white">
 
-            <aside class="glass-sidebar hidden w-64 shrink-0 flex-col p-4 text-slate-100 lg:flex">
+    <div class="flex min-h-screen">
+
+        <div x-data="{ sidebarOpen: false }" class="fixed inset-0 z-40 lg:hidden" :class="sidebarOpen ? '' : 'hidden'">
+            <div class="absolute inset-0" @click="sidebarOpen = false"></div>
+            <aside class="relative h-full w-64 p-4 text-slate-800">
                 @include('layouts.sidebar')
             </aside>
-
-            <div class="flex min-w-0 flex-1 flex-col">
-                <header class="glass-nav sticky top-0 z-30 flex h-16 items-center justify-between px-4 sm:px-6">
-                    <div class="flex items-center gap-3">
-                        <button @click="$data.sidebarOpen = ! $data.sidebarOpen" class="glass-btn glass-btn-ghost !p-2 lg:hidden">
-                            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                            </svg>
-                        </button>
-                        <div class="text-sm font-semibold text-slate-600">
-                            {{ request()->routeIs('platform.*') ? __('Platform Console') : __('Restaurant Admin') }}
-                        </div>
-                    </div>
-
-                    <div class="flex items-center gap-2">
-                        <a href="{{ route('dashboard') }}" class="glass-btn glass-btn-ghost text-sm">{{ __('Back to app') }}</a>
-                        <x-dropdown align="right" width="48">
-                            <x-slot name="trigger">
-                                <button class="glass-btn glass-btn-ghost text-sm">
-                                    <span>{{ Auth::user()->name }}</span>
-                                </button>
-                            </x-slot>
-                            <x-slot name="content">
-                                <x-dropdown-link :href="route('profile.edit')">{{ __('Profile') }}</x-dropdown-link>
-                                <form method="POST" action="{{ route('logout') }}">
-                                    @csrf
-                                    <x-dropdown-link :href="route('logout')"
-                                            onclick="event.preventDefault(); this.closest('form').submit();">
-                                        {{ __('Log Out') }}
-                                    </x-dropdown-link>
-                                </form>
-                            </x-slot>
-                        </x-dropdown>
-                    </div>
-                </header>
-
-                <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8">
-                    {{ $slot }}
-                </main>
-            </div>
         </div>
+
+        <aside class="hidden w-64 shrink-0 flex-col p-4 text-slate-800 lg:flex">
+            @include('layouts.sidebar')
+        </aside>
+
+        <div class="flex min-w-0 flex-1 flex-col">
+            <header class="bg-white border-b border-slate-200 sticky top-0 z-30 flex h-16 items-center justify-between px-4 sm:px-6">
+                <div class="flex items-center gap-3">
+                    <button @click="$data.sidebarOpen = ! $data.sidebarOpen" class="p-2 lg:hidden" aria-label="Toggle sidebar">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                    <div class="text-sm font-semibold">
+                        {{ request()->routeIs('platform.*') ? __('Platform Console') : __('Restaurant Admin') }}
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <a href="{{ route('dashboard') }}" class="text-sm text-blue-500 hover:text-blue-600 p-2 border border-blue-500 rounded-md">{{ __('Back to app') }}</a>
+
+                    @php($unreadNotifications = Auth::user()->unreadNotifications()->latest()->limit(8)->get())
+                    <x-dropdown align="right" width="w-80">
+                        <x-slot name="trigger">
+                            <button class="relative p-2" aria-label="{{ __('Notifications') }}>
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                                </svg>
+                            </button>
+                        </x-slot>
+                        <x-slot name="content">
+                            <div class="flex items-center justify-between px-4 py-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                <span>{{ __('Notifications') }}</span>
+                                @if ($unreadNotifications->isNotEmpty())
+                                    <form method="POST" action="{{ route('admin.notifications.readAll') }}">
+                                        @csrf
+                                        <button type="submit" class="text-slate-600 hover:underline normal-case">{{ __('Mark all read') }}</button>
+                                    </form>
+                                @endif
+                            </div>
+                            @forelse ($unreadNotifications as $notification)
+                                <form method="POST" action="{{ route('admin.notifications.read', $notification->id) }}">
+                                    @csrf
+                                    <input type="hidden" name="redirect" value="{{ $notification->data['url'] ?? '/admin' }}">
+                                    <button type="submit" class="w-full px-4 py-2.5 text-start">
+                                        <div class="text-sm font-medium">{{ $notification->data['title'] ?? __('Notification') }}</div>
+                                        @if (! empty($notification->data['body']))
+                                            <div class="mt-0.5 text-xs text-slate-400">{{ $notification->data['body'] }}</div>
+                                        @endif
+                                        <div class="mt-0.5 text-[11px] text-slate-400">{{ $notification->created_at->diffForHumans() }}</div>
+                                    </button>
+                                </form>
+                            @empty
+                                <div class="px-4 py-3 text-sm text-slate-500">{{ __('No unread notifications.') }}</div>
+                            @endforelse
+                        </x-slot>
+                    </x-dropdown>
+
+                    <x-dropdown align="right" width="48">
+                        <x-slot name="trigger">
+                            <button class="text-sm underline text-blue-500 hover:text-blue-600s" aria-label="{{ __('Account menu') }}">
+                                <span>{{ Auth::user()->name }}</span>
+                            </button>
+                        </x-slot>
+                        <x-slot name="content">
+                            <x-dropdown-link :href="route('profile.edit')">{{ __('Profile') }}</x-dropdown-link>
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <x-dropdown-link :href="route('logout')"
+                                        onclick="event.preventDefault(); this.closest('form').submit();">
+                                    {{ __('Log Out') }}
+                                </form>
+                            </x-dropdown-link>
+                        </x-slot>
+                    </x-dropdown>
+                </div>
+            </header>
+
+            <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+                {{ $slot }}
+            </main>
+        </div>
+    </div>
     </body>
 </html>

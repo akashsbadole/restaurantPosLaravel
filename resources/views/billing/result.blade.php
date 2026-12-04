@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h1 class="text-lg font-bold text-slate-800">{{ __('Payment result') }}</h1>
+        <h1 class="text-lg font-bold text-black">{{ __('Payment result') }}</h1>
     </x-slot>
 
     <div class="glass-card mx-auto max-w-md p-8 text-center">
@@ -10,7 +10,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                 </svg>
             </div>
-            <h2 class="mt-4 text-xl font-bold text-slate-800">{{ __('Payment successful!') }}</h2>
+            <h2 class="mt-4 text-xl font-bold text-black">{{ __('Payment successful!') }}</h2>
             <p class="mt-2 text-sm text-slate-500">
                 {{ __('Your :plan plan is now active until :date.', ['plan' => $plan?->name, 'date' => optional($payment->subscription?->current_period_ends_at)->format('d M Y') ?? '—']) }}
             </p>
@@ -20,7 +20,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>
             </div>
-            <h2 class="mt-4 text-xl font-bold text-slate-800">{{ __('Payment failed') }}</h2>
+            <h2 class="mt-4 text-xl font-bold text-black">{{ __('Payment failed') }}</h2>
             <p class="mt-2 text-sm text-slate-500">{{ __('No charge was made. Please try again.') }}</p>
         @endif
 

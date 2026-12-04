@@ -22,7 +22,12 @@ class UpdateSettingsRequest extends FormRequest
             'currency' => ['required', 'string', 'size:3'],
             'tax_mode' => ['required', 'in:inclusive,exclusive'],
             'tax_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
-            'whatsapp_number' => ['nullable', 'string', 'max:32', 'regex:/^[0-9+\-\s()]*$/'],
+            'tax_regime' => ['required', 'in:gst_intra,gst_inter,vat,none'],
+            'gstin' => ['nullable', 'string', 'max:15', 'regex:/^[0-9A-Z]{15}$/'],
+            'upi_id' => ['nullable', 'string', 'max:128'],
+            'upi_name' => ['nullable', 'string', 'max:120'],
+            'receipt_address' => ['nullable', 'string', 'max:500'],
+            'receipt_phone' => ['nullable', 'string', 'max:30'],
             'receipt_footer' => ['nullable', 'string', 'max:500'],
         ];
     }

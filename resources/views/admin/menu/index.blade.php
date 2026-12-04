@@ -27,7 +27,7 @@
             <div class="grid gap-6 lg:grid-cols-[320px_1fr]">
                 <div class="space-y-6">
                     <div class="glass-card p-5" x-data="{ open: false }">
-                        <button type="button" @click="open = ! open" class="flex w-full items-center justify-between font-bold text-slate-800">
+                        <button type="button" @click="open = ! open" class="flex w-full items-center justify-between font-bold text-black">
                             {{ __('Add category') }}
                             <span class="text-brand-600" x-text="open ? '−' : '+'"></span>
                         </button>
@@ -40,7 +40,7 @@
                     </div>
 
                     <div class="glass-card p-5" x-data="{ open: false }">
-                        <button type="button" @click="open = ! open" class="flex w-full items-center justify-between font-bold text-slate-800">
+                        <button type="button" @click="open = ! open" class="flex w-full items-center justify-between font-bold text-black">
                             {{ __('Add menu item') }}
                             <span class="text-brand-600" x-text="open ? '−' : '+'"></span>
                         </button>
@@ -91,7 +91,7 @@
                                         <button type="button" @click="editing = false" class="glass-btn glass-btn-ghost !py-1.5 text-xs">{{ __('Cancel') }}</button>
                                     </form>
                                 @endif
-                                <h2 @if($canManage) x-show="! editing" @endif class="font-bold text-slate-800">
+                                <h2 @if($canManage) x-show="! editing" @endif class="font-bold text-black">
                                     {{ $category->name }}
                                     <span class="ml-1 text-xs font-normal text-slate-400">{{ $category->items->count() }} {{ __('items') }}</span>
                                 </h2>
@@ -107,7 +107,7 @@
                                 @endif
                             </div>
 
-                            <table class="glass-table mt-4 w-full text-sm">
+                            <table class="glass-table mt-4 w-full text-sm border border-blue-500 rounded-md">
                                 <thead>
                                     <tr>
                                         <th class="px-3 py-2 text-start">{{ __('Item') }}</th>
@@ -145,7 +145,7 @@
                                                         </div>
                                                         <div class="flex gap-2">
                                                             <x-primary-button class="!py-1.5 text-xs">{{ __('Save') }}</x-primary-button>
-                                                            <button type="button" @click="editing = false" class="glass-btn glass-btn-ghost !py-1.5 text-xs">{{ __('Cancel') }}</button>
+<button type="button" @click="editing = false" class="glass-btn glass-btn-blue !py-1.5 text-xs">{{ __('Cancel') }}</button>
                                                         </div>
                                                     </form>
                                                 @endif
@@ -206,7 +206,7 @@
 
                     @if ($uncategorized->isNotEmpty())
                         <div class="glass-card p-5">
-                            <h2 class="font-bold text-slate-800">{{ __('Uncategorized') }}</h2>
+                            <h2 class="font-bold text-black">{{ __('Uncategorized') }}</h2>
                             <ul class="mt-3 space-y-2">
                                 @foreach ($uncategorized as $item)
                                     <li class="flex items-center justify-between text-sm">
@@ -226,7 +226,7 @@
             <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
                 @forelse ($categories as $category)
                     <div class="glass-card p-5">
-                        <h2 class="font-bold text-slate-800">{{ $category->name }}</h2>
+                        <h2 class="font-bold text-black">{{ $category->name }}</h2>
                         <ul class="mt-3 divide-y divide-white/40">
                             @foreach ($category->items as $item)
                                 <li class="flex items-center justify-between gap-3 py-2 text-sm">

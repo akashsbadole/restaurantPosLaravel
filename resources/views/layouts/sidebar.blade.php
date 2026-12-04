@@ -10,7 +10,10 @@
         ['route' => 'admin.dashboard', 'label' => __('Dashboard'), 'icon' => 'M3 12l9-9 9 9M5 10v10a1 1 0 001 1h5m-6-1v-4h4v4m-4 0h4m2-1v4h4a1 1 0 001-1v-4m-4 4h4m0 0v-4'],
         ['route' => 'admin.menu.index', 'label' => __('Menu'), 'icon' => 'M4 6h16M4 12h16M4 18h16'],
         ['route' => 'admin.pos.index', 'label' => __('POS'), 'icon' => 'M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.3 4.6a1 1 0 00.9 1.4H17M10 21a1 1 0 100-2 1 1 0 000 2zm7 0a1 1 0 100-2 1 1 0 000 2z'],
-        ['route' => 'admin.orders.index', 'label' => __('Orders'), 'icon' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2'],
+        ['route' => 'admin.kitchen.index', 'label' => __('Kitchen'), 'icon' => 'M12 8.4V21m0-12.6L8.4 4.8M12 8.4l3.6-3.6M12 8.4V2m-7 10.5V21m0-12.5L1.5 4.7M5 12.5V2m14 10.5V21m0-12.5L16.5 4.7M19 12.5V2M2 16.5h20'],
+        ['route' => 'admin.inventory.index', 'label' => __('Inventory'), 'icon' => 'M14 2H6a2 2 0 01-2-2H2v20h20a2 2 0 012-2H14m0 0H2v-2a2 2 0 012-2h16a2 2 0 012 2v2z'],
+        ['route' => 'admin.qr-menu.index', 'label' => __('QR Menu'), 'icon' => 'M8 8a4 4 0 00-4 4v4a4 4 0 004 4h4a4 4 0 004-4v-4a4 4 0 00-4-4H8zM2 4.25a1.75 1.75 0 011.75-1.75h16a1.75 1.75 0 011.75 1.75v15.5a1.75 1.75 0 01-1.75 1.75h-16a1.75 1.75 0 01-1.75-1.75V4.25zM8 8a2 2 0 00-2 2v4a2 2 0 002 2h4a2 2 0 002-2v-4a2 2 0 00-2-2H8zM4.25 8a1.75 1.75 0 01-1.75-1.75v16a1.75 1.75 0 011.75 1.75h15.5a1.75 1.75 0 011.75 1.75v-16a1.75 1.75 0 01-1.75-1.75H4.25z'],
+        ['route' => 'admin.orders.index', 'label' => __('Orders'), 'icon' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 012-2M9 5a2 2 0 012-2h2a2 2 0 012-2'],
         ['route' => 'admin.reports.index', 'label' => __('Reports'), 'icon' => 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z'],
     ];
 
@@ -33,20 +36,16 @@
 @endphp
 
 <div class="flex h-16 items-center gap-2 px-2">
-    <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white shadow-lg shadow-brand-600/40 font-bold">
+    <span class="inline-flex h-9 w-9 items-center justify-center rounded-md bg-slate-100 text-slate-600 font-bold">
         {{ mb_strtoupper(mb_substr(config('app.name', 'L'), 0, 1)) }}
     </span>
-    <span class="font-bold text-white">{{ config('app.name') }}</span>
+    <span class="font-bold text-slate-800">{{ config('app.name') }}</span>
 </div>
 
 <nav class="mt-4 flex-1 space-y-1">
     @foreach ($nav as $item)
         <a href="{{ route($item['route']) }}"
-           @class([
-               'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition',
-               'bg-brand-600/80 text-white shadow-lg shadow-brand-600/30' => request()->routeIs($item['route']),
-               'text-slate-300 hover:bg-white/10 hover:text-white' => ! request()->routeIs($item['route']),
-           ])>
+           class="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors text-blue-500 hover:text-blue-600">
             <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}" />
             </svg>
@@ -56,7 +55,7 @@
 
     @if ($isPlatform)
         <a href="{{ route('admin.dashboard') }}"
-           class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-400 transition hover:bg-white/10 hover:text-white">
+           class="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-blue-500 hover:text-blue-600">
             <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M11 17l-5-5 5-5m6 10l5-5-5-5" />
             </svg>
@@ -65,7 +64,7 @@
     @endif
 </nav>
 
-<div class="mt-4 rounded-xl bg-white/5 p-3 text-xs text-slate-400">
+<div class="mt-4 rounded-md bg-slate-50 p-3 text-xs text-slate-500">
     {{ __('Signed in as') }}
-    <div class="mt-1 truncate font-medium text-slate-200">{{ Auth::user()->email }}</div>
+    <div class="mt-1 truncate font-medium text-slate-400">{{ Auth::user()->email }}</div>
 </div>

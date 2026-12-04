@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\InventoryStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -45,8 +46,31 @@ class MenuItem extends Model
         return $this->hasMany(OrderItem::class);
     }
 
+    public function inventory(): BelongsTo
+    {
+        return $this->belongsTo(Inventory::class);
+    }
+
     public function isOrderable(): bool
     {
         return $this->is_available && ! $this->is_sold_out;
+    }
+
+    public function getStockStatusAttribute(): string
+    {
+        $inventory = $this->inventory;
+        if (! $inventory) {
+            return InventoryStatus::OutOfStock->label;
+        }
+
+        if ($inventory->quantity <= 0) {
+            return InventoryStatus::OutOfStock->label;
+        }
+
+        if ($inventory->quantity <= $inventory->reorder_point) {
+            return InventoryStatus::LowStock->label;
+        }
+
+        return InventoryStatus::InStock->label;
     }
 }

@@ -3,7 +3,7 @@
         @forelse ($plans as $plan)
             <div class="glass-card p-6">
                 <div class="flex items-baseline justify-between gap-2">
-                    <h2 class="font-bold text-slate-800">{{ $plan->name }}</h2>
+                    <h2 class="font-bold text-black">{{ $plan->name }}</h2>
                     <span class="text-xs font-semibold text-slate-400">{{ $plan->code }}</span>
                 </div>
                 <p class="mt-1 text-sm text-slate-500">{{ $plan->description }}</p>

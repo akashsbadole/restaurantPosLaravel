@@ -12,7 +12,7 @@
         @endif
 
         <div class="glass-card max-w-3xl p-6">
-            <h2 class="font-bold text-slate-800">{{ __('Add a team member') }}</h2>
+            <h2 class="font-bold text-black">{{ __('Add a team member') }}</h2>
             <p class="mt-1 text-sm text-slate-500">{{ __('Invite by email — new members receive a temporary password.') }}</p>
 
             <form method="POST" action="{{ route('admin.users.store') }}" class="mt-4 grid gap-4 sm:grid-cols-[1fr_auto_auto]">
@@ -40,9 +40,9 @@
         </div>
 
         <div class="glass-card overflow-x-auto p-6">
-            <h2 class="font-bold text-slate-800">{{ __('Team') }}</h2>
+            <h2 class="font-bold text-black">{{ __('Team') }}</h2>
 
-            <table class="glass-table mt-4 w-full min-w-[560px] text-sm">
+            <table class="glass-table mt-4 w-full min-w-[560px] text-sm border border-blue-500 rounded-md">
                 <thead>
                     <tr>
                         <th class="px-3 py-2 text-start">{{ __('Name') }}</th>

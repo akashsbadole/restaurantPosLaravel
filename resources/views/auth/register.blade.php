@@ -1,5 +1,5 @@
 <x-guest-layout>
-    <h1 class="text-xl font-bold text-slate-800">{{ __('Create your account') }}</h1>
+    <h1 class="text-xl font-bold text-black">{{ __('Create your account') }}</h1>
     <p class="mt-1 text-sm text-slate-500">{{ __('Start your 14-day free trial — no card required.') }}</p>
 
     <form method="POST" action="{{ route('register') }}" class="mt-6">

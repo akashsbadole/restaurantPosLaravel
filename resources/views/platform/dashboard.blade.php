@@ -6,7 +6,7 @@
             </div>
         @endif
 
-        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 border border-slate-200 rounded-xl">
             @php
                 $cards = [
                     ['label' => __('Restaurants'), 'value' => $restaurantCount],
@@ -20,15 +20,15 @@
             @foreach ($cards as $card)
                 <div class="glass-card p-5">
                     <div class="text-xs font-semibold uppercase tracking-wide text-slate-400">{{ $card['label'] }}</div>
-                    <div class="mt-2 text-2xl font-extrabold text-slate-800">{{ $card['value'] }}</div>
+                    <div class="mt-2 text-2xl font-extrabold text-black">{{ $card['value'] }}</div>
                 </div>
             @endforeach
         </div>
 
-        <div class="grid gap-6 lg:grid-cols-2">
+        <div class="grid gap-6 lg:grid-cols-2 border border-slate-200 rounded-xl p-4">
             <div class="glass-card overflow-x-auto p-6">
-                <h2 class="font-bold text-slate-800">{{ __('Latest restaurants') }}</h2>
-                <table class="glass-table mt-4 w-full text-sm">
+                <h2 class="font-bold text-black">{{ __('Latest restaurants') }}</h2>
+                <table class="glass-table mt-4 w-full text-sm border border-blue-500 rounded-md">
                     <thead>
                         <tr>
                             <th class="px-3 py-2 text-start">{{ __('Name') }}</th>
@@ -57,8 +57,8 @@
             </div>
 
             <div class="glass-card overflow-x-auto p-6">
-                <h2 class="font-bold text-slate-800">{{ __('Latest payments') }}</h2>
-                <table class="glass-table mt-4 w-full text-sm">
+                <h2 class="font-bold text-black">{{ __('Latest payments') }}</h2>
+                <table class="glass-table mt-4 w-full text-sm border border-blue-500 rounded-md">
                     <thead>
                         <tr>
                             <th class="px-3 py-2 text-start">{{ __('Restaurant') }}</th>

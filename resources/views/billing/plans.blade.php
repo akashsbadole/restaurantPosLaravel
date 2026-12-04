@@ -2,7 +2,7 @@
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-                <h1 class="text-lg font-bold text-slate-800">{{ __('Plans & billing') }}</h1>
+                <h1 class="text-lg font-bold text-black">{{ __('Plans & billing') }}</h1>
                 <p class="text-sm text-slate-500">{{ __('14-day free trial on Business. Switch or cancel anytime.') }}</p>
             </div>
 
@@ -35,12 +35,12 @@
                 'ring-2 ring-brand-500' => $isCurrent,
             ])>
                 @if ($plan->code === 'pro')
-                    <span class="absolute -top-3 end-4 rounded-full bg-brand-600 px-3 py-0.5 text-xs font-bold text-white shadow-lg shadow-brand-600/40">
+                    <span class="absolute -top-3 end-4 rounded-full bg-brand-600 px-3 py-0.5 text-xs font-bold text-black shadow-lg shadow-brand-600/40">
                         {{ __('Popular') }}
                     </span>
                 @endif
 
-                <h2 class="text-xl font-bold text-slate-800">{{ $plan->name }}</h2>
+                <h2 class="text-xl font-bold text-black">{{ $plan->name }}</h2>
                 <p class="mt-1 text-sm text-slate-500">{{ $plan->description }}</p>
 
                 <div class="mt-4 text-3xl font-extrabold text-slate-900">
@@ -69,11 +69,11 @@
 
                 <div class="mt-6">
                     @if ($isCurrent)
-                        <span class="glass-btn glass-btn-ghost w-full cursor-default opacity-70">{{ __('Current plan') }}</span>
+                        <span class="glass-btn glass-btn-blue w-full cursor-default opacity-70">{{ __('Current plan') }}</span>
                     @elseif ($isFree)
                         <form method="POST" action="{{ route('billing.choose', $plan) }}">
                             @csrf
-                            <button type="submit" class="glass-btn glass-btn-ghost w-full">{{ __('Switch to Free') }}</button>
+                            <button type="submit" class="glass-btn glass-btn-blue w-full">{{ __('Switch to Free') }}</button>
                         </form>
                     @else
                         <form method="POST" action="{{ route('billing.checkout') }}">

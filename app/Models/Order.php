@@ -62,4 +62,9 @@ class Order extends Model
     {
         return in_array($this->status, [OrderStatus::Completed, OrderStatus::Cancelled], true);
     }
+
+    public static function sole(): static
+    {
+        return static::latest('created_at')->first();
+    }
 }

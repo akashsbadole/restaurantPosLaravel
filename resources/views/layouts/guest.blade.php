@@ -18,10 +18,10 @@
         <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 px-4">
             <div class="flex flex-col items-center gap-3 mb-6 text-center">
                 <a href="/" class="flex items-center gap-3">
-                    <span class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-lg shadow-brand-600/40 text-xl font-bold">
+                    <span class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-600 text-black shadow-lg shadow-brand-600/40 text-xl font-bold">
                         {{ mb_strtoupper(mb_substr(config('app.name', 'L'), 0, 1)) }}
                     </span>
-                    <span class="text-2xl font-bold text-white drop-shadow">{{ config('app.name', 'Laravel') }}</span>
+                    <span class="text-2xl font-bold text-black drop-shadow">{{ config('app.name', 'Laravel') }}</span>
                 </a>
                 <p class="text-sm text-slate-300">Restaurant operations, made simple.</p>
             </div>

@@ -1,13 +1,13 @@
 <x-app-layout>
     <x-slot name="header">
-        <h1 class="text-lg font-bold text-slate-800">{{ __('Checkout') }}</h1>
+        <h1 class="text-lg font-bold text-black">{{ __('Checkout') }}</h1>
         <p class="text-sm text-slate-500">
             {{ __('Paying for :plan — :amount', ['plan' => $plan->name, 'amount' => number_format($plan->price_paise / 100, 0).' '.$plan->currency]) }}
         </p>
     </x-slot>
 
     <div class="glass-card mx-auto max-w-lg p-6 text-center">
-        <h2 class="text-xl font-bold text-slate-800">{{ __('Complete your payment') }}</h2>
+        <h2 class="text-xl font-bold text-black">{{ __('Complete your payment') }}</h2>
         <p class="mt-2 text-sm text-slate-500">
             {{ __('You will be redirected to :gateway to finish securely.', ['gateway' => ucfirst($gateway)]) }}
         </p>

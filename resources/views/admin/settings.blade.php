@@ -10,7 +10,7 @@
             @csrf
             @method('PUT')
 
-            <h2 class="font-bold text-slate-800">{{ __('Restaurant profile') }}</h2>
+            <h2 class="font-bold text-black">{{ __('Restaurant profile') }}</h2>
 
             <div class="mt-4 grid gap-4 sm:grid-cols-2">
                 <div>
@@ -51,9 +51,53 @@
                     <p class="mt-1 text-xs text-slate-500">{{ __('Applied to POS orders. Leave empty for no tax.') }}</p>
                     <x-input-error :messages="$errors->get('tax_rate')" class="mt-2" />
                 </div>
+
+                <div>
+                    <x-input-label for="tax_regime" :value="__('Tax regime')" />
+                    <select id="tax_regime" name="tax_regime" class="mt-1 block w-full glass-input border-gray-300" required>
+                        @foreach(['gst_intra' => __('GST intra-state (CGST + SGST)'), 'gst_inter' => __('GST inter-state (IGST)'), 'vat' => __('VAT'), 'none' => __('No tax')] as $value => $label)
+                            <option value="{{ $value }}" @selected(old('tax_regime', $restaurant->setting('tax_regime')) === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    <x-input-error :messages="$errors->get('tax_regime')" class="mt-2" />
+                </div>
+
+                <div>
+                    <x-input-label for="gstin" :value="__('GSTIN')"/>
+                    <x-text-input id="gstin" name="gstin" class="mt-1 block w-full glass-input" :value="old('gstin', $restaurant->setting('gstin'))" maxlength="15" placeholder="22ABCDE1234F1Z5" />
+                    <p class="mt-1 text-xs text-slate-500">{{ __('15-digit GSTIN. Example: 22ABCDE1234F1Z5') }}</p>
+                    <x-input-error :messages="$errors->get('gstin')" class="mt-2" />
+                </div>
+
+                <div>
+                    <x-input-label for="upi_id" :value="__('UPI ID (VPA)')"/>
+                    <x-text-input id="upi_id" name="upi_id" class="mt-1 block w-full glass-input" :value="old('upi_id', $restaurant->setting('upi_id'))" placeholder="yourname@upi" />
+                    <p class="mt-1 text-xs text-slate-500">{{ __('e.g. restorantname@upi') }}</p>
+                    <x-input-error :messages="$errors->get('upi_id')" class="mt-2" />
+                </div>
+
+                <div>
+                    <x-input-label for="upi_name" :value="__('UPI Payee Name')"/>
+                    <x-text-input id="upi_name" name="upi_name" class="mt-1 block w-full glass-input" :value="old('upi_name', $restaurant->setting('upi_name'))" placeholder="{{ $restaurant->name }}" />
+                    <p class="mt-1 text-xs text-slate-500">{{ __('Displayed on the receipt UPI QR') }}</p>
+                    <x-input-error :messages="$errors->get('upi_name')" class="mt-2" />
+                </div>
+
+                <div>
+                    <x-input-label for="receipt_address" :value="__('Receipt address')"/>
+                    <x-text-input id="receipt_address" name="receipt_address" class="mt-1 block w-full glass-input" :value="old('receipt_address', $restaurant->setting('receipt_address'))" />
+                    <x-input-error :messages="$errors->get('receipt_address')" class="mt-2" />
+                </div>
+
+                <div>
+                    <x-input-label for="receipt_phone" :value="__('Receipt phone')"/>
+                    <x-text-input id="receipt_phone" name="receipt_phone" class="mt-1 block w-full glass-input" :value="old('receipt_phone', $restaurant->setting('receipt_phone'))" placeholder="+919876543210" />
+                    <p class="mt-1 text-xs text-slate-500">{{ __('Displayed on the receipt') }}</p>
+                    <x-input-error :messages="$errors->get('receipt_phone')" class="mt-2" />
+                </div>
             </div>
 
-            <h2 class="mt-8 font-bold text-slate-800">{{ __('Guest orders') }}</h2>
+            <h2 class="mt-8 font-bold text-black">{{ __('Guest orders') }}</h2>
 
             <div class="mt-4 grid gap-4 sm:grid-cols-2">
                 <div>

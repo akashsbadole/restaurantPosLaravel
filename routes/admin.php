@@ -1,9 +1,13 @@
 <?php
 
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\InventoryController;
+use App\Http\Controllers\Admin\KitchenController;
 use App\Http\Controllers\Admin\MenuController;
+use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\PosController;
+use App\Http\Controllers\Admin\QrMenuController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserController;
@@ -41,6 +45,19 @@ Route::middleware(['auth', 'restaurant.member', 'branch'])->group(function () {
     Route::get('/admin/orders', [OrderController::class, 'index'])->name('admin.orders.index');
     Route::get('/admin/orders/{orderId}', [OrderController::class, 'show'])->name('admin.orders.show');
     Route::post('/admin/orders/{orderId}/status', [OrderController::class, 'updateStatus'])->name('admin.orders.status');
+    Route::get('/admin/orders/{order}/receipt', [OrderController::class, 'receipt'])->name('admin.orders.receipt');
+    Route::get('/admin/orders/{order}/receipt/pdf', [OrderController::class, 'receiptPdf'])->name('admin.orders.receipt.pdf');
 
+    Route::get('/admin/kitchen', [KitchenController::class, 'index'])->name('admin.kitchen.index');
+    Route::get('/admin/kitchen/orders', [KitchenController::class, 'orders'])->name('admin.kitchen.orders');
+
+    Route::post('/admin/notifications/{notificationId}/read', [NotificationController::class, 'markRead'])->name('admin.notifications.read');
+    Route::post('/admin/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('admin.notifications.readAll');
+    Route::get('/admin/qr-menu', [QrMenuController::class, 'index'])->name('admin.qr-menu.index');
+    Route::post('/admin/qr-menu/tables', [QrMenuController::class, 'updateTables'])->name('admin.qr-menu.tables');
+    Route::get('/admin/qr-menu/pdf', [QrMenuController::class, 'pdf'])->name('admin.qr-menu.pdf');
+    Route::get('/admin/qr-menu/qr/{table}', [QrMenuController::class, 'qr'])->name('admin.qr-menu.qr');
     Route::get('/admin/reports', [ReportController::class, 'index'])->name('admin.reports.index');
+
+    Route::get('/admin/inventory', [InventoryController::class, 'index'])->name('admin.inventory.index');
 });

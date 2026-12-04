@@ -32,6 +32,7 @@ class SettingsController extends Controller
             'timezone' => $request->validated('timezone'),
             'currency' => strtoupper($request->validated('currency')),
             'tax_mode' => $request->validated('tax_mode'),
+            'tax_regime' => $request->validated('tax_regime'),
         ])->save();
 
         $restaurant->setSetting('whatsapp_number', $request->validated('whatsapp_number') ?: null);
@@ -39,6 +40,11 @@ class SettingsController extends Controller
         $restaurant->setSetting('tax_rate', $request->validated('tax_rate') !== null
             ? (string) $request->validated('tax_rate')
             : null);
+        $restaurant->setSetting('gstin', $request->validated('gstin') ?: null);
+        $restaurant->setSetting('upi_id', $request->validated('upi_id') ?: null);
+        $restaurant->setSetting('upi_name', $request->validated('upi_name') ?: null);
+        $restaurant->setSetting('receipt_address', $request->validated('receipt_address') ?: null);
+        $restaurant->setSetting('receipt_phone', $request->validated('receipt_phone') ?: null);
 
         return redirect()->route('admin.settings')->with('status', __('Settings saved.'));
     }

@@ -8,7 +8,7 @@
         @endif
 
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <a href="{{ route('admin.orders.index') }}" class="glass-btn glass-btn-ghost text-sm">← {{ __('Back to orders') }}</a>
+            <a href="{{ route('admin.orders.index') }}" class="glass-btn glass-btn-blue text-sm">← {{ __('Back to orders') }}</a>
 
             <div class="flex flex-wrap gap-2">
                 @foreach ($nextStatuses as $next)
@@ -30,7 +30,7 @@
         <div class="grid gap-6 lg:grid-cols-[1fr_320px]">
             <div class="glass-card p-6">
                 <div class="flex flex-wrap items-baseline justify-between gap-3">
-                    <h2 class="text-xl font-bold text-slate-800">{{ $order->code }}</h2>
+                    <h2 class="text-xl font-bold text-black">{{ $order->code }}</h2>
                     <span @class(['rounded-full px-3 py-1 text-xs font-semibold', $order->status->badgeClass()])>
                         {{ $order->status->label() }}
                     </span>
@@ -48,7 +48,7 @@
                     ]) }}
                 </p>
 
-                <table class="glass-table mt-5 w-full text-sm">
+                <table class="glass-table mt-5 w-full text-sm border border-blue-500 rounded-md">
                     <thead>
                         <tr>
                             <th class="px-3 py-2 text-start">{{ __('Item') }}</th>
@@ -82,7 +82,7 @@
             </div>
 
             <div class="glass-card h-fit p-6">
-                <h3 class="font-bold text-slate-800">{{ __('Summary') }}</h3>
+                <h3 class="font-bold text-black">{{ __('Summary') }}</h3>
                 <dl class="mt-4 space-y-2 text-sm">
                     <div class="flex justify-between text-slate-500">
                         <dt>{{ __('Subtotal') }}</dt>
@@ -96,7 +96,7 @@
                         <dt>{{ __('Tax') }}</dt>
                         <dd>{{ number_format($order->tax_paise / 100, 0) }}</dd>
                     </div>
-                    <div class="flex justify-between border-t border-white/40 pt-2 text-base font-bold text-slate-800">
+                    <div class="flex justify-between border-t border-white/40 pt-2 text-base font-bold text-black">
                         <dt>{{ __('Total') }}</dt>
                         <dd>{{ number_format($order->total_paise / 100, 0) }} {{ $order->restaurant->currency }}</dd>
                     </div>

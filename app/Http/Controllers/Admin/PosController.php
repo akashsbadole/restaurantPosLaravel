@@ -6,9 +6,12 @@ use App\Enums\OrderStatus;
 use App\Enums\OrderType;
 use App\Http\Controllers\Controller;
 use App\Models\MenuCategory;
+use App\Models\Restaurant;
+use App\Notifications\NewOrderPlaced;
 use App\Support\CurrentRestaurant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -133,6 +136,39 @@ class PosController extends Controller
 
             $order->forceFill(['code' => '#'.str_pad((string) $order->id, 5, '0', STR_PAD_LEFT)])->save();
 
+            // Compute tax breakdown for receipt/invoice
+            $taxRate = (float) ($restaurant->setting('tax_rate') ?? 0);
+            $taxRegime = 'gst_intra'; // default; later from restaurant->setting('tax_regime')
+            $taxable = $subtotal - $discount;
+
+            $cgst = 0;
+            $sgst = 0;
+            $igst = 0;
+            $vat = 0;
+
+            if ($taxRate > 0 && $taxable > 0) {
+                $halfRate = (int) ($taxRate / 2);
+                $cgst = (int) round($taxable * $halfRate / 100);
+                $sgst = (int) round($taxable * $halfRate / 100);
+                // Adjust for rounding: ensure cgst + sgst == tax
+                $totalBreakdown = $cgst + $sgst;
+                if ($totalBreakdown !== $tax) {
+                    $diff = $tax - $totalBreakdown;
+                    $cgst += $diff;
+                }
+            }
+
+            $invoiceNo = 'INV-'.now()->year.'-'.str_pad((string) $order->id, 6, '0', STR_PAD_LEFT);
+
+            $order->forceFill([
+                'tax_regime' => $taxRegime,
+                'cgst_paise' => $cgst,
+                'sgst_paise' => $sgst,
+                'igst_paise' => $igst,
+                'vat_paise' => $vat,
+                'invoice_no' => $invoiceNo,
+            ])->save();
+
             foreach ($lines as $line) {
                 $order->items()->create($line);
             }
@@ -140,7 +176,20 @@ class PosController extends Controller
             return $order;
         });
 
+        $this->notifyMembers($restaurant, new NewOrderPlaced($order), $this->current->user()?->id);
+
         return redirect()->route('admin.orders.show', $order)
             ->with('status', __('Order :code created.', ['code' => $order->code]));
+    }
+
+    /**
+     * Notify every restaurant member except the actor.
+     */
+    private function notifyMembers(Restaurant $restaurant, Notification $notification, ?int $exceptUserId): void
+    {
+        $restaurant->members()
+            ->when($exceptUserId !== null, fn ($query) => $query->where('users.id', '!=', $exceptUserId))
+            ->get()
+            ->each(fn ($member) => $member->notify($notification));
     }
 }

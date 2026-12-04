@@ -11,136 +11,285 @@
     --font-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
         'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
-    --color-brand-50: #eef7ff;
-    --color-brand-100: #d9edff;
-    --color-brand-200: #bce0ff;
-    --color-brand-300: #8ecdff;
-    --color-brand-400: #59b0ff;
-    --color-brand-500: #338eff;
-    --color-brand-600: #1b6ef5;
-    --color-brand-700: #1457e1;
-    --color-brand-800: #1747b6;
-    --color-brand-900: #193f8f;
-    --color-brand-950: #142857;
+    --color-bg: #ffffff;
+    --color-bg-subtle: #f5f5f7;
+    --color-text: #1a1a1a;
+    --color-text-secondary: #52525b;
+    --color-text-muted: #888888;
+    --color-accent: #0a84ff;
+    --color-accent-hover: #0b6fc7;
+    --color-border: #e5e5e9;
+    --color-border-focus: #0a84ff;
+    --color-success: #10b981;
+    --color-error: #ef4444;
 
-    --color-glass: rgb(255 255 255 / 0.72);
-    --color-glass-strong: rgb(255 255 255 / 0.88);
-    --color-glass-border: rgb(255 255 255 / 0.35);
-    --color-glass-dark: rgb(17 24 39 / 0.66);
-    --color-glass-dark-strong: rgb(17 24 39 / 0.82);
-    --color-glass-dark-border: rgb(255 255 255 / 0.12);
-
-    --radius-glass: 1rem;
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-full: 9999px;
 }
 
 @layer base {
     body {
-        background-color: #0b1220;
-        background-image:
-            radial-gradient(1200px 600px at 10% -10%, rgb(51 142 255 / 0.22), transparent 60%),
-            radial-gradient(900px 500px at 110% 10%, rgb(147 51 234 / 0.18), transparent 55%),
-            radial-gradient(800px 700px at 50% 120%, rgb(16 185 129 / 0.12), transparent 60%),
-            linear-gradient(180deg, #0b1220 0%, #101827 100%);
-        background-attachment: fixed;
+        font-family: var(--font-sans);
+        background-color: var(--color-bg);
+        color: var(--color-text);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+        color: var(--color-text);
+    }
+
+    a{
+        color: var(--color-accent);
+    }
+
+    p, p, ul, ol, p, P {
+        color: var(--color-text-secondary);
+        line-height: 1.5;
+    }
+
+    /* Skip link for accessibility */
+    .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    .sr-only.focus-visible:focus {
+        position: static;
+        width: auto;
+        height: auto;
+        overflow: visible;
+        clip: auto;
+        white-space: normal;
     }
 }
 
 @layer components {
-    .glass-card {
-        background-color: var(--color-glass);
-        border: 1px solid var(--color-glass-border);
-        border-radius: var(--radius-glass);
-        box-shadow: 0 8px 32px rgb(15 23 42 / 0.12);
-        backdrop-filter: blur(14px) saturate(160%);
-        -webkit-backdrop-filter: blur(14px) saturate(160%);
-    }
+    /* ---- Buttons ---- */
 
-    .glass-strong {
-        background-color: var(--color-glass-strong);
-        border: 1px solid rgb(255 255 255 / 0.5);
-        border-radius: var(--radius-glass);
-        box-shadow: 0 10px 40px rgb(15 23 42 / 0.16);
-        backdrop-filter: blur(18px) saturate(180%);
-        -webkit-backdrop-filter: blur(18px) saturate(180%);
-    }
-
-    .glass-nav {
-        background-color: rgb(255 255 255 / 0.6);
-        border-bottom: 1px solid rgb(255 255 255 / 0.35);
-        backdrop-filter: blur(16px) saturate(160%);
-        -webkit-backdrop-filter: blur(16px) saturate(160%);
-    }
-
-    .glass-input {
-        background-color: rgb(255 255 255 / 0.75);
-        border: 1px solid rgb(255 255 255 / 0.45);
-        border-radius: 0.75rem;
-        transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
-    }
-
-    .glass-input:focus {
-        background-color: rgb(255 255 255 / 0.92);
-        border-color: var(--color-brand-400);
-        outline: none;
-        box-shadow: 0 0 0 4px rgb(51 142 255 / 0.18);
-    }
-
-    .glass-btn {
+    /* Base button style */
+    .btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 0.5rem;
-        border-radius: 0.75rem;
+        font-weight: 500;
+        border-radius: var(--radius-md);
         padding: 0.5rem 1rem;
-        font-weight: 600;
-        transition: transform 120ms ease, box-shadow 150ms ease, background-color 150ms ease;
+        font-size: 0.875rem;
+        transition: all 150ms ease;
+        cursor: pointer;
+        border: 1px solid transparent;
+        touch-action: manipulation;
     }
 
-    .glass-btn:active {
+    /* Focus-visible state (accessibility: shows on keyboard nav, not on mouse click) */
+    .btn:focus-visible {
+        outline: 2px solid var(--color-border-focus);
+        outline-offset: 2px;
+        /* Also add a ring for better visibility */
+        box-shadow: 0 0 0 4px rgb(51 142 255 / 0.15);
+    }
+
+    /* Ensure :focus also has styling for mouse users */
+    .btn:focus {
+        outline: 2px solid var(--color-border-focus);
+        outline-offset: 2px;
+    }
+
+    /* Hover state */
+    .btn:hover {
+        background-color: var(--color-bg-subtle);
+    }
+
+    /* Active state */
+    .btn:active {
         transform: translateY(1px);
     }
 
-    .glass-btn-primary {
-        background-color: var(--color-brand-600);
-        color: #fff;
-        box-shadow: 0 6px 20px rgb(27 110 245 / 0.35);
+    /* Disabled state */
+    .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        /* Force cursor to remain not-allowed even if parent has cursor:pointer */
+        pointer-events: none;
     }
 
-    .glass-btn-primary:hover {
-        background-color: var(--color-brand-500);
+    /* ---- Primary Button: Blue background, white text, border ---- */
+    .btn-primary {
+        background-color: var(--color-accent);
+        color: #ffffff;
+        /* Add a subtle border for definition */
+        border-color: var(--color-accent-hover);
     }
 
-    .glass-btn-ghost {
-        background-color: rgb(255 255 255 / 0.6);
-        border: 1px solid rgb(255 255 255 / 0.5);
-        color: #1f2937;
+    .btn-primary:hover {
+        background-color: var(--color-accent-hover);
+        /* Keep border color consistent */
+        border-color: var(--color-accent-hover);
     }
 
-    .glass-btn-ghost:hover {
-        background-color: rgb(255 255 255 / 0.85);
+    .btn-primary:active {
+        transform: translateY(1px);
     }
 
-    .glass-sidebar {
-        background-color: rgb(15 23 42 / 0.72);
-        border-right: 1px solid rgb(255 255 255 / 0.1);
-        backdrop-filter: blur(18px) saturate(150%);
-        -webkit-backdrop-filter: blur(18px) saturate(150%);
+    .btn-primary:focus-visible {
+        outline: 2px solid var(--color-border-focus);
+        outline-offset: 2px;
+        box-shadow: 0 0 0 4px rgb(51 142 255 / 0.15);
     }
 
-    .glass-table thead th {
-        background-color: rgb(255 255 255 / 0.55);
+    .btn-primary:focus:not(:focus-visible) {
+        outline: none;
+    }
+
+    /* ---- Secondary Button: White background, blue border, blue text ---- */
+    .btn-secondary {
+        background-color: #ffffff;
+        color: var(--color-accent);
+        border: 2px solid var(--color-accent);
+    }
+
+    .btn-secondary:hover {
+        background-color: var(--color-bg-subtle);
+    }
+
+    .btn-secondary:active {
+        transform: translateY(1px);
+    }
+
+    .btn-secondary:focus-visible {
+        outline: 2px solid var(--color-border-focus);
+        outline-offset: 2px;
+        box-shadow: 0 0 0 4px rgb(51 142 255 / 0.15);
+    }
+
+    .btn-secondary:focus:not(:focus-visible) {
+        outline: none;
+    }
+
+    /* ---- Ghost Button: White background, blue text, border ---- */
+    .btn-ghost {
+        background-color: #ffffff;
+        color: var(--color-accent);
+        padding: 0.25rem 0.5rem;
         font-size: 0.75rem;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: #475569;
+        border: 1px solid var(--color-accent);
     }
 
-    .glass-table tbody tr {
-        border-top: 1px solid rgb(255 255 255 / 0.45);
+    .btn-ghost:hover {
+        background-color: var(--color-bg-subtle);
     }
 
-    .glass-table tbody tr:hover {
-        background-color: rgb(255 255 255 / 0.45);
+    .btn-ghost:active {
+        transform: translateY(1px);
+    }
+
+    .btn-ghost:focus-visible {
+        outline: 2px solid var(--color-border-focus);
+        outline-offset: 2px;
+        box-shadow: 0 0 0 4px rgb(51 142 255 / 0.15);
+    }
+
+    .btn-ghost:focus:not(:focus-visible) {
+        outline: none;
+    }
+
+    /* ---- Small Button ---- */
+    .btn-sm {
+        padding: 0.25rem 0.75rem;
+        font-size: 0.75rem;
+        border-radius: var(--radius-sm);
+    }
+
+    /* ---- Link as Button ---- */
+    .link-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--color-accent);
+        text-decoration: none;
+        border: 1px solid var(--color-accent);
+        border-radius: var(--radius-md);
+        transition: all 150ms ease;
+    }
+
+    .link-btn:hover {
+        background-color: var(--color-bg-subtle);
+    }
+
+    .link-btn:focus-visible {
+        outline: 2px solid var(--color-border-focus);
+        outline-offset: 2px;
+    }
+
+    .link-btn:active {
+        transform: translateY(1px);
+    }
+
+    /* ---- Icon Button (for modals, toolbars) ---- */
+    .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.5rem;
+        color: var(--color-text);
+        background-color: transparent;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        transition: background-color 150ms ease;
+    }
+
+    .icon-btn:hover {
+        background-color: var(--color-bg-subtle);
+    }
+
+    .icon-btn:focus-visible {
+        outline: 2px solid var(--color-border-focus);
+        outline-offset: 2px;
+    }
+
+    .icon-btn:focus:not(:focus-visible) {
+        outline: none;
+    }
+
+    /* ---- Badge (for count notifications, etc.) ---- */
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.25rem 0.5rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+        border-radius: var(--radius-sm);
+    }
+
+    .badge-primary {
+        background-color: var(--color-accent);
+        color: #ffffff;
+    }
+
+    .badge-secondary {
+        background-color: var(--color-bg);
+        color: var(--color-accent);
+        border: 1px solid var(--color-accent);
+    }
+
+    /* ---- Focus Ring for non-input elements ---- */
+    .focus-ring:focus-visible {
+        outline: 2px solid var(--color-accent-focus);
+        outline-offset: 2px;
     }
 }
-
