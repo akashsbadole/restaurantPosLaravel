@@ -1,4 +1,4 @@
-<x-admin-layout>
+﻿<x-admin-layout>
     <div class="space-y-6">
         @if (session('status'))
             <div class="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700 ring-1 ring-emerald-200">
@@ -22,9 +22,9 @@
             @php
                 $cards = [
                     ['label' => __('Current plan'), 'value' => $plan->name, 'sub' => $subscription?->isTrialing() ? __('Trial until :date', ['date' => $subscription->trial_ends_at->format('d M Y')]) : ($subscription?->current_period_ends_at?->format('d M Y') ?? '')],
-                    ['label' => __('Branches'), 'value' => $branchCount, 'sub' => $branch?->name ?? ''],
-                    ['label' => __('Team members'), 'value' => $memberCount, 'sub' => __('staff accounts')],
-                    ['label' => __('Today’s orders'), 'value' => 0, 'sub' => __('POS goes live with menu setup')],
+                    ['label' => __('Today orders'), 'value' => $todayOrdersCount, 'sub' => __('Sales: :amount', ['amount' => number_format($todaySalesPaise/100,2).' '.$restaurant->currency])],
+                    ['label' => __('Today collected'), 'value' => number_format($todayPaidPaise/100,2), 'sub' => __('Cash :cash | UPI :upi', ['cash' => number_format($todayCashPaise/100,0), 'upi' => number_format($todayUpiPaise/100,0)])],
+                    ['label' => __('Today due'), 'value' => number_format($todayDuePaise/100,2), 'sub' => __('Low stock items: :count', ['count' => $lowStockCount])],
                 ];
             @endphp
 

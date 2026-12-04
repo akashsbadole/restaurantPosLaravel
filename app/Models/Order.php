@@ -12,17 +12,32 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable([
     'restaurant_id',
     'branch_id',
+    'dining_table_id',
     'code',
     'type',
     'status',
     'table_number',
     'customer_name',
+    'customer_phone',
     'notes',
     'subtotal_paise',
     'discount_paise',
+    'discount_reason',
     'tax_paise',
     'total_paise',
+    'payment_method',
+    'payment_status',
+    'paid_paise',
+    'due_paise',
+    'refund_paise',
+    'refund_reason',
+    'refunded_at',
+    'settled_at',
+    'cancelled_reason',
+    'cancelled_at',
+    'cancelled_by',
     'created_by',
+    'waiter_id',
 ])]
 class Order extends Model
 {
@@ -35,6 +50,12 @@ class Order extends Model
             'discount_paise' => 'integer',
             'tax_paise' => 'integer',
             'total_paise' => 'integer',
+            'paid_paise' => 'integer',
+            'due_paise' => 'integer',
+            'refund_paise' => 'integer',
+            'refunded_at' => 'datetime',
+            'settled_at' => 'datetime',
+            'cancelled_at' => 'datetime',
         ];
     }
 
@@ -51,6 +72,21 @@ class Order extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function diningTable(): BelongsTo
+    {
+        return $this->belongsTo(DiningTable::class);
+    }
+
+    public function waiter(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'waiter_id');
+    }
+
+    public function cancelledBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'cancelled_by');
     }
 
     public function items(): HasMany

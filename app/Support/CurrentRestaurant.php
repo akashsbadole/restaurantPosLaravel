@@ -62,6 +62,23 @@ class CurrentRestaurant
         return $this->user->roleIn($this->restaurant);
     }
 
+    public function hasRole(string|RestaurantRole ...$roles): bool
+    {
+        $role = $this->role();
+        if ($role === null) {
+            return false;
+        }
+
+        foreach ($roles as $candidate) {
+            $candidateRole = $candidate instanceof RestaurantRole ? $candidate : RestaurantRole::tryFrom($candidate);
+            if ($candidateRole !== null && $role === $candidateRole) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function canManage(): bool
     {
         $role = $this->role();

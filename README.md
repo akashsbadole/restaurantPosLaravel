@@ -1,58 +1,161 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Appixen POS - Restaurant & Cafe Point of Sale
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Appixen POS is a complete restaurant and cafe point-of-sale platform built with Laravel. It covers the full order lifecycle: POS billing, kitchen display, QR menu & guest ordering, inventory tracking, reports, staff roles, subscriptions, and more — all with no platform fees.
 
-## About Laravel
+## Screenshots
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+### Guest QR Menu & Ordering
+![Guest POS / QR Menu](appixenPos.png)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Admin Dashboard & Kitchen
+![Admin / Kitchen](appixen-pos-admin.png)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Features
 
-## Learning Laravel
+### Point of Sale (POS)
+- Create orders for dine-in, takeaway, and delivery
+- Category-based menu browsing with add-to-cart
+- Discounts and tax (inclusive / exclusive modes)
+- GST breakdown: CGST, SGST, IGST, VAT
+- Instant order creation with order codes and invoice numbers
+- UPI QR code on receipts for customer payment
+- Printable HTML and PDF receipts
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Menu Management
+- Menu categories and items with name, description, price, and sort order
+- Toggle item availability (available / sold out)
+- Plan-based menu item limits
+- Uncategorized ("Other items") support
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Kitchen Display System (KDS)
+- Live board with Pending, Preparing, and Ready columns
+- Auto-refresh polling with live status indicator
+- Order items, table number, and customer name per ticket
+- Status transitions with validation (Pending → Preparing → Ready → Served → Completed)
+- Cancel orders from the kitchen board
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+### Orders
+- Order list with status and type filtering
+- Order details with full line-item breakdown
+- Order status flow with member notifications
+- Receipt and PDF receipt download per order
 
-## Agentic Development
+### QR Menu & Guest Ordering
+- Configure table numbers and generate per-table QR codes (SVG)
+- Download PDF sheet of all table QR codes
+- Public guest menu per table (`/menu/{restaurant}/{table}`)
+- Guest places order → confirmation page → kitchen is notified
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### Inventory
+- Stock quantity, reorder point, and max stock per menu item
+- Stock status: In Stock, Low Stock, Out of Stock
+- Low-stock tracking for reordering
+
+### Reports & Sales Insights
+- Daily, weekly, and monthly sales summaries
+- Top-selling menu items by revenue
+- Revenue by category
+- Sales chart API for dashboard visualizations
+
+### Staff & Roles
+- Staff user management with roles (owner, manager)
+- Role-based access to settings, users, and menu changes
+- Staff attendance tracking
+
+### Restaurant Settings
+- Restaurant name, currency, timezone
+- GST / tax mode and tax rate
+- GSTIN, UPI ID and UPI name
+- Receipt address, phone, and footer text
+- WhatsApp number
+
+### Tables & Branches
+- Dining table management (create, update, delete)
+- Branch support for multi-location restaurants
+
+### Billing & Subscriptions
+- Pricing page with plan comparison
+- Subscription checkout (Razorpay / Paytm) with fake-pay for testing
+- Webhook handling for payment events
+- Subscription extensions and trial management
+- Platform admin: manage restaurants, subscriptions, and plans; impersonate restaurants; extend trials
+
+### Authentication & Compliance
+- Register, login, email verification, password reset
+- User profiles and data export/delete requests (GDPR-style)
+- Legal pages: privacy, terms, cookies, compliance, processors, security, IP
+- Contact form
+
+## Tech Stack
+
+- **Framework**: Laravel 13 (PHP 8.3)
+- **Frontend**: Blade, Tailwind CSS, Vite, vanilla JavaScript (Alpine-style interactivity)
+- **PDF**: Dompdf (receipts, QR code sheets)
+- **QR Codes**: simple-qrcode
+- **Payments**: Razorpay, Paytm
+- **Testing**: PHPUnit
+
+## Installation
 
 ```bash
-composer require laravel/boost --dev
+# Clone the repository
+git clone <repo-url>
+cd restaurentIMP
 
-php artisan boost:install
+# Install PHP dependencies
+composer install
+
+# Install JS dependencies
+npm install
+
+# Environment setup
+cp .env.example .env
+php artisan key:generate
+
+# Database
+php artisan migrate --force
+php artisan db:seed --force   # optional, if seeders exist
+
+# Build frontend assets
+npm run build
+
+# Serve locally
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Visit `http://localhost:8000` to open the app.
 
-## Contributing
+### Available Artisan entry points
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+php artisan route:list        # inspect all routes
+php artisan config:show app.name
+php artisan test              # run the test suite
+```
 
-## Code of Conduct
+## Project Structure
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```
+routes/
+  web.php             - Public, guest, auth, billing, admin, platform routes
+  admin.php           - Restaurant admin routes (POS, kitchen, orders, menu, etc.)
+  platform.php        - Platform admin routes (restaurants, subscriptions, plans)
+  billing.php         - Checkout and webhook routes
+  auth.php            - Authentication routes
+app/Http/Controllers/
+  Admin/              - Restaurant admin controllers
+  Platform/           - Platform admin controllers
+  Billing/            - Checkout and webhook controllers
+  Pages/              - Public pages (pricing)
+app/Models/           - Eloquent models (Order, MenuItem, Restaurant, etc.)
+app/Enums/            - OrderStatus, OrderType, InventoryStatus, RestaurantRole
+resources/views/
+  admin/              - Admin Blade views
+  platform/           - Platform Blade views
+  guest/              - Guest QR menu views
+  layouts/            - Blade layouts
+```
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+MIT License.

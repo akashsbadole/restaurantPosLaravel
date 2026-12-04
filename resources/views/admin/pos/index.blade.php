@@ -1,15 +1,15 @@
 <x-admin-layout :title="__('Point of Sale')">
-    <div x-data="posApp()" class="grid gap-6 lg:grid-cols-[1fr_360px]">
-        <div class="space-y-6">
+    <div x-data="posApp()" x-init="syncPayment(); $nextTick(() => $refs.productSearch?.focus())" class="grid gap-3 xl:grid-cols-[minmax(0,1fr)_440px]">
+        <div class="space-y-3">
             @if (session('status'))
-                <div class="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700 ring-1 ring-emerald-200">{{ session('status') }}</div>
+                <div class="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700 ring-1 ring-emerald-200">{{ session('status') }}</div>
             @endif
             @if (session('error'))
-                <div class="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-200">{{ session('error') }}</div>
+                <div class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 ring-1 ring-red-200">{{ session('error') }}</div>
             @endif
             @if ($errors->any())
-                <div class="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-200">
-                    <ul class="list-inside list-disc space-y-1">
+                <div class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 ring-1 ring-red-200">
+                    <ul class="list-inside list-disc space-y-0.5">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
                         @endforeach
@@ -17,50 +17,102 @@
                 </div>
             @endif
 
+            <div class="glass-card p-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="min-w-0 flex-1">
+                        <label for="pos-product-search" class="sr-only">{{ __('Search products') }}</label>
+                        <input id="pos-product-search" x-ref="productSearch" x-model="query" type="search" autocomplete="off"
+                               @keydown.enter.prevent="addFirstVisible()" @keydown.escape="query=''; $refs.productSearch.focus()"
+                               placeholder="{{ __('Search product... (Enter to add first match)') }}"
+                               class="block w-full rounded-lg border-slate-200 px-3 py-2 text-sm focus:border-brand-400 focus:ring-brand-400" />
+                    </div>
+                    <div class="flex items-center gap-2 text-[11px] text-slate-500">
+                        <a href="{{ route('admin.orders.index') }}" class="font-semibold text-brand-600 hover:underline">{{ __('Orders') }}</a>
+                        <a href="{{ route('admin.kitchen.index') }}" class="font-semibold text-brand-600 hover:underline">{{ __('Kitchen') }}</a>
+                        <span class="hidden sm:inline">{{ __('Tab + Enter to add/pay') }}</span>
+                    </div>
+                </div>
+            </div>
+
             @forelse ($categories as $category)
-                <div class="glass-card p-5">
-                    <h2 class="font-bold text-black">{{ $category->name }}</h2>
-                    <div class="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                <div class="glass-card p-3" x-show="categoryHasMatch({{ $category->id }})">
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 class="text-sm font-bold text-black">{{ $category->name }}</h2>
+                        <span class="text-[10px] text-slate-400">{{ $category->items->count() }}</span>
+                    </div>
+                    <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5 2xl:grid-cols-6">
                         @foreach ($category->items as $item)
                             @unless ($item->is_sold_out)
-                                <button type="button"
-                                        @click='add({!! json_encode(["id" => $item->id, "name" => $item->name, "price" => $item->price_paise]) !!})'
-                                        class="glass-btn glass-btn-blue flex-col !items-start !rounded-2xl p-4 text-left">
-                                    <span class="font-semibold text-slate-700">{{ $item->name }}</span>
-                                    @if ($item->description)
-                                        <span class="mt-0.5 line-clamp-2 text-xs text-slate-400">{{ $item->description }}</span>
-                                    @endif
-                                    <span class="mt-2 font-bold text-brand-600">{{ number_format($item->price_paise / 100, 0) }}</span>
+                                <button type="button" data-pos-item data-category="{{ $category->id }}" data-name="{{ e(\Illuminate\Support\Str::lower($item->name)) }}"
+                                        x-show="matches(@js($item->name))"
+                                        @click='add(@json(["id" => $item->id, "name" => $item->name, "price" => $item->price_paise]))'
+                                        @keydown.enter.prevent='add(@json(["id" => $item->id, "name" => $item->name, "price" => $item->price_paise]))'
+                                        class="overflow-hidden rounded-lg border border-slate-200 bg-white text-left transition hover:border-brand-300 hover:shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200">
+                                    <div class="h-20 bg-slate-100 sm:h-24">
+                                        @if ($item->image_path)
+                                            <img src="{{ asset('storage/'.$item->image_path) }}" alt="{{ $item->name }}" class="h-full w-full object-cover" loading="lazy">
+                                        @else
+                                            <div class="flex h-full w-full items-center justify-center text-[9px] font-semibold tracking-wide text-slate-400">NO IMAGE</div>
+                                        @endif
+                                    </div>
+                                    <div class="p-1.5">
+                                        <div class="line-clamp-2 min-h-[1.75rem] text-[11px] font-semibold leading-4 text-slate-700">{{ $item->name }}</div>
+                                        <div class="mt-1 flex items-center justify-between gap-1">
+                                            <span class="text-[11px] font-bold text-brand-600">{{ number_format($item->price_paise / 100, 0) }} {{ $currency }}</span>
+                                            <span class="rounded bg-brand-50 px-1 py-0.5 text-[9px] font-semibold text-brand-700">{{ __('Add') }}</span>
+                                        </div>
+                                    </div>
                                 </button>
                             @else
-                                <div class="glass-btn glass-btn-blue flex-col !items-start !rounded-2xl p-4 text-left opacity-50">
-                                    <span class="font-semibold text-slate-700">{{ $item->name }}</span>
-                                    <span class="mt-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700">{{ __('Sold out') }}</span>
+                                <div class="overflow-hidden rounded-lg border border-slate-200 bg-white opacity-60" data-pos-item data-category="{{ $category->id }}" data-name="{{ e(\Illuminate\Support\Str::lower($item->name)) }}" x-show="matches(@js($item->name))">
+                                    <div class="h-20 bg-slate-100 sm:h-24">
+                                        @if ($item->image_path)
+                                            <img src="{{ asset('storage/'.$item->image_path) }}" alt="{{ $item->name }}" class="h-full w-full object-cover grayscale" loading="lazy">
+                                        @endif
+                                    </div>
+                                    <div class="p-1.5">
+                                        <div class="line-clamp-2 min-h-[1.75rem] text-[11px] font-semibold leading-4 text-slate-700">{{ $item->name }}</div>
+                                        <span class="mt-1 inline-flex rounded-full bg-red-100 px-1.5 py-0.5 text-[9px] font-semibold text-red-700">{{ __('Sold out') }}</span>
+                                    </div>
                                 </div>
                             @endunless
                         @endforeach
                     </div>
                 </div>
             @empty
-                <div class="glass-card p-8 text-center text-slate-400">
+                <div class="glass-card p-6 text-center text-sm text-slate-400">
                     {{ __('No menu items available. Ask an owner to build the menu first.') }}
-                    <div class="mt-4">
-                        <a href="{{ route('admin.menu.index') }}" class="glass-btn glass-btn-ghost">{{ __('Go to menu') }}</a>
+                    <div class="mt-3">
+                        <a href="{{ route('admin.menu.index') }}" class="glass-btn glass-btn-ghost !py-1.5 text-xs">{{ __('Go to menu') }}</a>
                     </div>
                 </div>
             @endforelse
 
             @if ($looseItems->isNotEmpty())
-                <div class="glass-card p-5">
-                    <h2 class="font-bold text-black">{{ __('Other items') }}</h2>
-                    <div class="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                <div class="glass-card p-3" x-show="!query || @js($looseItems->pluck('name')->map(fn($n)=>Str::lower($n))->values()).some(n => n.includes(query.toLowerCase()))">
+                    <h2 class="text-sm font-bold text-black">{{ __('Other items') }}</h2>
+                    <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5 2xl:grid-cols-6">
                         @foreach ($looseItems as $item)
                             @unless ($item->is_sold_out)
-                                <button type="button"
-                                        @click='add({!! json_encode(["id" => $item->id, "name" => $item->name, "price" => $item->price_paise]) !!})'
-                                        class="glass-btn glass-btn-ghost flex-col !items-start !rounded-2xl p-4 text-left">
-                                    <span class="font-semibold text-slate-700">{{ $item->name }}</span>
-                                    <span class="mt-2 font-bold text-brand-600">{{ number_format($item->price_paise / 100, 0) }}</span>
+                                <button type="button" data-pos-item data-category="loose" data-name="{{ e(\Illuminate\Support\Str::lower($item->name)) }}"
+                                        x-show="matches(@js($item->name))"
+                                        @click='add(@json(["id" => $item->id, "name" => $item->name, "price" => $item->price_paise]))'
+                                        @keydown.enter.prevent='add(@json(["id" => $item->id, "name" => $item->name, "price" => $item->price_paise]))'
+                                        class="overflow-hidden rounded-lg border border-slate-200 bg-white text-left transition hover:border-brand-300 hover:shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200">
+                                    <div class="h-20 bg-slate-100 sm:h-24">
+                                        @if ($item->image_path)
+                                            <img src="{{ asset('storage/'.$item->image_path) }}" alt="{{ $item->name }}" class="h-full w-full object-cover" loading="lazy">
+                                        @else
+                                            <div class="flex h-full w-full items-center justify-center text-[9px] font-semibold tracking-wide text-slate-400">NO IMAGE</div>
+                                        @endif
+                                    </div>
+                                    <div class="p-1.5">
+                                        <div class="line-clamp-2 min-h-[1.75rem] text-[11px] font-semibold leading-4 text-slate-700">{{ $item->name }}</div>
+                                        <div class="mt-1 flex items-center justify-between gap-1">
+                                            <span class="text-[11px] font-bold text-brand-600">{{ number_format($item->price_paise / 100, 0) }} {{ $currency }}</span>
+                                            <span class="rounded bg-brand-50 px-1 py-0.5 text-[9px] font-semibold text-brand-700">{{ __('Add') }}</span>
+                                        </div>
+                                    </div>
                                 </button>
                             @endunless
                         @endforeach
@@ -69,64 +121,122 @@
             @endif
         </div>
 
-        <div class="lg:sticky lg:top-24 lg:self-start">
-            <form method="POST" action="{{ route('admin.pos.orders.store') }}" class="glass-card p-5">
+        <div class="xl:sticky xl:top-20 xl:self-start">
+            <form method="POST" action="{{ route('admin.pos.orders.store') }}" class="glass-card p-3 sm:p-4">
                 @csrf
-                <h2 class="font-bold text-black">{{ __('New order') }}</h2>
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-sm font-bold text-black">{{ __('New order') }}</h2>
+                    <span class="text-[10px] text-slate-400" x-text="cart.length + ' {{ __('items') }}'"></span>
+                </div>
 
                 <input type="hidden" name="type" :value="type">
                 <input type="hidden" name="discount_paise" :value="discountPaise">
 
-                <div class="mt-4 grid grid-cols-3 gap-2">
+                <div class="mt-3 grid grid-cols-3 gap-1.5">
                     @foreach ($types as $typeOption)
                         <button type="button"
                                 @click="type = '{{ $typeOption->value }}'"
-                                :class="type === '{{ $typeOption->value }}' ? 'bg-brand-600 text-black shadow-lg shadow-brand-600/30' : 'bg-white/60 text-slate-600 border border-white/50'"
-                                class="rounded-xl px-2 py-2 text-xs font-semibold transition">
+                                :class="type === '{{ $typeOption->value }}' ? 'bg-blue-600 text-white border border-blue-600 shadow' : 'bg-white/70 text-slate-600 border border-slate-200'"
+                                class="rounded-lg px-2 py-1.5 text-[11px] font-semibold transition">
                             {{ $typeOption->label() }}
                         </button>
                     @endforeach
                 </div>
 
-                <div class="mt-4 space-y-3">
-                    <div x-show="type === 'dine_in'">
-                        <x-input-label for="table_number" :value="__('Table number')" />
-                        <x-text-input id="table_number" name="table_number" class="mt-1 block w-full" :value="old('table_number')" placeholder="e.g. 12" />
+                <div class="mt-3 space-y-2">
+                    <div x-show="type === 'dine_in'" class="grid grid-cols-2 gap-2">
+                        <div>
+                            <x-input-label for="dining_table_id" :value="__('Table')" class="!text-[11px]" />
+                            <select id="dining_table_id" name="dining_table_id" x-model="selectedTableId" @change="syncTable()" class="mt-1 block w-full rounded-lg border-slate-200 px-2 py-1.5 text-xs">
+                                <option value="">{{ __('Select') }}</option>
+                                @foreach ($tables as $table)
+                                    <option value="{{ $table->id }}" data-name="{{ $table->name }}" data-waiter="{{ $table->waiter?->name ?? '' }}">{{ $table->name }} @if($table->waiter) - {{ $table->waiter->name }} @endif</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <x-input-label for="table_number" :value="__('Table no.')" class="!text-[11px]" />
+                            <x-text-input id="table_number" name="table_number" class="mt-1 block w-full !py-1.5 !text-xs" :value="old('table_number')" x-model="tableNumber" placeholder="12" />
+                        </div>
+                        <p class="col-span-2 -mt-1 text-[10px] text-slate-500" x-show="selectedWaiterName">{{ __('Waiter:') }} <span class="font-medium" x-text="selectedWaiterName"></span></p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <x-input-label for="customer_name" :value="__('Customer')" class="!text-[11px]" />
+                            <x-text-input id="customer_name" name="customer_name" class="mt-1 block w-full !py-1.5 !text-xs" :value="old('customer_name')" />
+                        </div>
+                        <div>
+                            <x-input-label for="customer_phone" :value="__('Phone')" class="!text-[11px]" />
+                            <x-text-input id="customer_phone" name="customer_phone" class="mt-1 block w-full !py-1.5 !text-xs" :value="old('customer_phone')" />
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <x-input-label for="order_notes" :value="__('Notes')" class="!text-[11px]" />
+                            <x-text-input id="order_notes" name="notes" class="mt-1 block w-full !py-1.5 !text-xs" :value="old('notes')" placeholder="less spicy" />
+                        </div>
+                        <div>
+                            <x-input-label for="discount" :value="__('Discount')" class="!text-[11px]" />
+                            <x-text-input id="discount" type="number" min="0" step="1" class="mt-1 block w-full !py-1.5 !text-xs"
+                                          x-model.number="discountRupees" @input="if(paymentStatus==='paid') syncPayment()" placeholder="0" />
+                        </div>
                     </div>
                     <div>
-                        <x-input-label for="customer_name" :value="__('Customer name (optional)')" />
-                        <x-text-input id="customer_name" name="customer_name" class="mt-1 block w-full" :value="old('customer_name')" />
+                        <x-input-label for="discount_reason" :value="__('Discount reason')" class="!text-[11px]" />
+                        <x-text-input id="discount_reason" name="discount_reason" class="mt-1 block w-full !py-1.5 !text-xs" :value="old('discount_reason')" placeholder="optional" />
                     </div>
-                    <div>
-                        <x-input-label for="order_notes" :value="__('Order notes (optional)')" />
-                        <x-text-input id="order_notes" name="notes" class="mt-1 block w-full" :value="old('notes')" placeholder="e.g. less spicy" />
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <x-input-label for="payment_method" :value="__('Payment')" class="!text-[11px]" />
+                            <select id="payment_method" name="payment_method" x-model="paymentMethod" class="mt-1 block w-full rounded-lg border-slate-200 px-2 py-1.5 text-xs">
+                                <option value="cash">{{ __('Cash') }}</option>
+                                <option value="upi">{{ __('UPI') }}</option>
+                                <option value="card">{{ __('Card') }}</option>
+                            </select>
+                        </div>
+                        <div>
+                            <x-input-label for="payment_status" :value="__('Status')" class="!text-[11px]" />
+                            <select id="payment_status" name="payment_status" x-model="paymentStatus" @change="syncPayment()" class="mt-1 block w-full rounded-lg border-slate-200 px-2 py-1.5 text-xs">
+                                <option value="paid">{{ __('Paid') }}</option>
+                                <option value="partial">{{ __('Partial / Due') }}</option>
+                                <option value="unpaid">{{ __('Unpaid') }}</option>
+                            </select>
+                        </div>
                     </div>
-                    <div>
-                        <x-input-label for="discount" :value="__('Discount')" />
-                        <x-text-input id="discount" type="number" min="0" step="1" class="mt-1 block w-full"
-                                      x-model.number="discountRupees" placeholder="0" />
+                    <div x-show="paymentStatus !== 'unpaid'">
+                        <x-input-label for="paid_amount" :value="__('Amount received')" class="!text-[11px]" />
+                        <x-text-input id="paid_amount" type="number" min="0" step="0.01" class="mt-1 block w-full !py-1.5 !text-xs"
+                                      x-model.number="paidRupees" x-bind:readonly="paymentStatus === 'paid'" />
+                        <input type="hidden" name="paid_paise" :value="paymentStatus === 'unpaid' ? 0 : paidPaise">
+                        <div class="mt-1 flex justify-between gap-2 text-[10px]">
+                            <span class="text-amber-600" x-show="duePaise > 0">{{ __('Due:') }} <span class="font-semibold" x-text="format(duePaise)"></span></span>
+                            <span class="text-emerald-600" x-show="paymentMethod === 'cash' && changePaise > 0">{{ __('Change:') }} <span class="font-semibold" x-text="format(changePaise)"></span></span>
+                        </div>
                     </div>
+                    <input type="hidden" name="paid_paise" :value="paymentStatus === 'unpaid' ? 0 : paidPaise" x-show="paymentStatus === 'unpaid'">
                 </div>
 
-                <div class="mt-5 border-t border-white/40 pt-4">
+                <div class="mt-3 border-t border-slate-200 pt-3">
                     <template x-if="cart.length === 0">
-                        <p class="text-sm text-slate-400">{{ __('Tap items to add them to the order.') }}</p>
+                        <p class="rounded-lg bg-slate-50 px-3 py-4 text-center text-xs text-slate-400">{{ __('Tap items to add them.') }}</p>
                     </template>
 
-                    <ul class="space-y-3">
+                    <ul class="max-h-56 space-y-2 overflow-auto pr-1">
                         <template x-for="(line, index) in cart" :key="line.id">
-                            <li class="rounded-xl bg-white/50 p-3">
+                            <li class="rounded-lg bg-slate-50 p-2 ring-1 ring-slate-100">
                                 <div class="flex items-start justify-between gap-2">
-                                    <span class="text-sm font-semibold text-slate-700" x-text="line.name"></span>
-                                    <button type="button" @click="remove(index)" class="text-xs text-red-500 hover:underline">×</button>
+                                    <span class="text-xs font-semibold leading-4 text-slate-700" x-text="line.name"></span>
+                                    <button type="button" @click="remove(index); if(paymentStatus==='paid') syncPayment()" class="text-[10px] font-semibold text-red-500">X</button>
                                 </div>
-                                <div class="mt-2 flex items-center justify-between gap-2">
-                                    <div class="flex items-center gap-2">
-                                        <button type="button" @click="dec(index)" class="glass-btn glass-btn-blue !h-7 !w-7 !p-0 text-sm">−</button>
-                                        <span class="w-6 text-center text-sm font-bold text-slate-700" x-text="line.qty"></span>
-                                        <button type="button" @click="inc(index)" class="glass-btn glass-btn-blue !h-7 !w-7 !p-0 text-sm">+</button>
+                                <div class="mt-1.5 flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-1.5">
+                                        <button type="button" @click="dec(index); if(paymentStatus==='paid') syncPayment()" class="h-6 w-6 rounded-md border border-slate-200 bg-white text-xs font-bold">-</button>
+                                        <span class="w-5 text-center text-xs font-bold text-slate-700" x-text="line.qty"></span>
+                                        <button type="button" @click="inc(index); if(paymentStatus==='paid') syncPayment()" class="h-6 w-6 rounded-md border border-slate-200 bg-white text-xs font-bold">+</button>
                                     </div>
-                                    <span class="text-sm font-semibold text-slate-700" x-text="format(line.price * line.qty)"></span>
+                                    <span class="text-xs font-semibold text-slate-700" x-text="format(line.price * line.qty)"></span>
                                 </div>
                                 <div style="display:none">
                                     <input type="hidden" :name="`items[${index}][menu_item_id]`" :value="line.id">
@@ -136,29 +246,22 @@
                         </template>
                     </ul>
 
-                    <div class="mt-4 space-y-1 text-sm">
-                        <div class="flex justify-between text-slate-500">
-                            <span>{{ __('Subtotal') }}</span>
-                            <span x-text="format(subtotal)"></span>
-                        </div>
-                        <div class="flex justify-between text-slate-500">
-                            <span>{{ __('Discount') }}</span>
-                            <span x-text="'−' + format(discountPaise)"></span>
-                        </div>
+                    <div class="mt-3 space-y-1 text-xs">
+                        <div class="flex justify-between text-slate-500"><span>{{ __('Subtotal') }}</span><span x-text="format(subtotal)"></span></div>
+                        <div class="flex justify-between text-slate-500"><span>{{ __('Discount') }}</span><span x-text="discountPaise > 0 ? ('-' + format(discountPaise)) : format(0)"></span></div>
                         @if ($taxRate > 0)
-                            <div class="flex justify-between text-slate-500">
-                                <span>{{ __('Tax') }} ({{ $taxRate }}%)</span>
-                                <span x-text="format(tax)"></span>
-                            </div>
+                            <div class="flex justify-between text-slate-500"><span>{{ __('Tax') }} ({{ $taxRate }}%)</span><span x-text="format(tax)"></span></div>
                         @endif
-                        <div class="flex justify-between border-t border-white/40 pt-2 text-base font-bold text-black">
-                            <span>{{ __('Total') }}</span>
-                            <span x-text="format(total)"></span>
+                        <div class="flex justify-between border-t border-slate-200 pt-1.5 text-sm font-bold text-black"><span>{{ __('Total') }}</span><span x-text="format(total)"></span></div>
+                        <div class="flex justify-between text-slate-500"><span>{{ __('Received') }}</span><span x-text="format(receivedPaise)"></span></div>
+                        <div class="flex justify-between" :class="duePaise > 0 ? 'text-amber-600 font-semibold' : 'text-emerald-600'">
+                            <span x-text="duePaise > 0 ? '{{ __('Due') }}' : '{{ __('Change') }}'"></span>
+                            <span x-text="format(duePaise > 0 ? duePaise : changePaise)"></span>
                         </div>
                     </div>
 
                     <button type="submit" :disabled="cart.length === 0"
-                            class="glass-btn glass-btn-primary mt-4 w-full justify-center py-3"
+                            class="glass-btn glass-btn-primary border border-slate-300 mt-3 w-full justify-center !py-2.5 text-sm"
                             :class="cart.length === 0 ? 'opacity-50 cursor-not-allowed' : ''">
                         {{ __('Create order') }}
                     </button>
@@ -171,56 +274,78 @@
         function posApp() {
             return {
                 cart: [],
+                query: '',
                 type: 'dine_in',
                 discountRupees: 0,
                 taxRate: {{ $taxRate }},
                 taxMode: @json($taxMode),
                 currency: @json($currency),
+                selectedTableId: '',
+                tableNumber: @json(old('table_number','')),
+                selectedWaiterName: '',
+                paymentMethod: @json(old('payment_method','cash')),
+                paymentStatus: @json(old('payment_status','paid')),
+                paidRupees: 0,
 
-                get subtotal() {
-                    return this.cart.reduce((sum, line) => sum + line.price * line.qty, 0);
-                },
-                get discountPaise() {
-                    const value = Math.max(0, Math.round((this.discountRupees || 0) * 100));
-                    return Math.min(value, this.subtotal);
-                },
-                get taxable() {
-                    return this.subtotal - this.discountPaise;
-                },
+                get subtotal() { return this.cart.reduce((sum, line) => sum + line.price * line.qty, 0); },
+                get discountPaise() { const value = Math.max(0, Math.round((this.discountRupees || 0) * 100)); return Math.min(value, this.subtotal); },
+                get taxable() { return this.subtotal - this.discountPaise; },
                 get tax() {
                     if (this.taxRate <= 0 || this.taxable <= 0) return 0;
-                    if (this.taxMode === 'exclusive') {
-                        return Math.round(this.taxable * this.taxRate / 100);
-                    }
+                    if (this.taxMode === 'exclusive') return Math.round(this.taxable * this.taxRate / 100);
                     return Math.round(this.taxable - this.taxable / (1 + this.taxRate / 100));
                 },
-                get total() {
-                    if (this.taxRate <= 0) return this.taxable;
-                    return this.taxMode === 'exclusive' ? this.taxable + this.tax : this.taxable;
+                get total() { if (this.taxRate <= 0) return this.taxable; return this.taxMode === 'exclusive' ? this.taxable + this.tax : this.taxable; },
+                get paidPaise() {
+                    if (this.paymentStatus === 'unpaid') return 0;
+                    if (this.paymentStatus === 'paid') return this.total;
+                    return Math.min(Math.max(0, Math.round((this.paidRupees || 0) * 100)), this.total);
+                },
+                get receivedPaise() { return this.paidPaise; },
+                get duePaise() { return Math.max(this.total - this.paidPaise, 0); },
+                get changePaise() { return Math.max(this.paidPaise - this.total, 0); },
+
+                matches(name) {
+                    const q = (this.query || '').trim().toLowerCase();
+                    return !q || String(name).toLowerCase().includes(q);
+                },
+                categoryHasMatch(categoryId) {
+                    const q = (this.query || '').trim().toLowerCase();
+                    if (!q) return true;
+                    return [...this.$root.querySelectorAll(`[data-pos-item][data-category="${categoryId}"]`)]
+                        .some(el => (el.dataset.name || '').includes(q));
+                },
+                addFirstVisible() {
+                    const q = (this.query || '').trim().toLowerCase();
+                    const btn = [...this.$root.querySelectorAll('button[data-pos-item]')]
+                        .find(el => this.isVisible(el) && (!q || (el.dataset.name || '').includes(q)));
+                    if (btn) btn.click();
+                },
+                isVisible(el) {
+                    return !!(el && (el.offsetParent || el.getClientRects().length));
                 },
 
+                syncTable() {
+                    const sel = document.getElementById('dining_table_id');
+                    const opt = sel?.selectedOptions?.[0];
+                    this.selectedWaiterName = opt?.dataset?.waiter || '';
+                    if (opt?.dataset?.name) this.tableNumber = opt.dataset.name;
+                    if (!this.selectedTableId) this.selectedWaiterName = '';
+                },
+                syncPayment() {
+                    if (this.paymentStatus === 'paid') this.paidRupees = this.total / 100;
+                    if (this.paymentStatus === 'unpaid') this.paidRupees = 0;
+                },
                 add(item) {
                     const existing = this.cart.find(line => line.id === item.id);
-                    if (existing) {
-                        existing.qty += 1;
-                    } else {
-                        this.cart.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
-                    }
+                    if (existing) existing.qty += 1; else this.cart.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
+                    this.syncPayment();
                 },
                 inc(index) { this.cart[index].qty += 1; },
-                dec(index) {
-                    if (this.cart[index].qty > 1) {
-                        this.cart[index].qty -= 1;
-                    } else {
-                        this.remove(index);
-                    }
-                },
+                dec(index) { if (this.cart[index].qty > 1) this.cart[index].qty -= 1; else this.remove(index); },
                 remove(index) { this.cart.splice(index, 1); },
                 format(paise) {
-                    return (paise / 100).toLocaleString('{{ str_replace('_', '-', app()->getLocale()) }}', {
-                        minimumFractionDigits: 0,
-                        maximumFractionDigits: 2,
-                    }) + ' ' + this.currency;
+                    return (paise / 100).toLocaleString('{{ str_replace('_', '-', app()->getLocale()) }}', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' {{ $currency }}';
                 },
             };
         }

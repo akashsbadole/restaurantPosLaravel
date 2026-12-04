@@ -3,176 +3,101 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Expense;
 use App\Models\MenuCategory;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Purchase;
 use App\Support\CurrentRestaurant;
 use Carbon\Carbon;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReportController extends Controller
 {
     public function __construct(private CurrentRestaurant $current) {}
 
-    public function index(): View
+    public function index(Request $request): View
     {
         $restaurant = $this->current->restaurant();
+        $from = $request->date('from') ? Carbon::parse($request->date('from'))->startOfDay() : Carbon::today();
+        $to = $request->date('to') ? Carbon::parse($request->date('to'))->endOfDay() : Carbon::today()->endOfDay();
 
-        $today = Carbon::today();
-        $thisWeek = Carbon::now()->startOfWeek();
-        $thisMonth = Carbon::now()->startOfMonth();
+        $base = Order::query()->where('restaurant_id', $restaurant->id)->whereBetween('created_at', [$from, $to]);
+        $sales = (clone $base)->where('status', '!=', 'cancelled');
+        $orders = (clone $base)->latest('id')->limit(20)->get(['id', 'code', 'total_paise', 'paid_paise', 'due_paise', 'payment_method', 'payment_status', 'status', 'created_at']);
 
-        $dailySales = Order::where('restaurant_id', $restaurant->id)
-            ->whereDate('created_at', $today)
-            ->with('items')
-            ->get();
+        $summary = [
+            'orders' => (clone $base)->count(),
+            'completed' => (clone $base)->where('status', 'completed')->count(),
+            'cancelled' => (clone $base)->where('status', 'cancelled')->count(),
+            'gross_sales' => (int) (clone $sales)->sum('total_paise'),
+            'discounts' => (int) (clone $sales)->sum('discount_paise'),
+            'tax' => (int) (clone $sales)->sum('tax_paise'),
+            'collected' => (int) (clone $sales)->sum('paid_paise'),
+            'due' => (int) (clone $sales)->sum('due_paise'),
+            'cash' => (int) (clone $sales)->where('payment_method', 'cash')->sum('paid_paise'),
+            'upi' => (int) (clone $sales)->where('payment_method', 'upi')->sum('paid_paise'),
+            'card' => (int) (clone $sales)->where('payment_method', 'card')->sum('paid_paise'),
+            'refunds' => (int) (clone $sales)->sum('refund_paise'),
+        ];
+        $summary['avg_ticket'] = $summary['orders'] > 0 ? (int) round($summary['gross_sales'] / max(1, $summary['orders'] - $summary['cancelled'])) : 0;
+        $summary['expenses'] = (int) Expense::query()->where('restaurant_id', $restaurant->id)->whereBetween('expense_date', [$from->toDateString(), $to->toDateString()])->sum('amount_paise');
+        $summary['purchases'] = (int) Purchase::query()->where('restaurant_id', $restaurant->id)->whereBetween('purchase_date', [$from->toDateString(), $to->toDateString()])->sum('total_paise');
+        $summary['profit'] = (int) $summary['gross_sales'] - (int) $summary['discounts'] - (int) $summary['refunds'] - (int) $summary['expenses'] - (int) $summary['purchases'];
 
-        $weeklySales = Order::where('restaurant_id', $restaurant->id)
-            ->whereDate('created_at', '>=', $thisWeek)
-            ->with('items')
-            ->get();
+        $topItems = OrderItem::query()
+            ->whereHas('order', fn ($q) => $q->where('restaurant_id', $restaurant->id)->whereBetween('created_at', [$from, $to])->where('status', '!=', 'cancelled'))
+            ->selectRaw('name, sum(qty) as total_qty, sum(line_total_paise) as total_revenue')
+            ->groupBy('name')->orderByDesc('total_revenue')->limit(10)->get();
 
-        $monthlySales = Order::where('restaurant_id', $restaurant->id)
-            ->whereDate('created_at', '>=', $thisMonth)
-            ->with('items')
-            ->get();
-
-        // Top menu items by total sales revenue
-        $topItems = OrderItem::whereHas('order', fn ($q) => $q->where('restaurant_id', $restaurant->id))
-            ->with('menuItem.category')
-            ->selectRaw('menu_item_id, sum(qty) as total_qty, sum(line_total_paise) as total_revenue')
-            ->groupBy('menu_item_id')
-            ->orderByDesc('total_revenue')
-            ->take(10)
-            ->get();
-
-        // Revenue by category
-        $revenueByCategory = MenuCategory::whereHas('items', fn ($q) => $q->where('restaurant_id', $restaurant->id))
+        $categoryRevenue = MenuCategory::query()
+            ->where('restaurant_id', $restaurant->id)
+            ->with(['items' => fn ($q) => $q->select('id', 'category_id')])
             ->get()
-            ->map(function ($category) {
-                $items = $category->items->filter();
-                $total = $items->sum(fn ($item) => $item->orders->sum(fn ($o) => $o->line_total_paise));
+            ->map(function ($category) use ($restaurant, $from, $to) {
+                $itemIds = $category->items->pluck('id');
+                $revenue = $itemIds->isEmpty() ? 0 : OrderItem::query()
+                    ->whereIn('menu_item_id', $itemIds)
+                    ->whereHas('order', fn ($q) => $q->where('restaurant_id', $restaurant->id)->whereBetween('created_at', [$from, $to])->where('status', '!=', 'cancelled'))
+                    ->sum('line_total_paise');
 
-                return [
-                    'name' => $category->name,
-                    'revenue' => $total,
-                    'item_count' => $items->count(),
-                ];
-            })
-            ->values()
-            ->toArray();
+                return ['name' => $category->name, 'revenue' => $revenue];
+            })->filter(fn ($r) => $r['revenue'] > 0)->values();
 
         return view('admin.reports.index', [
             'restaurant' => $restaurant,
-            'dailySales' => $dailySales,
-            'weeklySales' => $weeklySales,
-            'monthlySales' => $monthlySales,
+            'summary' => $summary,
             'topItems' => $topItems,
-            'revenueByCategory' => $revenueByCategory,
-            'today' => $today,
-            'thisWeek' => $thisWeek,
-            'thisMonth' => $thisMonth,
+            'categoryRevenue' => $categoryRevenue,
+            'recentOrders' => $orders,
+            'from' => $from->toDateString(),
+            'to' => $to->toDateString(),
         ]);
     }
 
-    public function apiSalesChart(Request $request): JsonResponse
+    public function export(Request $request): StreamedResponse
     {
         $restaurant = $this->current->restaurant();
-        $type = $request->string('type', 'daily'); // daily, weekly, monthly
+        $from = $request->date('from') ? Carbon::parse($request->date('from'))->startOfDay() : Carbon::today();
+        $to = $request->date('to') ? Carbon::parse($request->date('to'))->endOfDay() : Carbon::today()->endOfDay();
+        $filename = 'sales-report-'.$from->format('Ymd').'-'.$to->format('Ymd').'.csv';
 
-        $date = match ($type) {
-            'weekly' => Carbon::now()->startOfWeek(),
-            'monthly' => Carbon::now()->startOfMonth(),
-            default => Carbon::today(),
-        };
+        $orders = Order::query()->where('restaurant_id', $restaurant->id)->whereBetween('created_at', [$from, $to])->latest('id')->get();
 
-        $orders = Order::where('restaurant_id', $restaurant->id)
-            ->whereDate('created_at', '>=', $date)
-            ->get();
-
-        $labels = [];
-        $data = [];
-
-        if ($type === 'daily') {
-            for ($i = 0; $i < 7; $i++) {
-                $day = Carbon::today()->subDays($i);
-                $labels[] = $day->format('D');
-                $data[] = $orders->whereDate('created_at', $day)->sum('total_paise') / 100;
+        return response()->streamDownload(function () use ($orders) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['Code', 'Date', 'Type', 'Status', 'Payment Method', 'Payment Status', 'Subtotal', 'Discount', 'Tax', 'Total', 'Paid', 'Due', 'Refund', 'Table', 'Customer']);
+            foreach ($orders as $o) {
+                fputcsv($out, [
+                    $o->code, $o->created_at?->format('Y-m-d H:i'), $o->type?->value ?? $o->type, $o->status?->value ?? $o->status,
+                    $o->payment_method, $o->payment_status,
+                    $o->subtotal_paise / 100, $o->discount_paise / 100, $o->tax_paise / 100, $o->total_paise / 100, ($o->paid_paise ?? 0) / 100, ($o->due_paise ?? 0) / 100, ($o->refund_paise ?? 0) / 100,
+                    $o->table_number, $o->customer_name,
+                ]);
             }
-        } elseif ($type === 'weekly') {
-            for ($i = 0; $i < 4; $i++) {
-                $week = Carbon::now()->subWeeks($i)->startOfWeek();
-                $labels[] = $week->format('M j');
-                $data[] = Order::whereBetween('created_at', [$week, $week->copy()->endOfWeek()])
-                    ->where('restaurant_id', $restaurant->id)
-                    ->sum('total_paise') / 100;
-            }
-        } elseif ($type === 'monthly') {
-            for ($i = 0; $i < 6; $i++) {
-                $month = Carbon::now()->subMonths($i);
-                $labels[] = $month->format('M');
-                $data[] = Order::whereMonth('created_at', $month->month)
-                    ->whereYear('created_at', $month->year)
-                    ->where('restaurant_id', $restaurant->id)
-                    ->sum('total_paise') / 100;
-            }
-        }
-
-        return response()->json([
-            'labels' => $labels,
-            'data' => $data,
-            'type' => $type,
-        ]);
-    }
-
-    public function apiTopItems(Request $request): JsonResponse
-    {
-        $restaurant = $this->current->restaurant();
-        $limit = (int) $request->integer('limit', 10);
-
-        $topItems = OrderItem::whereHas('order', fn ($q) => $q->where('restaurant_id', $restaurant->id))
-            ->with('menuItem.category')
-            ->selectRaw('menu_item_id, sum(qty) as total_qty, sum(line_total_paise) as total_revenue')
-            ->groupBy('menu_item_id')
-            ->orderByDesc('total_revenue')
-            ->take($limit)
-            ->get();
-
-        $formatted = $topItems->map(function ($item) {
-            $menuItem = $item->menuItem;
-
-            return [
-                'name' => $menuItem->name,
-                'category' => $menuItem->category?->name ?? '',
-                'total_qty' => $item->total_qty,
-                'total_revenue' => $item->total_revenue / 100,
-            ];
-        });
-
-        return response()->json($formatted);
-    }
-
-    public function apiRevenueByCategory(Request $request): JsonResponse
-    {
-        $restaurant = $this->current->restaurant();
-
-        $categories = MenuCategory::whereHas('items', fn ($q) => $q->where('restaurant_id', $restaurant->id))
-            ->get()
-            ->map(function ($category) {
-                $items = $category->items->filter();
-                $total = $items->sum(fn ($item) => $item->orders->sum(fn ($o) => $o->line_total_paise));
-
-                return [
-                    'name' => $category->name,
-                    'revenue' => $total / 100,
-                    'item_count' => $items->count(),
-                ];
-            })
-            ->values()
-            ->toArray();
-
-        return response()->json($categories);
+            fclose($out);
+        }, $filename, ['Content-Type' => 'text/csv']);
     }
 }

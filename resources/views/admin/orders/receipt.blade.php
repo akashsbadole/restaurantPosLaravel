@@ -12,7 +12,13 @@
             </div>
         @endif
 
-        <div class="grid gap-6 md:grid-cols-[1fr_320px]">
+        <div class="mb-4 flex flex-wrap gap-2 print:hidden">
+            <button type="button" onclick="window.print()" class="glass-btn glass-btn-primary text-sm">{{ __('Print receipt') }}</button>
+            <a href="{{ route('admin.orders.receipt.pdf', $order) }}" target="_blank" class="glass-btn glass-btn-blue text-sm">{{ __('Open PDF') }}</a>
+            <a href="{{ route('admin.orders.show', $order) }}" class="glass-btn glass-btn-blue text-sm">{{ __('Back to order') }}</a>
+        </div>
+
+        <div class="grid gap-6 md:grid-cols-[1fr_320px] print:block print:space-y-4">
 
             <div class="grid gap-4 md:grid-cols-2">
                 <!-- Restaurant info card -->
@@ -39,7 +45,7 @@
                 <!-- Invoice info card -->
                 <div class="glass-card p-5">
                     <div class="flex justify-between text-slate-500 text-sm mb-2">
-                        <span>{{ __('Invoice No.) }}</span>
+                        <span>{{ __('Invoice No.') }}</span>
                         <span class="font-medium">{{ $order->invoice_no }}</span>
                     </div>
                     <div class="flex justify-between text-slate-500 text-sm mb-2">
@@ -58,9 +64,17 @@
                             <span class="font-medium">{{ $order->customer_name }}</span>
                         </div>
                     @endif
-                    <div class="flex justify-between text-slate-500 text-sm">
+                    <div class="flex justify-between text-slate-500 text-sm mb-2">
                         <span>{{ __('Mode') }}</span>
                         <span class="font-medium">{{ $order->type->label() }}</span>
+                    </div>
+                    <div class="flex justify-between text-slate-500 text-sm mb-2">
+                        <span>{{ __('Payment') }}</span>
+                        <span class="font-medium">{{ strtoupper($order->payment_method ?? '-') }} / {{ strtoupper($order->payment_status ?? 'unpaid') }}</span>
+                    </div>
+                    <div class="flex justify-between text-slate-500 text-sm">
+                        <span>{{ __('Due') }}</span>
+                        <span class="font-medium">{{ number_format(($order->due_paise ?? 0) / 100, 2) }} {{ $order->restaurant->currency }}</span>
                     </div>
                 </div>
             </div>
@@ -124,7 +138,7 @@
                     </div>
                     <div class="flex justify-between text-slate-500">
                         <dt>{{ __('Discount') }}</dt>
-                        <dd>−{{ number_format($order->discount_paise / 100, 0) }}</dd>
+                        <dd>{{ $order->discount_paise > 0 ? '-' : '' }}{{ number_format($order->discount_paise / 100, 0) }}</dd>
                     </div>
                     <div class="flex justify-between border-t border-slate-100 pt-2 text-base font-bold text-slate-800">
                         <dt>{{ __('Tax') }}</dt>
@@ -162,6 +176,14 @@
                         <dt>{{ __('Total') }}</dt>
                         <dd>{{ number_format($order->total_paise / 100, 0) }} {{ $order->restaurant->currency }}</dd>
                     </div>
+                    <div class="flex justify-between text-slate-500 pt-1">
+                        <dt>{{ __('Paid') }}</dt>
+                        <dd>{{ number_format(($order->paid_paise ?? 0) / 100, 2) }} {{ $order->restaurant->currency }}</dd>
+                    </div>
+                    <div class="flex justify-between {{ ($order->due_paise ?? 0) > 0 ? 'text-amber-600 font-semibold' : 'text-emerald-600' }} pt-1">
+                        <dt>{{ __('Due') }}</dt>
+                        <dd>{{ number_format(($order->due_paise ?? 0) / 100, 2) }} {{ $order->restaurant->currency }}</dd>
+                    </div>
                 </dl>
             </div>
 
@@ -182,7 +204,7 @@
 
                     <p class="text-slate-500 text-sm mb-2">{{ __('Scan to pay with UPI') }}</p>
                     <p class="text-slate-500 text-xs">
-                        {{ $restaurant->setting('upi_name') ?? $restaurant->name }} · {{ number_format($order->total_paise / 100, 2) }} {{ $order->restaurant->currency }}
+                        {{ $restaurant->setting('upi_name') ?? $restaurant->name }} - {{ number_format($order->total_paise / 100, 2) }} {{ $order->restaurant->currency }}
                     </p>
                 @else
                     <p class="text-slate-400 text-sm">{{ __('No UPI ID configured. Contact restaurant for payment details.') }}</p>

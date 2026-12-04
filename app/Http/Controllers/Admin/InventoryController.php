@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\InventoryStatus;
 use App\Http\Controllers\Controller;
+use App\Models\Inventory;
 use App\Models\MenuItem;
 use App\Support\CurrentRestaurant;
 use Illuminate\Http\RedirectResponse;
@@ -19,7 +20,8 @@ class InventoryController extends Controller
         $restaurant = $this->current->restaurant();
 
         $menuItems = $restaurant->menuItems()
-            ->with(['inventory' => fn ($q) => $q->withDefault()])
+            ->with(['inventory', 'category:id,name'])
+            ->orderBy('name')
             ->get();
 
         return view('admin.inventory.index', [
@@ -30,33 +32,24 @@ class InventoryController extends Controller
 
     public function update(Request $request, MenuItem $menuItem): RedirectResponse
     {
+        $restaurant = $this->current->restaurant();
+        abort_unless($menuItem->restaurant_id === $restaurant->id, 404);
+
         $validated = $request->validate([
             'quantity' => ['required', 'integer', 'min:0'],
             'reorder_point' => ['required', 'integer', 'min:0'],
             'max_stock' => ['nullable', 'integer', 'min:1'],
         ]);
 
-        $inventory = $menuItem->inventory()->firstOrCreate([]);
-        $inventory->update([
-            'quantity' => $validated['quantity'],
-            'reorder_point' => $validated['reorder_point'],
-            'max_stock' => $validated['max_stock'] ?? 9999,
-            'status' => $this->computeStatus($inventory->quantity, $inventory->reorder_point),
-        ]);
+        $quantity = (int) $validated['quantity'];
+        $reorder = (int) $validated['reorder_point'];
+        $status = $quantity <= 0 ? InventoryStatus::OutOfStock->value : ($quantity <= $reorder ? InventoryStatus::LowStock->value : InventoryStatus::InStock->value);
+
+        Inventory::query()->updateOrCreate(
+            ['restaurant_id' => $restaurant->id, 'menu_item_id' => $menuItem->id],
+            ['quantity' => $quantity, 'reorder_point' => $reorder, 'max_stock' => $validated['max_stock'] ?? 9999, 'status' => $status]
+        );
 
         return back()->with('status', __('Inventory updated for :item', ['item' => $menuItem->name]));
-    }
-
-    private function computeStatus(int $quantity, int $reorder_point): string
-    {
-        if ($quantity <= 0) {
-            return InventoryStatus::OutOfStock->value;
-        }
-
-        if ($quantity <= $reorder_point) {
-            return InventoryStatus::LowStock->value;
-        }
-
-        return InventoryStatus::InStock->value;
     }
 }

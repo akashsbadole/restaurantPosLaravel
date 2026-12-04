@@ -8,6 +8,7 @@ use App\Services\Billing\BillingService;
 use App\Support\CurrentRestaurant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -71,6 +72,7 @@ class MenuController extends Controller
         $restaurant = $this->current->restaurant();
 
         $validated = $this->validateItem($request, $restaurant->id);
+        $validated['image_path'] = $this->storeImage($request, $restaurant->id);
 
         $restaurant->menuItems()->create([
             ...$validated,
@@ -86,6 +88,17 @@ class MenuController extends Controller
         $item = $restaurant->menuItems()->findOrFail($itemId);
 
         $validated = $this->validateItem($request, $restaurant->id);
+        $newImage = $this->storeImage($request, $restaurant->id);
+        if ($newImage) {
+            if ($item->image_path) {
+                Storage::disk('public')->delete($item->image_path);
+            }
+            $validated['image_path'] = $newImage;
+        }
+        if ($request->boolean('remove_image') && $item->image_path && ! $newImage) {
+            Storage::disk('public')->delete($item->image_path);
+            $validated['image_path'] = null;
+        }
 
         $item->update($validated);
 
@@ -95,6 +108,9 @@ class MenuController extends Controller
     public function destroyItem(int $itemId): RedirectResponse
     {
         $item = $this->current->restaurant()->menuItems()->findOrFail($itemId);
+        if ($item->image_path) {
+            Storage::disk('public')->delete($item->image_path);
+        }
         $item->delete();
 
         return back()->with('status', __('Menu item deleted.'));
@@ -122,6 +138,8 @@ class MenuController extends Controller
             'description' => ['nullable', 'string', 'max:500'],
             'price_paise' => ['required', 'integer', 'min:0', 'max:100000000'],
             'category_id' => ['nullable', 'integer'],
+            'image' => ['nullable', 'image', 'max:2048'],
+            'remove_image' => ['nullable', 'boolean'],
         ]);
 
         $categoryId = $validated['category_id'] ?? null;
@@ -133,8 +151,18 @@ class MenuController extends Controller
         }
 
         $validated['category_id'] = $categoryId !== null ? (int) $categoryId : null;
+        unset($validated['image'], $validated['remove_image']);
 
         return $validated;
+    }
+
+    private function storeImage(Request $request, int $restaurantId): ?string
+    {
+        if (! $request->hasFile('image')) {
+            return null;
+        }
+
+        return $request->file('image')->store('menu-items/'.$restaurantId, 'public');
     }
 
     private function menuLimit(Restaurant $restaurant): ?int

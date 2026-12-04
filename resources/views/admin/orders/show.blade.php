@@ -8,14 +8,17 @@
         @endif
 
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <a href="{{ route('admin.orders.index') }}" class="glass-btn glass-btn-blue text-sm">← {{ __('Back to orders') }}</a>
+            <a href="{{ route('admin.orders.index') }}" class="glass-btn glass-btn-blue text-sm">{{ __('Back to orders') }}</a>
 
             <div class="flex flex-wrap gap-2">
                 @foreach ($nextStatuses as $next)
-                    <form method="POST" action="{{ route('admin.orders.status', $order) }}">
+                    <form method="POST" action="{{ route('admin.orders.status', $order) }}" class="flex items-center gap-2">
                         @csrf
                         <input type="hidden" name="status" value="{{ $next->value }}">
-                        <button type="submit" @class(['glass-btn !py-1.5 text-xs', 'glass-btn-primary' => $next !== \App\Enums\OrderStatus::Cancelled])>
+                        @if ($next === \App\Enums\OrderStatus::Cancelled)
+                            <input name="cancelled_reason" maxlength="255" placeholder="{{ __('Cancel reason (optional)') }}" class="rounded-lg border-slate-200 text-xs px-2 py-1.5" />
+                        @endif
+                        <button type="submit" class="glass-btn glass-btn-primary !py-1.5 text-xs border border-blue-500 p-2">
                             @if ($next === \App\Enums\OrderStatus::Cancelled)
                                 {{ __('Cancel order') }}
                             @else
@@ -25,6 +28,7 @@
                     </form>
                 @endforeach
             </div>
+        </div>
         </div>
 
         <div class="grid gap-6 lg:grid-cols-[1fr_320px]">
@@ -38,6 +42,7 @@
                 <p class="mt-1 text-sm text-slate-500">
                     {{ $order->type->label() }}
                     @if ($order->table_number) · {{ __('Table') }} {{ $order->table_number }} @endif
+                    @if ($order->waiter?->name) · {{ __('Waiter') }}: {{ $order->waiter->name }} @endif
                     @if ($order->customer_name) · {{ $order->customer_name }} @endif
                     @if ($order->branch) · {{ $order->branch->name }} @endif
                 </p>
@@ -47,6 +52,9 @@
                         'user' => $order->creator?->name ?? __('system'),
                     ]) }}
                 </p>
+                @if($order->cancelled_reason)
+                    <p class="mt-2 text-xs text-red-600">{{ __('Cancelled reason:') }} {{ $order->cancelled_reason }}</p>
+                @endif
 
                 <table class="glass-table mt-5 w-full text-sm border border-blue-500 rounded-md">
                     <thead>
@@ -67,8 +75,8 @@
                                     @endif
                                 </td>
                                 <td class="px-3 py-3 text-end text-slate-600">{{ $item->qty }}</td>
-                                <td class="px-3 py-3 text-end text-slate-600">{{ number_format($item->unit_price_paise / 100, 0) }}</td>
-                                <td class="px-3 py-3 text-end font-semibold text-slate-700">{{ number_format($item->line_total_paise / 100, 0) }}</td>
+                                <td class="px-3 py-3 text-end text-slate-600">{{ number_format($item->unit_price_paise / 100, 2) }}</td>
+                                <td class="px-3 py-3 text-end font-semibold text-slate-700">{{ number_format($item->line_total_paise / 100, 2) }}</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -81,26 +89,71 @@
                 @endif
             </div>
 
-            <div class="glass-card h-fit p-6">
-                <h3 class="font-bold text-black">{{ __('Summary') }}</h3>
-                <dl class="mt-4 space-y-2 text-sm">
-                    <div class="flex justify-between text-slate-500">
-                        <dt>{{ __('Subtotal') }}</dt>
-                        <dd>{{ number_format($order->subtotal_paise / 100, 0) }}</dd>
+            <div class="space-y-4">
+                <div class="glass-card h-fit p-6">
+                    <h3 class="font-bold text-black">{{ __('Summary') }}</h3>
+                    <dl class="mt-4 space-y-2 text-sm">
+                        <div class="flex justify-between text-slate-500"><dt>{{ __('Subtotal') }}</dt><dd>{{ number_format($order->subtotal_paise / 100, 2) }}</dd></div>
+                        <div class="flex justify-between text-slate-500"><dt>{{ __('Discount') }}</dt><dd>-{{ number_format($order->discount_paise / 100, 2) }}</dd></div>
+                        <div class="flex justify-between text-slate-500"><dt>{{ __('Tax') }}</dt><dd>{{ number_format($order->tax_paise / 100, 2) }}</dd></div>
+                        <div class="flex justify-between border-t border-white/40 pt-2 text-base font-bold text-black"><dt>{{ __('Total') }}</dt><dd>{{ number_format($order->total_paise / 100, 2) }} {{ $order->restaurant->currency }}</dd></div>
+                        <div class="flex justify-between text-slate-500"><dt>{{ __('Payment') }}</dt><dd>{{ strtoupper($order->payment_method ?? '-') }} / {{ strtoupper($order->payment_status ?? 'unpaid') }}</dd></div>
+                        <div class="flex justify-between text-slate-500"><dt>{{ __('Paid') }}</dt><dd>{{ number_format(($order->paid_paise ?? 0) / 100, 2) }}</dd></div>
+                        <div class="flex justify-between {{ ($order->due_paise ?? 0) > 0 ? 'text-amber-600 font-semibold' : 'text-emerald-600' }}"><dt>{{ __('Due') }}</dt><dd>{{ number_format(($order->due_paise ?? 0) / 100, 2) }}</dd></div>
+                        @if(($order->refund_paise ?? 0) > 0)
+                            <div class="flex justify-between text-red-600"><dt>{{ __('Refunded') }}</dt><dd>{{ number_format($order->refund_paise/100,2) }}</dd></div>
+                            @if($order->refund_reason)<div class="text-xs text-slate-500">{{ __('Reason:') }} {{ $order->refund_reason }}</div>@endif
+                        @endif
+                        @if($order->discount_reason)
+                            <div class="text-xs text-slate-500">{{ __('Discount reason:') }} {{ $order->discount_reason }}</div>
+                        @endif
+                    </dl>
+                    <div class="mt-4 flex gap-2">
+                        <a href="{{ route('admin.orders.receipt', $order) }}" class="glass-btn glass-btn-blue text-xs">{{ __('Receipt') }}</a>
+                        <a href="{{ route('admin.orders.receipt.pdf', $order) }}" class="glass-btn glass-btn-blue text-xs">{{ __('PDF') }}</a>
                     </div>
-                    <div class="flex justify-between text-slate-500">
-                        <dt>{{ __('Discount') }}</dt>
-                        <dd>−{{ number_format($order->discount_paise / 100, 0) }}</dd>
+                </div>
+
+                @if (($order->due_paise ?? 0) > 0 && $canManage)
+                    <div class="glass-card p-6">
+                        <h3 class="font-bold text-black">{{ __('Collect due payment') }}</h3>
+                        <form method="POST" action="{{ route('admin.orders.settle', $order) }}" class="mt-3 space-y-3">
+                            @csrf
+                            <div>
+                                <x-input-label for="settle_method" :value="__('Method')" />
+                                <select id="settle_method" name="payment_method" class="mt-1 block w-full rounded-xl border-slate-200 text-sm">
+                                    <option value="cash">Cash</option>
+                                    <option value="upi">UPI</option>
+                                    <option value="card">Card</option>
+                                </select>
+                            </div>
+                            <div>
+                                <x-input-label for="amount_paise" :value="__('Amount (paise)')" />
+                                <x-text-input id="amount_paise" name="amount_paise" type="number" min="1" :max="$order->due_paise" :value="$order->due_paise" class="mt-1 block w-full" />
+                                <p class="mt-1 text-xs text-slate-500">{{ __('Default is full due: :amt', ['amt' => number_format($order->due_paise/100,2)]) }}</p>
+                            </div>
+                            <button class="glass-btn glass-btn-primary w-full justify-center">{{ __('Record payment') }}</button>
+                        </form>
                     </div>
-                    <div class="flex justify-between text-slate-500">
-                        <dt>{{ __('Tax') }}</dt>
-                        <dd>{{ number_format($order->tax_paise / 100, 0) }}</dd>
+                @endif
+
+                @if (($order->paid_paise ?? 0) > 0 && $canManage)
+                    <div class="glass-card p-6">
+                        <h3 class="font-bold text-black">{{ __('Refund / adjustment') }}</h3>
+                        <form method="POST" action="{{ route('admin.orders.refund', $order) }}" class="mt-3 space-y-3" onsubmit="return confirm('Record refund for this order?')">
+                            @csrf
+                            <div>
+                                <x-input-label for="refund_paise" :value="__('Refund amount (paise)')" />
+                                <x-text-input id="refund_paise" name="refund_paise" type="number" min="1" :max="$order->paid_paise" :value="$order->paid_paise" class="mt-1 block w-full" />
+                            </div>
+                            <div>
+                                <x-input-label for="refund_reason" :value="__('Reason')" />
+                                <x-text-input id="refund_reason" name="refund_reason" maxlength="255" class="mt-1 block w-full" placeholder="{{ __('e.g. wrong order / customer complaint') }}" />
+                            </div>
+                            <button class="glass-btn w-full justify-center border border-red-200 bg-red-50 text-red-700">{{ __('Record refund') }}</button>
+                        </form>
                     </div>
-                    <div class="flex justify-between border-t border-white/40 pt-2 text-base font-bold text-black">
-                        <dt>{{ __('Total') }}</dt>
-                        <dd>{{ number_format($order->total_paise / 100, 0) }} {{ $order->restaurant->currency }}</dd>
-                    </div>
-                </dl>
+                @endif
             </div>
         </div>
     </div>

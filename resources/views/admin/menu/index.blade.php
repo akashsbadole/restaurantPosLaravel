@@ -1,4 +1,4 @@
-<x-admin-layout :title="__('Menu')">
+﻿<x-admin-layout :title="__('Menu')">
     <div class="space-y-6">
         @if (session('status'))
             <div class="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700 ring-1 ring-emerald-200">{{ session('status') }}</div>
@@ -29,7 +29,7 @@
                     <div class="glass-card p-5" x-data="{ open: false }">
                         <button type="button" @click="open = ! open" class="flex w-full items-center justify-between font-bold text-black">
                             {{ __('Add category') }}
-                            <span class="text-brand-600" x-text="open ? '−' : '+'"></span>
+                            <span class="text-brand-600" x-text="open ? 'âˆ’' : '+'"></span>
                         </button>
                         <form x-show="open" x-cloak method="POST" action="{{ route('admin.menu.categories.store') }}" class="mt-4 space-y-3">
                             @csrf
@@ -42,9 +42,9 @@
                     <div class="glass-card p-5" x-data="{ open: false }">
                         <button type="button" @click="open = ! open" class="flex w-full items-center justify-between font-bold text-black">
                             {{ __('Add menu item') }}
-                            <span class="text-brand-600" x-text="open ? '−' : '+'"></span>
+                            <span class="text-brand-600" x-text="open ? 'âˆ’' : '+'"></span>
                         </button>
-                        <form x-show="open" x-cloak method="POST" action="{{ route('admin.menu.items.store') }}" class="mt-4 space-y-3">
+                        <form x-show="open" x-cloak method="POST" action="{{ route('admin.menu.items.store') }}" enctype="multipart/form-data" class="mt-4 space-y-3">
                             @csrf
                             <div>
                                 <x-input-label for="item-name" :value="__('Name')" />
@@ -54,6 +54,12 @@
                             <div>
                                 <x-input-label for="item-description" :value="__('Description')" />
                                 <x-text-input id="item-description" name="description" class="mt-1 block w-full" :value="old('description')" />
+                            </div>
+                            <div>
+                                <x-input-label for="item-image" :value="__('Image (optional)')" />
+                                <input id="item-image" name="image" type="file" accept="image/*" class="mt-1 block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-brand-700" />
+                                <p class="mt-0.5 text-[10px] text-slate-400">{{ __('JPG/PNG/WebP, max 2MB') }}</p>
+                                <x-input-error :messages="$errors->get('image')" class="mt-1" />
                             </div>
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
@@ -122,14 +128,21 @@
                                     @forelse ($category->items as $item)
                                         <tr x-data="{ editing: false }">
                                             <td class="px-3 py-3">
-                                                <div x-show="! editing">
-                                                    <div class="font-medium text-slate-700">{{ $item->name }}</div>
-                                                    @if ($item->description)
-                                                        <div class="text-xs text-slate-400">{{ $item->description }}</div>
+                                                <div x-show="! editing" class="flex items-start gap-3">
+                                                    @if($item->image_path)
+                                                        <img src="{{ asset('storage/'.$item->image_path) }}" alt="{{ $item->name }}" class="h-10 w-10 rounded-lg object-cover ring-1 ring-slate-200">
+                                                    @else
+                                                        <div class="h-10 w-10 shrink-0 rounded-lg bg-slate-100 ring-1 ring-slate-200 flex items-center justify-center text-[10px] text-slate-400">IMG</div>
                                                     @endif
+                                                    <div>
+                                                        <div class="font-medium text-slate-700">{{ $item->name }}</div>
+                                                        @if ($item->description)
+                                                            <div class="text-xs text-slate-400">{{ $item->description }}</div>
+                                                        @endif
+                                                    </div>
                                                 </div>
                                                 @if ($canManage)
-                                                    <form x-show="editing" x-cloak method="POST" action="{{ route('admin.menu.items.update', $item) }}" class="space-y-2">
+                                                                                                        <form x-show="editing" x-cloak method="POST" action="{{ route('admin.menu.items.update', $item) }}" enctype="multipart/form-data" class="space-y-2">
                                                         @csrf
                                                         @method('PUT')
                                                         <x-text-input name="name" class="block w-full" :value="$item->name" required />
@@ -143,9 +156,18 @@
                                                                 @endforeach
                                                             </select>
                                                         </div>
+                                                        <div class="flex items-center gap-3">
+                                                            @if($item->image_path)
+                                                                <img src="{{ asset('storage/'.$item->image_path) }}" alt="{{ $item->name }}" class="h-10 w-10 rounded-lg object-cover ring-1 ring-slate-200">
+                                                            @endif
+                                                            <input name="image" type="file" accept="image/*" class="block w-full text-xs text-slate-600 file:mr-2 file:rounded file:border-0 file:bg-brand-50 file:px-2 file:py-1 file:text-xs file:font-semibold file:text-brand-700" />
+                                                        </div>
+                                                        @if($item->image_path)
+                                                            <label class="inline-flex items-center gap-2 text-xs text-slate-500"><input type="checkbox" name="remove_image" value="1" class="rounded border-slate-300"> {{ __('Remove image') }}</label>
+                                                        @endif
                                                         <div class="flex gap-2">
                                                             <x-primary-button class="!py-1.5 text-xs">{{ __('Save') }}</x-primary-button>
-<button type="button" @click="editing = false" class="glass-btn glass-btn-blue !py-1.5 text-xs">{{ __('Cancel') }}</button>
+                                                            <button type="button" @click="editing = false" class="glass-btn glass-btn-blue !py-1.5 text-xs">{{ __('Cancel') }}</button>
                                                         </div>
                                                     </form>
                                                 @endif
@@ -243,3 +265,4 @@
         @endif
     </div>
 </x-admin-layout>
+

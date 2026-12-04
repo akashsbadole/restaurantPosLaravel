@@ -8,9 +8,10 @@
             <div class="flex items-center gap-3 text-sm text-slate-500">
                 <span class="inline-flex items-center gap-1.5">
                     <span class="h-2 w-2 rounded-full" :class="live ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'"></span>
-                    <span x-text="live ? __('Live') : __('Paused')"></span>
+                    <span x-text="live ? @js(__('Live')) : @js(__('Paused'))"></span>
                 </span>
                 <span x-text="'{{ __('Updated') }} ' + updatedLabel"></span>
+                <span class="text-xs text-slate-400">{{ __('Auto refresh 2s') }}</span>
                 <button type="button" @click="refresh()" class="glass-btn glass-btn-blue !py-1.5 text-xs">{{ __('Refresh') }}</button>
             </div>
         </div>
@@ -40,10 +41,10 @@
                                         <div class="text-xs text-slate-500">
                                             <span x-text="order.type_label"></span>
                                             <template x-if="order.table_number">
-                                                <span> · {{ __('Table') }} <span x-text="order.table_number"></span></span>
+                                                <span> Â· {{ __('Table') }} <span x-text="order.table_number"></span></span>
                                             </template>
                                             <template x-if="order.customer_name">
-                                                <span> · <span x-text="order.customer_name"></span></span>
+                                                <span> Â· <span x-text="order.customer_name"></span></span>
                                             </template>
                                         </div>
                                     </div>
@@ -54,7 +55,7 @@
                                     <template x-for="(line, index) in order.items" :key="index">
                                         <li class="flex justify-between gap-2">
                                             <span>
-                                                <span class="font-semibold" x-text="line.qty + '×'"></span>
+                                                <span class="font-semibold" x-text="line.qty + 'x'"></span>
                                                 <span x-text="line.name"></span>
                                                 <span x-if="line.notes" class="text-xs text-slate-400" x-text="'(' + line.notes + ')'"></span>
                                             </span>
@@ -103,7 +104,9 @@
 
                 boot() {
                     this.updatedLabel = new Date().toLocaleTimeString();
-                    this.pollTimer = setInterval(() => this.refresh(), 5000);
+                    this.refresh();
+                    this.pollTimer = setInterval(() => this.refresh(), 2000);
+                    document.addEventListener('visibilitychange', () => { if (!document.hidden) this.refresh(); });
                 },
 
                 ordersByStatus(status) {
@@ -132,3 +135,4 @@
         }
     </script>
 </x-admin-layout>
+

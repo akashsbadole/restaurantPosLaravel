@@ -10,17 +10,21 @@
         ['route' => 'admin.dashboard', 'label' => __('Dashboard'), 'icon' => 'M3 12l9-9 9 9M5 10v10a1 1 0 001 1h5m-6-1v-4h4v4m-4 0h4m2-1v4h4a1 1 0 001-1v-4m-4 4h4m0 0v-4'],
         ['route' => 'admin.menu.index', 'label' => __('Menu'), 'icon' => 'M4 6h16M4 12h16M4 18h16'],
         ['route' => 'admin.pos.index', 'label' => __('POS'), 'icon' => 'M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.3 4.6a1 1 0 00.9 1.4H17M10 21a1 1 0 100-2 1 1 0 000 2zm7 0a1 1 0 100-2 1 1 0 000 2z'],
+        ['route' => 'admin.orders.index', 'label' => __('Orders'), 'icon' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 012-2M9 5a2 2 0 012-2h2a2 2 0 012-2'],
         ['route' => 'admin.kitchen.index', 'label' => __('Kitchen'), 'icon' => 'M12 8.4V21m0-12.6L8.4 4.8M12 8.4l3.6-3.6M12 8.4V2m-7 10.5V21m0-12.5L1.5 4.7M5 12.5V2m14 10.5V21m0-12.5L16.5 4.7M19 12.5V2M2 16.5h20'],
         ['route' => 'admin.inventory.index', 'label' => __('Inventory'), 'icon' => 'M14 2H6a2 2 0 01-2-2H2v20h20a2 2 0 012-2H14m0 0H2v-2a2 2 0 012-2h16a2 2 0 012 2v2z'],
         ['route' => 'admin.qr-menu.index', 'label' => __('QR Menu'), 'icon' => 'M8 8a4 4 0 00-4 4v4a4 4 0 004 4h4a4 4 0 004-4v-4a4 4 0 00-4-4H8zM2 4.25a1.75 1.75 0 011.75-1.75h16a1.75 1.75 0 011.75 1.75v15.5a1.75 1.75 0 01-1.75 1.75h-16a1.75 1.75 0 01-1.75-1.75V4.25zM8 8a2 2 0 00-2 2v4a2 2 0 002 2h4a2 2 0 002-2v-4a2 2 0 00-2-2H8zM4.25 8a1.75 1.75 0 01-1.75-1.75v16a1.75 1.75 0 011.75 1.75h15.5a1.75 1.75 0 011.75 1.75v-16a1.75 1.75 0 01-1.75-1.75H4.25z'],
-        ['route' => 'admin.orders.index', 'label' => __('Orders'), 'icon' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 012-2M9 5a2 2 0 012-2h2a2 2 0 012-2'],
         ['route' => 'admin.reports.index', 'label' => __('Reports'), 'icon' => 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z'],
+        ['route' => 'admin.staff.attendance', 'label' => __('Attendance'), 'icon' => 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z'],
     ];
 
     if ($canManage || Auth::user()->is_platform_admin) {
         $adminNav = array_merge(array_slice($adminNav, 0, 1), [
             ['route' => 'admin.settings', 'label' => __('Settings'), 'icon' => 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z M15 12a3 3 0 11-6 0 3 3 0 016 0z'],
             ['route' => 'admin.users.index', 'label' => __('Staff & roles'), 'icon' => 'M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-1.13a4 4 0 100-8 4 4 0 000 8z'],
+            ['route' => 'admin.tables.index', 'label' => __('Tables'), 'icon' => 'M4 6h16M4 10h16M10 14h10M10 18h10M4 14h2v4H4v-4z'],
+            ['route' => 'admin.expenses.index', 'label' => __('Expenses'), 'icon' => 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0 8a8 8 0 100-16 8 8 0 000 16z'],
+            ['route' => 'admin.audit-logs.index', 'label' => __('Audit Logs'), 'icon' => 'M9 12h6m-6 4h6M7 4h7l5 5v11a2 2 0 01-2 2H7a2 2 0 01-2-2V6a2 2 0 012-2z'],
         ], array_slice($adminNav, 1));
     }
 

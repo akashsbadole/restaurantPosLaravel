@@ -1,167 +1,88 @@
 <x-admin-layout :title="__('Reports')">
-    <div class="pace-bg">
-        <div class="flex flex-col lg:flex-row gap-6">
-            <div class="flex-1">
+    <div class="space-y-6">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
                 <h1 class="text-2xl font-bold text-black">{{ __('Reports') }}</h1>
-                <p class="text-sm text-slate-500">{{ __('Sales and performance insights for your restaurant') }}</p>
+                <p class="text-sm text-slate-500">{{ __('Sales, payments, tax and dues for your restaurant') }}</p>
             </div>
+            <form method="GET" action="{{ route('admin.reports.index') }}" class="flex flex-wrap items-end gap-2">
+                <div>
+                    <label class="block text-xs text-slate-500 mb-1">{{ __('From') }}</label>
+                    <input type="date" name="from" value="{{ $from }}" class="rounded-xl border-slate-200 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-500 mb-1">{{ __('To') }}</label>
+                    <input type="date" name="to" value="{{ $to }}" class="rounded-xl border-slate-200 text-sm">
+                </div>
+                <button class="glass-btn glass-btn-primary">{{ __('Apply') }}</button>
+                <a href="{{ route('admin.reports.export', ['from'=>$from,'to'=>$to]) }}" class="glass-btn glass-btn-blue">{{ __('Export CSV') }}</a>
+            </form>
+        </div>
 
-            <div class="flex items-end lg:relative">
-                <a href="javascript:void(0)"
-                   class="glass-btn glass-btn-primary flex items-center gap-2"
-                   x-on:click="exportData()">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8"
-                        viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h2zm0 0h.01M12 17a1 1 0 011 1v2a1 1 0 01-1 1h-2a1 1 0 01-1-1v-2zm0 0h.01M12 10a1 1 0 011 1v3a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h2zm0 0h.01M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-                    </svg>
-                    <span>{{ __('Export Data') }}</span>
-                </a>
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4 border border-slate-200">
+            <div class="glass-card p-5"><div class="text-xs uppercase tracking-wide text-slate-400">{{ __('Gross sales') }}</div><div class="mt-2 text-2xl font-extrabold">{{ number_format($summary['gross_sales']/100,2) }} {{ $restaurant->currency }}</div><div class="text-xs text-slate-500 mt-1">{{ $summary['orders'] }} {{ __('orders') }}, {{ $summary['cancelled'] }} {{ __('cancelled') }}</div></div>
+            <div class="glass-card p-5"><div class="text-xs uppercase tracking-wide text-slate-400">{{ __('Collected') }}</div><div class="mt-2 text-2xl font-extrabold text-emerald-700">{{ number_format($summary['collected']/100,2) }} {{ $restaurant->currency }}</div><div class="text-xs text-slate-500 mt-1">{{ __('Cash') }} {{ number_format($summary['cash']/100,2) }} · {{ __('UPI') }} {{ number_format($summary['upi']/100,2) }} · {{ __('Card') }} {{ number_format($summary['card']/100,2) }}</div></div>
+            <div class="glass-card p-5"><div class="text-xs uppercase tracking-wide text-slate-400">{{ __('Due / Udhaar') }}</div><div class="mt-2 text-2xl font-extrabold text-amber-700">{{ number_format($summary['due']/100,2) }} {{ $restaurant->currency }}</div><div class="text-xs text-slate-500 mt-1">{{ __('Avg ticket') }} {{ number_format($summary['avg_ticket']/100,2) }}</div></div>
+            <div class="glass-card p-5"><div class="text-xs uppercase tracking-wide text-slate-400">{{ __('Net profit (simple)') }}</div><div class="mt-2 text-2xl font-extrabold {{ $summary['profit'] >= 0 ? 'text-emerald-700' : 'text-red-600' }}">{{ number_format($summary['profit']/100,2) }} {{ $restaurant->currency }}</div><div class="text-xs text-slate-500 mt-1">{{ __('Expenses') }} {{ number_format($summary['expenses']/100,2) }} · {{ __('Purchases') }} {{ number_format($summary['purchases']/100,2) }}</div></div>
+        </div>
+        <div class="glass-card p-4 text-sm text-slate-600">
+            {{ __('Tax') }}: <span class="font-semibold">{{ number_format($summary['tax']/100,2) }}</span> ·
+            {{ __('Discount') }}: <span class="font-semibold">{{ number_format($summary['discounts']/100,2) }}</span> ·
+            {{ __('Refunds') }}: <span class="font-semibold">{{ number_format($summary['refunds']/100,2) }}</span>
+        </div>
+
+        <div class="grid gap-6 lg:grid-cols-2">
+            <div class="glass-card p-5 border border-slate-200">
+                <h2 class="font-bold text-black mb-4">{{ __('Top items') }}</h2>
+                <div class="space-y-2">
+                    @forelse($topItems as $item)
+                        <div class="flex items-center justify-between gap-3 rounded-xl bg-white/60 p-3 text-sm">
+                            <div>
+                                <div class="font-medium text-slate-700">{{ $item->name }}</div>
+                                <div class="text-xs text-slate-500">{{ $item->total_qty }} {{ __('sold') }}</div>
+                            </div>
+                            <div class="font-semibold">{{ number_format($item->total_revenue/100,2) }}</div>
+                        </div>
+                    @empty
+                        <p class="text-sm text-slate-400">{{ __('No sales in this period.') }}</p>
+                    @endforelse
+                </div>
+            </div>
+            <div class="glass-card p-5 border border-slate-200 rounded-xl">
+                <h2 class="font-bold text-black mb-4">{{ __('Category revenue') }}</h2>
+                <div class="space-y-2">
+                    @forelse($categoryRevenue as $cat)
+                        <div class="flex items-center justify-between gap-3 rounded-xl bg-white/60 p-3 text-sm">
+                            <div class="font-medium text-slate-700">{{ $cat['name'] }}</div>
+                            <div class="font-semibold">{{ number_format($cat['revenue']/100,2) }}</div>
+                        </div>
+                    @empty
+                        <p class="text-sm text-slate-400">{{ __('No category sales in this period.') }}</p>
+                    @endforelse
+                </div>
             </div>
         </div>
 
-        @if (session('status'))
-            <div class="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700 ring-1 ring-emerald-200 mt-4">
-                {{ session('status') }}
-            </div>
-        @endif
-
-        @if ($dailySales->isNotEmpty() || $weeklySales->isNotEmpty() || $monthlySales->isNotEmpty())
-            <div class="grid grid-cols-1 gap-6 md:grid-cols-3 mt-8">
-                <!-- Daily Sales Card -->
-                <div class="glass-card glass-card-bordered p-6">
-                    <div class="flex items-start gap-3">
-                        <div class="flex-shrink-0">
-                            <div class="rounded-full bg-emerald-100 p-3">
-                                <svg class="h-5 w-5 text-emerald-600" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M12 4v16m8-8H4" />
-                            </svg>
-                        </div>
-                        <div>
-                            <h2 class="font-bold text-black" x-text="dailySales.length"></h2>
-                            <p class="text-sm text-slate-500">{{ __('Orders today') }}</p>
-                        </div>
-                    </div>
-                    <p class="mt-2 text-lg font-medium text-slate-600" x-text="dailySales.length > 0 ? dailySales[0]?.total_paise / 100 : 0"></p>
-                    <p class="text-xs text-slate-400">{{ __('Total revenue') }}</p>
-                </div>
-
-                <!-- Weekly Sales Card -->
-                <div class="glass-card glass-card-bordered p-6">
-                    <div class="flex items-start gap-3">
-                        <div class="flex-shrink-0">
-                            <div class="rounded-full bg-sky-100 p-3">
-                                <svg class="h-5 w-5 text-sky-600" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M12 4v16m8-8H4" />
-                            </svg>
-                        </div>
-                        <div>
-                            <h2 class="font-bold text-black" x-text="weeklySales.length"></h2>
-                            <p class="text-sm text-slate-500">{{ __('Orders this week') }}</p>
-                        </div>
-                    </div>
-                    <p class="mt-2 text-lg font-medium text-slate-600" x-text="weeklySales.length > 0 ? weeklySales[0]?.total_paise / 100 : 0"></p>
-                    <p class="text-xs text-slate-400">{{ __('Total revenue') }}</p>
-                </div>
-
-                <!-- Monthly Sales Card -->
-                <div class="glass-card glass-card-bordered p-6">
-                    <div class="flex items-start gap-3">
-                        <div class="flex-shrink-0">
-                            <div class="rounded-full bg-violet-100 p-3">
-                                <svg class="h-5 w-5 text-violet-600" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M12 4v16m8-8H4" />
-                            </svg>
-                        </div>
-                        <div>
-                            <h2 class="font-bold text-black" x-text="monthlySales.length"></h2>
-                            <p class="text-sm text-slate-500">{{ __('Orders this month') }}</p>
-                        </div>
-                    </div>
-                    <p class="mt-2 text-lg font-medium text-slate-600" x-text="monthlySales.length > 0 ? monthlySales[0]?.total_paise / 100 : 0"></p>
-                    <p class="text-xs text-slate-400">{{ __('Total revenue') }}</p>
-                </div>
-            </div>
-
-            <!-- Top Items Section -->
-            @if ($topItems->isNotEmpty())
-                <div class="mt-8">
-                    <h2 class="text-xl font-bold text-black mb-4">{{ __('Top Menu Items') }}</h2>
-                    <div class="space-y-3">
-                        <template x-for="(item, index) in topItems" :key="index">
-                            <div class="flex items-center gap-3 rounded-xl bg-white/70 p-3">
-                                <div class="w-10 h-10 rounded-lg flex items-center justify-center font-bold text-sm"
-                                     :class="item.total_revenue > 0 ? 'bg-emerald-100 text-emerald-600' : 'bg-slate-200 text-slate-400'">
-                                    {{ strtoupper(substr($item->name, 0, 1)) }}
-                                </div>
-                                <div class="flex-1">
-                                    <p class="font-medium text-slate-700">{{ $item->name }}</p>
-                                    <p class="text-xs text-slate-500">{{ $item->category }}</p>
-                                </div>
-                                <div class="text-right">
-                                    <p class="font-semibold text-black" x-text="item.total_revenue"></p>
-                                    <p class="text-xs text-slate-500">{{ __('Revenue') }}</p>
-                                </div>
-                            </div>
-                        </template>
-                    </div>
-                </div>
-            @endif
-
-            <!-- Revenue by Category -->
-            @if (count($revenueByCategory) > 0)
-                <div class="mt-8">
-                    <h2 class="text-xl font-bold text-black mb-4">{{ __('Revenue by Category') }}</h2>
-                    <div class="space-y-2">
-                        <template x-for="(cat, index) in revenueByCategory" :key="index">
-                            <div class="flex items-center gap-3 rounded-xl bg-white/70 p-3">
-                                <div class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold"
-                                     :class="cat.revenue > 0 ? 'bg-emerald-100 text-emerald-600' : 'bg-slate-200 text-slate-400'">
-                                    {{ strtoupper(substr(cat.name, 0, 1)) }}
-                                </div>
-                                <div class="flex-1">
-                                    <p class="font-medium text-slate-700">{{ $cat->name }}</p>
-                                    <p class="text-xs text-slate-500">{{ $cat->item_count }} {{ __('items') }}</p>
-                                </div>
-                                <div class="text-right">
-                                    <p class="font-semibold text-black" x-text="cat.revenue"></p>
-                                    <p class="text-xs text-slate-500">{{ __('Revenue') }}</p>
-                                </div>
-                            </div>
-                        </template>
-                    </div>
-                </div>
-            @endif
-        @endif
+        <div class="glass-card p-5 overflow-x-auto">
+            <h2 class="font-bold text-black mb-4">{{ __('Recent orders in period') }}</h2>
+            <table class="glass-table w-full min-w-[760px] text-sm border border-slate-200 rounded-xl">
+                <thead><tr><th class="px-3 py-2 text-start">{{ __('Order') }}</th><th class="px-3 py-2 text-start">{{ __('Status') }}</th><th class="px-3 py-2 text-start">{{ __('Payment') }}</th><th class="px-3 py-2 text-end">{{ __('Total') }}</th><th class="px-3 py-2 text-end">{{ __('Paid') }}</th><th class="px-3 py-2 text-end">{{ __('Due') }}</th><th class="px-3 py-2 text-end">{{ __('Time') }}</th></tr></thead>
+                <tbody>
+                    @forelse($recentOrders as $o)
+                        <tr>
+                            <td class="px-3 py-2"><a class="text-brand-600 font-semibold hover:underline" href="{{ route('admin.orders.show', $o) }}">{{ $o->code }}</a></td>
+                            <td class="px-3 py-2">{{ ucfirst($o->status?->value ?? $o->status) }}</td>
+                            <td class="px-3 py-2">{{ strtoupper($o->payment_method ?? '-') }} / {{ strtoupper($o->payment_status ?? 'unpaid') }}</td>
+                            <td class="px-3 py-2 text-end">{{ number_format($o->total_paise/100,2) }}</td>
+                            <td class="px-3 py-2 text-end">{{ number_format(($o->paid_paise ?? 0)/100,2) }}</td>
+                            <td class="px-3 py-2 text-end {{ ($o->due_paise ?? 0) > 0 ? 'text-amber-600 font-semibold' : '' }}">{{ number_format(($o->due_paise ?? 0)/100,2) }}</td>
+                            <td class="px-3 py-2 text-end text-slate-500">{{ $o->created_at?->format('d M H:i') }}</td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="7" class="px-3 py-6 text-center text-slate-400">{{ __('No orders in this period.') }}</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
     </div>
-
-    @push('scripts')
-    @php
-        $top = $topItems->map(fn ($i) => [
-            'name' => $i->menuItem?->name ?? '',
-            'category' => $i->menuItem?->category?->name ?? '',
-            'total_qty' => $i->total_qty,
-            'total_revenue' => $i->total_revenue / 100,
-        ])->values()->toArray();
-    @endphp
-    <script>
-        function kdsApp() {
-            return {
-                dailySales: @json($dailySales->map(fn ($o) => $o->total_paise / 100)),
-                weeklySales: @json($weeklySales->map(fn ($o) => $o->total_paise / 100)),
-                monthlySales: @json($monthlySales->map(fn ($o) => $o->total_paise / 100)),
-                topItems: @json($top),
-                revenueByCategory: @json($revenueByCategory),
-                exportData() {
-                    // Trigger export via API or download
-                    alert('Export functionality would trigger API download');
-                }
-            };
-        }
-    </script>
-    @endpush
 </x-admin-layout>

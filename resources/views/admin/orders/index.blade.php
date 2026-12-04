@@ -26,15 +26,16 @@
             <a href="{{ route('admin.pos.index') }}" class="glass-btn glass-btn-primary">{{ __('New order') }}</a>
         </div>
 
-        <div class="glass-card overflow-x-auto p-5">
-            <table class="glass-table w-full min-w-[720px] text-sm border border-blue-500 rounded-md">
+        <div class="glass-card overflow-x-auto ">
+            <table class="glass-table w-full min-w-[900px] text-sm border border-slate-200 rounded-md">
                 <thead>
                     <tr>
                         <th class="px-3 py-2 text-start">{{ __('Order') }}</th>
                         <th class="px-3 py-2 text-start">{{ __('Type') }}</th>
                         <th class="px-3 py-2 text-start">{{ __('Status') }}</th>
-                        <th class="px-3 py-2 text-end">{{ __('Items') }}</th>
+                        <th class="px-3 py-2 text-start">{{ __('Payment') }}</th>
                         <th class="px-3 py-2 text-end">{{ __('Total') }}</th>
+                        <th class="px-3 py-2 text-end">{{ __('Due') }}</th>
                         <th class="px-3 py-2 text-end">{{ __('Placed') }}</th>
                         <th class="px-3 py-2 text-end">{{ __('Actions') }}</th>
                     </tr>
@@ -44,9 +45,10 @@
                         <tr>
                             <td class="px-3 py-3">
                                 <a href="{{ route('admin.orders.show', $order) }}" class="font-semibold text-brand-600 hover:underline">{{ $order->code }}</a>
-                                @if ($order->table_number)
-                                    <span class="ml-1 text-xs text-slate-400">· {{ __('Table') }} {{ $order->table_number }}</span>
-                                @endif
+                                <div class="text-xs text-slate-400">
+                                    @if ($order->table_number) {{ __('Table') }} {{ $order->table_number }} @endif
+                                    @if ($order->waiter?->name) · {{ $order->waiter->name }} @endif
+                                </div>
                             </td>
                             <td class="px-3 py-3 text-slate-600">{{ $order->type->label() }}</td>
                             <td class="px-3 py-3">
@@ -54,8 +56,12 @@
                                     {{ $order->status->label() }}
                                 </span>
                             </td>
-                            <td class="px-3 py-3 text-end text-slate-600">{{ $order->items_count }}</td>
-                            <td class="px-3 py-3 text-end font-semibold text-slate-700">{{ number_format($order->total_paise / 100, 0) }}</td>
+                            <td class="px-3 py-3 text-slate-600">
+                                <div class="font-medium">{{ strtoupper($order->payment_method ?? '-') }}</div>
+                                <div @class(['text-xs', 'text-emerald-600' => ($order->payment_status ?? 'unpaid') === 'paid', 'text-amber-600' => ($order->payment_status ?? 'unpaid') !== 'paid'])>{{ strtoupper($order->payment_status ?? 'unpaid') }}</div>
+                            </td>
+                            <td class="px-3 py-3 text-end font-semibold text-slate-700">{{ number_format($order->total_paise / 100, 2) }}</td>
+                            <td class="px-3 py-3 text-end {{ ($order->due_paise ?? 0) > 0 ? 'text-amber-600 font-semibold' : 'text-slate-500' }}">{{ number_format(($order->due_paise ?? 0) / 100, 2) }}</td>
                             <td class="px-3 py-3 text-end text-slate-500">{{ $order->created_at->format('d M, H:i') }}</td>
                             <td class="px-3 py-3 text-end">
                                 <div class="flex justify-end gap-2">
@@ -74,7 +80,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="px-3 py-8 text-center text-slate-400">{{ __('No orders yet.') }}</td>
+                            <td colspan="8" class="px-3 py-8 text-center text-slate-400">{{ __('No orders yet.') }}</td>
                         </tr>
                     @endforelse
                 </tbody>

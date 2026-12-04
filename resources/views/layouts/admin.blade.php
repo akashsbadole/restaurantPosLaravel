@@ -24,12 +24,12 @@
             </aside>
         </div>
 
-        <aside :class="sidebarExpanded ? 'w-64' : 'w-20'" class="hidden shrink-0 flex-col p-4 text-slate-800 lg:flex transition-all duration-200 border-r border-slate-100 bg-white">
+        <aside :class="sidebarExpanded ? 'w-64' : 'w-20'" class="hidden min-h-screen shrink-0 flex-col p-4 text-slate-800 lg:flex transition-all duration-200 border-r border-slate-100 bg-white print:hidden">
             @include('layouts.sidebar')
         </aside>
 
         <div class="flex min-w-0 flex-1 flex-col">
-            <header class="bg-white border-b border-slate-200 sticky top-0 z-30 flex h-16 items-center justify-between px-4 sm:px-6">
+            <header class="bg-white border-b border-slate-200 sticky top-0 z-30 flex h-16 items-center justify-between px-4 sm:px-6 print:hidden">
                 <div class="flex items-center gap-3">
                     <button @click="sidebarOpen = !sidebarOpen" class="p-2 lg:hidden" aria-label="Toggle sidebar">
                         <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -105,9 +105,15 @@
                 </div>
             </header>
 
-            <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+            <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8 print:p-0">
                 {{ $slot }}
             </main>
+            <footer class="mt-auto w-full border-t border-slate-200 bg-white px-4 py-3 text-xs text-slate-500 sm:px-6 lg:px-8 print:hidden">
+                <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                    <span>{{ config('app.name') }}</span>
+                    <a href="https://appixen.com" target="_blank" rel="noopener noreferrer" class="hover:text-slate-700 hover:underline">https://appixen.com</a>
+                </div>
+            </footer>
         </div>
     </div>
     </body>

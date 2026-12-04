@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable([
     'restaurant_id',
@@ -46,9 +47,9 @@ class MenuItem extends Model
         return $this->hasMany(OrderItem::class);
     }
 
-    public function inventory(): BelongsTo
+    public function inventory(): HasOne
     {
-        return $this->belongsTo(Inventory::class);
+        return $this->hasOne(Inventory::class);
     }
 
     public function isOrderable(): bool

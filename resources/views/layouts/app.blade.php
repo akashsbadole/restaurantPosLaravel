@@ -22,7 +22,7 @@
             </aside>
         </div>
 
-        <aside :class="sidebarExpanded ? 'w-64' : 'w-20'" class="hidden shrink-0 flex-col p-4 text-slate-800 lg:flex transition-all duration-200 border-r border-slate-100 bg-white">
+        <aside :class="sidebarExpanded ? 'w-64' : 'w-20'" class="hidden min-h-screen shrink-0 flex-col p-4 text-slate-800 lg:flex transition-all duration-200 border-r border-slate-100 bg-white">
             @include('layouts.sidebar')
         </aside>
 
@@ -51,11 +51,16 @@
             <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8">
                 {{ $slot }}
             </main>
-            <footer class="px-4 py-4 text-xs text-slate-500 border-t bg-white sm:px-6 lg:px-8 flex flex-wrap gap-3">
-                <a href="{{ route('legal.privacy') }}" class="hover:underline">Privacy</a>
-                <a href="{{ route('legal.terms') }}" class="hover:underline">Terms</a>
-                <a href="{{ route('legal.cookies') }}" class="hover:underline">Cookies</a>
-                <button type="button" onclick="window.dispatchEvent(new CustomEvent('open-cookie-settings'))" class="hover:underline">Cookie settings</button>
+            <footer class="mt-auto border-t border-slate-200 bg-white px-4 py-3 text-xs text-slate-500 sm:px-6 lg:px-8 print:hidden">
+                <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <a href="{{ route('legal.privacy') }}" class="hover:underline">Privacy</a>
+                        <a href="{{ route('legal.terms') }}" class="hover:underline">Terms</a>
+                        <a href="{{ route('legal.cookies') }}" class="hover:underline">Cookies</a>
+                        <button type="button" onclick="window.dispatchEvent(new CustomEvent('open-cookie-settings'))" class="hover:underline">Cookie settings</button>
+                    </div>
+                    <a href="https://appixen.com" target="_blank" rel="noopener noreferrer" class="hover:text-slate-700 hover:underline">https://appixen.com</a>
+                </div>
             </footer>
         </div>
     </div>

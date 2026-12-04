@@ -72,7 +72,7 @@
 
                     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
                         <h4 class="text-base font-semibold text-gray-900">{{ __('Quick actions') }}</h4>
-                        <!-- quick actions table has blue border via inline classes on the links -->
+                        <div class="mt-4 flex flex-wrap gap-3">
                             @foreach ($quickActions as $action)
                                 <a href="{{ $action['url'] }}" class="inline-flex items-center justify-center rounded-md border border-blue-300 px-3 py-2 text-sm font-medium text-blue-700 hover:bg-blue-50">
                                     {{ $action['label'] }}
