@@ -35,36 +35,45 @@
     $activeRoute = request()->route()->getName();
 @endphp
 
-<div class="flex h-16 items-center gap-2 px-2">
-    <span class="inline-flex h-9 w-9 items-center justify-center rounded-md bg-slate-100 text-slate-600 font-bold">
+<div class="flex h-16 items-center gap-2 px-2" :class="sidebarExpanded ? '' : 'lg:justify-center lg:px-0'">
+    <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-slate-100 text-slate-600 font-bold">
         {{ mb_strtoupper(mb_substr(config('app.name', 'L'), 0, 1)) }}
     </span>
-    <span class="font-bold text-slate-800">{{ config('app.name') }}</span>
+    <span x-show="sidebarExpanded" x-cloak class="font-bold text-slate-800 truncate">{{ config('app.name') }}</span>
 </div>
 
 <nav class="mt-4 flex-1 space-y-1">
     @foreach ($nav as $item)
+        @php($active = str_starts_with((string) $activeRoute, rtrim($item['route'], '.index')))
         <a href="{{ route($item['route']) }}"
-           class="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors text-blue-500 hover:text-blue-600">
+           :title="sidebarExpanded ? '' : @js($item['label'])"
+           @class([
+               'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+               'bg-blue-50 text-blue-700' => $active,
+               'text-blue-500 hover:text-blue-600 hover:bg-slate-50' => ! $active,
+           ])
+           :class="sidebarExpanded ? '' : 'lg:justify-center lg:px-2'">
             <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}" />
             </svg>
-            <span>{{ $item['label'] }}</span>
+            <span x-show="sidebarExpanded" x-cloak class="truncate">{{ $item['label'] }}</span>
         </a>
     @endforeach
 
     @if ($isPlatform)
         <a href="{{ route('admin.dashboard') }}"
-           class="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-blue-500 hover:text-blue-600">
+           :title="sidebarExpanded ? '' : @js(__('Switch to restaurant admin'))"
+           class="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-blue-500 hover:text-blue-600 hover:bg-slate-50"
+           :class="sidebarExpanded ? '' : 'lg:justify-center lg:px-2'">
             <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M11 17l-5-5 5-5m6 10l5-5-5-5" />
             </svg>
-            <span>{{ __('Switch to restaurant admin') }}</span>
+            <span x-show="sidebarExpanded" x-cloak class="truncate">{{ __('Switch to restaurant admin') }}</span>
         </a>
     @endif
 </nav>
 
-<div class="mt-4 rounded-md bg-slate-50 p-3 text-xs text-slate-500">
+<div class="mt-4 rounded-md bg-slate-50 p-3 text-xs text-slate-500" x-show="sidebarExpanded" x-cloak>
     {{ __('Signed in as') }}
     <div class="mt-1 truncate font-medium text-slate-400">{{ Auth::user()->email }}</div>
 </div>
