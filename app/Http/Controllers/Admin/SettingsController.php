@@ -32,9 +32,9 @@ class SettingsController extends Controller
             'timezone' => $request->validated('timezone'),
             'currency' => strtoupper($request->validated('currency')),
             'tax_mode' => $request->validated('tax_mode'),
-            'tax_regime' => $request->validated('tax_regime'),
         ])->save();
 
+        $restaurant->setSetting('tax_regime', $request->validated('tax_regime'));
         $restaurant->setSetting('whatsapp_number', $request->validated('whatsapp_number') ?: null);
         $restaurant->setSetting('receipt_footer', $request->validated('receipt_footer') ?: null);
         $restaurant->setSetting('tax_rate', $request->validated('tax_rate') !== null

@@ -8,7 +8,11 @@
         @endif
 
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <a href="{{ route('admin.orders.index') }}" class="glass-btn glass-btn-blue text-sm">{{ __('Back to orders') }}</a>
+            <div class="flex flex-wrap gap-2">
+                <a href="{{ route('admin.orders.index') }}" class="glass-btn glass-btn-blue text-sm">{{ __('Back to orders') }}</a>
+                <a href="{{ route('admin.kitchen.index') }}" class="glass-btn glass-btn-blue text-sm">{{ __('Kitchen') }}</a>
+                <a href="{{ route('admin.pos.index') }}" class="glass-btn glass-btn-blue text-sm">{{ __('New POS order') }}</a>
+            </div>
 
             <div class="flex flex-wrap gap-2">
                 @foreach ($nextStatuses as $next)
@@ -16,9 +20,9 @@
                         @csrf
                         <input type="hidden" name="status" value="{{ $next->value }}">
                         @if ($next === \App\Enums\OrderStatus::Cancelled)
-                            <input name="cancelled_reason" maxlength="255" placeholder="{{ __('Cancel reason (optional)') }}" class="rounded-lg border-slate-200 text-xs px-2 py-1.5" />
+                            <input name="cancelled_reason" maxlength="255" placeholder="{{ __('Cancel reason (optional)') }}" class="border-slate-200 text-xs px-2 py-1.5" />
                         @endif
-                        <button type="submit" class="glass-btn glass-btn-primary !py-1.5 text-xs border border-blue-500 p-2">
+                        <button type="submit" class="glass-btn glass-btn-primary !py-1.5 text-xs border border-slate-200 p-2">
                             @if ($next === \App\Enums\OrderStatus::Cancelled)
                                 {{ __('Cancel order') }}
                             @else
@@ -28,7 +32,6 @@
                     </form>
                 @endforeach
             </div>
-        </div>
         </div>
 
         <div class="grid gap-6 lg:grid-cols-[1fr_320px]">

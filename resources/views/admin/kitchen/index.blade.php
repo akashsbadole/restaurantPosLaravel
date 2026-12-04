@@ -1,4 +1,4 @@
-<x-admin-layout :title="__('Kitchen display')">
+﻿<x-admin-layout :title="__('Kitchen display')">
     <div x-data="kdsApp()" x-init="boot()" class="space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -41,10 +41,10 @@
                                         <div class="text-xs text-slate-500">
                                             <span x-text="order.type_label"></span>
                                             <template x-if="order.table_number">
-                                                <span> Â· {{ __('Table') }} <span x-text="order.table_number"></span></span>
+                                                <span> Ã‚- {{ __('Table') }} <span x-text="order.table_number"></span></span>
                                             </template>
                                             <template x-if="order.customer_name">
-                                                <span> Â· <span x-text="order.customer_name"></span></span>
+                                                <span> Ã‚- <span x-text="order.customer_name"></span></span>
                                             </template>
                                         </div>
                                     </div>
@@ -135,4 +135,5 @@
         }
     </script>
 </x-admin-layout>
+
 

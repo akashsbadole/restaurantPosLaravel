@@ -29,7 +29,7 @@
                     <div class="glass-card p-5" x-data="{ open: false }">
                         <button type="button" @click="open = ! open" class="flex w-full items-center justify-between font-bold text-black">
                             {{ __('Add category') }}
-                            <span class="text-brand-600" x-text="open ? 'âˆ’' : '+'"></span>
+                            <span class="text-brand-600" x-text="open ? '-' : '+'"></span>
                         </button>
                         <form x-show="open" x-cloak method="POST" action="{{ route('admin.menu.categories.store') }}" class="mt-4 space-y-3">
                             @csrf
@@ -42,7 +42,7 @@
                     <div class="glass-card p-5" x-data="{ open: false }">
                         <button type="button" @click="open = ! open" class="flex w-full items-center justify-between font-bold text-black">
                             {{ __('Add menu item') }}
-                            <span class="text-brand-600" x-text="open ? 'âˆ’' : '+'"></span>
+                            <span class="text-brand-600" x-text="open ? '-' : '+'"></span>
                         </button>
                         <form x-show="open" x-cloak method="POST" action="{{ route('admin.menu.items.store') }}" enctype="multipart/form-data" class="mt-4 space-y-3">
                             @csrf
@@ -265,4 +265,5 @@
         @endif
     </div>
 </x-admin-layout>
+
 
