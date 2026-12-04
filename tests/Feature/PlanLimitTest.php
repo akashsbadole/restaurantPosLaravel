@@ -9,7 +9,6 @@ use App\Models\User;
 use App\Services\Billing\BillingService;
 use App\Support\CurrentRestaurant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\Support\InteractsWithRestaurants;
@@ -36,33 +35,14 @@ class PlanLimitTest extends TestCase
         );
     }
 
-    public function test_free_plan_blocks_when_member_limit_reached(): void
-    {
-        $this->seedPlans();
-        [$owner, $restaurant] = $this->createOwnerWithRestaurant();
-        $restaurant->attachMember(User::factory()->create(), RestaurantRole::Cashier);
-        $restaurant->attachMember(User::factory()->create(), RestaurantRole::Waiter);
-
-        $this->assertSame(3, $restaurant->members()->count());
-
-        $current = app(CurrentRestaurant::class);
-        $current->setUser($owner);
-        $current->setRestaurant($restaurant);
-
-        $response = $this->runLimit(Request::create('/admin/branches'), 'members');
-
-        $this->assertInstanceOf(RedirectResponse::class, $response);
-        $this->assertSame(route('billing.plans'), $response->getTargetUrl());
-    }
-
-    public function test_business_plan_allows_unlimited_members(): void
+    public function test_single_plan_allows_unlimited_members(): void
     {
         $this->seedPlans();
         [$owner, $restaurant] = $this->createOwnerWithRestaurant();
 
-        $business = Plan::where('code', Plan::BUSINESS)->firstOrFail();
+        $single = Plan::where('code', Plan::SINGLE)->firstOrFail();
         $restaurant->subscriptions()->create([
-            'plan_id' => $business->id,
+            'plan_id' => $single->id,
             'status' => 'active',
             'current_period_ends_at' => now()->addMonth(),
         ]);
@@ -96,13 +76,13 @@ class PlanLimitTest extends TestCase
         $this->assertSame('allowed', $response->getContent());
     }
 
-    public function test_effective_plan_falls_back_to_free_without_subscription(): void
+    public function test_effective_plan_falls_back_to_single_without_subscription(): void
     {
         $this->seedPlans();
         [, $restaurant] = $this->createOwnerWithRestaurant();
 
         $plan = app(BillingService::class)->effectivePlan($restaurant);
 
-        $this->assertSame(Plan::FREE, $plan->code);
+        $this->assertSame(Plan::SINGLE, $plan->code);
     }
 }

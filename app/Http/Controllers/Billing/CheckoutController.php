@@ -31,7 +31,7 @@ class CheckoutController extends Controller
         $restaurant = $this->current->restaurant();
 
         if ($plan->price_paise === 0) {
-            return redirect()->route('billing.choose', $plan);
+            return redirect()->route('billing.plans')->with('status', __('This plan does not require payment.'));
         }
 
         $reference = 'pay_'.Str::lower(Str::random(24));

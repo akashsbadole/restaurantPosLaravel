@@ -123,8 +123,8 @@ class MenuManagementTest extends TestCase
         $this->seedPlans();
         config(['billing.single_store' => false]);
 
-        $free = Plan::where('code', Plan::FREE)->firstOrFail();
-        $free->forceFill(['limits' => ['branches' => 1, 'members' => 3, 'menu_items' => 1]])->save();
+        $free = Plan::where('code', Plan::SINGLE)->firstOrFail();
+        $free->forceFill(['limits' => ['members' => 3, 'menu_items' => 1]])->save();
 
         [$user, $restaurant] = $this->createOwnerWithRestaurant();
         $restaurant->menuItems()->create(['name' => 'Only one', 'price_paise' => 100]);

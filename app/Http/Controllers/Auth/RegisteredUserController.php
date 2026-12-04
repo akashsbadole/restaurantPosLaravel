@@ -40,6 +40,8 @@ class RegisteredUserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'accept_terms' => ['accepted'],
+            'marketing_consent' => ['nullable', 'boolean'],
         ]);
 
         $user = DB::transaction(function () use ($request) {
@@ -47,6 +49,12 @@ class RegisteredUserController extends Controller
                 'name' => $request->name,
                 'email' => $request->email,
                 'password' => Hash::make($request->password),
+                'terms_accepted_at' => now(),
+                'terms_version' => config('compliance.versions.terms'),
+                'privacy_accepted_at' => now(),
+                'privacy_version' => config('compliance.versions.privacy'),
+                'marketing_consent_at' => $request->boolean('marketing_consent') ? now() : null,
+                'marketing_opted_out_at' => $request->boolean('marketing_consent') ? null : now(),
             ]);
 
             $restaurant = Restaurant::create([

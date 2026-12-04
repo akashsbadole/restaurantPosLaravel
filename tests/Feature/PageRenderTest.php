@@ -73,7 +73,7 @@ class PageRenderTest extends TestCase
         $this->seedPlans();
         config(['billing.gateway' => 'fake']);
         [$user, $restaurant] = $this->createOwnerWithRestaurant();
-        $pro = Plan::where('code', Plan::PRO)->firstOrFail();
+        $pro = Plan::where('code', Plan::SINGLE)->firstOrFail();
 
         $this->actingAsMember($user, $restaurant)->post(route('billing.checkout'), [
             'plan_id' => $pro->id,

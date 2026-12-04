@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DataRequestController;
 use App\Http\Controllers\GuestOrderController;
+use App\Http\Controllers\LegalController;
 use App\Http\Controllers\Pages\PagesController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -19,9 +21,23 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::post('/profile/data-requests', [DataRequestController::class, 'store'])->name('profile.data-requests.store');
+    Route::post('/profile/marketing-consent', [DataRequestController::class, 'marketing'])->name('profile.marketing-consent');
+    Route::get('/profile/export', [DataRequestController::class, 'export'])->name('profile.export');
 });
 
 // Pricing page
+
+// Legal & compliance
+Route::prefix('legal')->name('legal.')->group(function () {
+    Route::get('/privacy', [LegalController::class, 'privacy'])->name('privacy');
+    Route::get('/terms', [LegalController::class, 'terms'])->name('terms');
+    Route::get('/cookies', [LegalController::class, 'cookies'])->name('cookies');
+    Route::get('/compliance', [LegalController::class, 'compliance'])->name('compliance');
+    Route::get('/processors', [LegalController::class, 'processors'])->name('processors');
+    Route::get('/security', [LegalController::class, 'security'])->name('security');
+    Route::get('/ip', [LegalController::class, 'ip'])->name('ip');
+});
 Route::get('/pricing', [PagesController::class, 'pricing'])->name('pricing');
 
 // Contact page (standalone)

@@ -16,6 +16,8 @@ class Plan extends Model
 
     public const BUSINESS = 'business';
 
+    public const SINGLE = 'single';
+
     protected function casts(): array
     {
         return [

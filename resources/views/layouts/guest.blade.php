@@ -29,6 +29,12 @@
             <div class="w-full sm:max-w-md glass-strong px-6 py-8 sm:rounded-3xl">
                 {{ $slot }}
             </div>
+            <div class="mt-6 text-xs text-slate-500 flex gap-3">
+                <a href="{{ route('legal.privacy') }}" class="hover:underline">Privacy</a>
+                <a href="{{ route('legal.terms') }}" class="hover:underline">Terms</a>
+                <button type="button" onclick="window.dispatchEvent(new CustomEvent('open-cookie-settings'))" class="hover:underline">Cookie settings</button>
+            </div>
         </div>
+        @include('components.cookie-banner')
     </body>
 </html>

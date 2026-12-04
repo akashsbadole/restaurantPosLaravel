@@ -47,7 +47,14 @@
             <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8">
                 {{ $slot }}
             </main>
+            <footer class="px-4 py-4 text-xs text-slate-500 border-t bg-white sm:px-6 lg:px-8 flex flex-wrap gap-3">
+                <a href="{{ route('legal.privacy') }}" class="hover:underline">Privacy</a>
+                <a href="{{ route('legal.terms') }}" class="hover:underline">Terms</a>
+                <a href="{{ route('legal.cookies') }}" class="hover:underline">Cookies</a>
+                <button type="button" onclick="window.dispatchEvent(new CustomEvent('open-cookie-settings'))" class="hover:underline">Cookie settings</button>
+            </footer>
         </div>
     </div>
+    @include('components.cookie-banner')
 </body>
 </html>

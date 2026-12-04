@@ -49,6 +49,18 @@
             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
         </div>
 
+        <div class="mt-4 space-y-3 text-sm text-slate-600">
+            <label class="flex items-start gap-2">
+                <input type="checkbox" name="accept_terms" value="1" required class="mt-1 rounded border-slate-300">
+                <span>I agree to the <a href="{{ route('legal.terms') }}" class="text-blue-600 underline" target="_blank">Terms</a> (v{{ config('compliance.versions.terms') }}) and <a href="{{ route('legal.privacy') }}" class="text-blue-600 underline" target="_blank">Privacy Policy</a> (v{{ config('compliance.versions.privacy') }}).</span>
+            </label>
+            <label class="flex items-start gap-2">
+                <input type="checkbox" name="marketing_consent" value="1" class="mt-1 rounded border-slate-300">
+                <span>Send me product updates/marketing (optional, off by default). You can withdraw anytime.</span>
+            </label>
+            <x-input-error :messages="$errors->get('accept_terms')" class="mt-1" />
+        </div>
+
         <div class="flex items-center justify-end mt-4">
             <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('login') }}">
                 {{ __('Already registered?') }}

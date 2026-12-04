@@ -78,40 +78,43 @@ class BillingService
     /**
      * Start the free 14-day trial on the Business plan at registration.
      */
-    public function startTrial(Restaurant $restaurant, int $days): void
+    public function startTrial(Restaurant $restaurant, int $days = 14): Subscription
     {
-        $plan = Plan::where('code', Plan::BUSINESS)->first()
-            ?? Plan::where('price_paise', 0)->first();
+        $plan = Plan::where('code', Plan::SINGLE)->first()
+            ?? Plan::active()->where('price_paise', '>', 0)->orderBy('sort_order')->first()
+            ?? Plan::where('code', Plan::BUSINESS)->first()
+            ?? Plan::where('code', Plan::PRO)->first()
+            ?? Plan::where('code', Plan::FREE)->firstOrFail();
 
-        if ($plan === null) {
-            return;
+        $existing = $restaurant->subscriptions()->latest('id')->first();
+        if ($existing && $existing->isUsable()) {
+            return $existing;
         }
 
-        $restaurant->subscriptions()->create([
+        return $restaurant->subscriptions()->create([
             'plan_id' => $plan->id,
             'status' => Subscription::STATUS_TRIALING,
-            'trial_ends_at' => now()->addDays($days),
+            'trial_ends_at' => now()->addDays(max(1, $days)),
+            'current_period_ends_at' => now()->addDays(max(1, $days)),
         ]);
     }
 
     /**
-     * Downgrade a restaurant to the Free plan (used when a trial or paid period ends).
+     * Mark subscription expired when a trial or paid period ends.
      */
-    public function downgradeToFree(Restaurant $restaurant): void
+    public function expireCurrentSubscription(Restaurant $restaurant): void
     {
-        $free = Plan::where('code', Plan::FREE)->first();
-
-        if ($free === null) {
-            return;
-        }
-
         $restaurant->subscriptions()->latest('id')->first()?->forceFill([
-            'plan_id' => $free->id,
             'status' => Subscription::STATUS_EXPIRED,
             'gateway' => null,
             'gateway_subscription_id' => null,
             'current_period_ends_at' => null,
         ])->save();
+    }
+
+    public function downgradeToFree(Restaurant $restaurant): void
+    {
+        $this->expireCurrentSubscription($restaurant);
     }
 
     /**
@@ -126,6 +129,7 @@ class BillingService
             return $subscription->plan;
         }
 
-        return Plan::where('code', Plan::FREE)->firstOrFail();
+        return Plan::where('code', Plan::SINGLE)->first()
+            ?? Plan::active()->orderBy('sort_order')->firstOrFail();
     }
 }

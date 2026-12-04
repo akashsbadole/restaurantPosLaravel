@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Zaykaa POS - Restaurant &amp; Cafe Point of Sale</title>
+  <title>Appixen POS - Restaurant &amp; Cafe Point of Sale</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -154,7 +154,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span class="w-8 h-8 rounded bg-light-inverse-surface text-light-inverse-on-surface inline-flex items-center justify-center">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">point_of_sale</span>
           </span>
-          <span class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Zaykaa POS</span>
+          <span class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Appixen POS</span>
         </a>
 
         <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-gutter-xl">
@@ -190,7 +190,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance">Run your restaurant billing, kitchen, and QR orders from one place.</h1>
 
             <!-- COMPONENT: typography-body -->
-            <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">Zaykaa POS brings POS billing, kitchen display, inventory, QR menu ordering, GST-ready receipts, and reports together for busy restaurant teams.</p>
+            <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">Appixen POS brings POS billing, kitchen display, inventory, QR menu ordering, GST-ready receipts, and reports together for busy restaurant teams.</p>
 
             <div class="flex flex-wrap items-center gap-gutter-md">
               <!-- COMPONENT: button-primary -->
@@ -222,7 +222,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
           <div class="lg:col-span-6">
             <div class="rounded-lg overflow-hidden border border-light-outline-variant bg-light-surface-container-low">
-              <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1200&q=80" alt="Sleek black Zaykaa POS terminal on a white cafe counter" class="w-full aspect-video object-cover">
+              <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1200&q=80" alt="Sleek black Appixen POS terminal on a white cafe counter" class="w-full aspect-video object-cover">
               <div class="p-gutter-lg bg-light-inverse-surface text-light-inverse-on-surface flex flex-wrap items-center justify-between gap-gutter-md">
                 <div class="flex items-center gap-gutter-sm">
                   <span class="material-symbols-outlined text-title-lg text-dark-primary" aria-hidden="true">receipt_long</span>
@@ -324,7 +324,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="max-w-7xl mx-auto px-gutter-lg lg:px-page-margin flex flex-col gap-gutter-xl">
           <div class="flex flex-col gap-gutter-sm max-w-2xl">
             <span class="font-label text-label-sm text-light-primary uppercase tracking-wider" data-design-text-token="label-sm">Core Capabilities</span>
-            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface text-balance" data-design-text-token="headline-lg">Built around what Zaykaa POS actually does.</h2>
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface text-balance" data-design-text-token="headline-lg">Built around what Appixen POS actually does.</h2>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
@@ -371,12 +371,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <section id="about" class="py-16 lg:py-section bg-light-inverse-surface text-light-inverse-on-surface">
         <div class="max-w-7xl mx-auto px-gutter-lg lg:px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
           <div class="lg:col-span-6">
-            <img src="https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=1200&q=80" alt="Restaurant team using Zaykaa POS" class="w-full aspect-[4/3] object-cover rounded-lg border border-dark-outline-variant">
+            <img src="https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=1200&q=80" alt="Restaurant team using Appixen POS" class="w-full aspect-[4/3] object-cover rounded-lg border border-dark-outline-variant">
           </div>
           <div class="lg:col-span-6 flex flex-col gap-gutter-lg">
-            <span class="font-label text-label-sm text-dark-primary uppercase tracking-wider" data-design-text-token="label-sm">Why Zaykaa POS</span>
+            <span class="font-label text-label-sm text-dark-primary uppercase tracking-wider" data-design-text-token="label-sm">Why Appixen POS</span>
             <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-inverse-on-surface text-balance" data-design-text-token="headline-lg">Made for daily restaurant operations, not generic billing.</h2>
-            <p class="font-body text-body-lg text-dark-on-surface-variant text-pretty" data-design-text-token="body-lg">Zaykaa POS covers the real workflow: menu setup, POS orders, kitchen tickets, inventory, QR table ordering, receipts, and reports - with role-based access for your team.</p>
+            <p class="font-body text-body-lg text-dark-on-surface-variant text-pretty" data-design-text-token="body-lg">Appixen POS covers the real workflow: menu setup, POS orders, kitchen tickets, inventory, QR table ordering, receipts, and reports - with role-based access for your team.</p>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-lg pt-gutter-md border-t border-dark-outline-variant">
               <div class="flex flex-col gap-gutter-xs">
@@ -404,93 +404,50 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </section>
 
       <!-- Pricing Section -->
-      <section id="pricing" class="py-16 lg:py-section bg-light-surface">
-        <div class="max-w-7xl mx-auto px-gutter-lg lg:px-page-margin flex flex-col gap-gutter-xl">
-          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg">
-            <div class="flex flex-col gap-gutter-sm max-w-2xl">
-              <span class="font-label text-label-sm text-light-primary uppercase tracking-wider" data-design-text-token="label-sm">Pricing</span>
-              <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface text-balance" data-design-text-token="headline-lg">Simple plans for growing restaurants.</h2>
+      <section id="pricing" class="bg-light-surface-container-low py-section">
+        <div class="max-w-[1440px] mx-auto px-gutter-lg">
+          <div class="flex flex-col gap-gutter-xl">
+            <div class="flex flex-col items-center text-center gap-gutter-xs max-w-[70ch] mx-auto">
+              <span class="font-label text-label-lg text-light-primary">Simple, transparent pricing</span>
+              <h2 class="font-headline text-headline-lg text-light-on-surface">One plan. All features. ₹255/month.</h2>
+              <p class="font-body text-body-lg text-light-on-surface-variant">No platform fees, no hidden charges. Applicable government taxes, if any, are shown at checkout/invoice.</p>
             </div>
-            <a href="{{ route('pricing') }}" class="font-label text-label-lg text-light-primary hover:underline inline-flex items-center gap-gutter-xs" data-design-text-token="label-lg">
-              <span>Full pricing details</span>
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
-            </a>
-          </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg items-stretch">
-            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full p-gutter-xl rounded-md bg-light-surface-container-lowest border border-light-outline-variant flex flex-col justify-between gap-gutter-lg">
-              <div class="flex flex-col gap-gutter-lg">
-                <header class="flex flex-col gap-gutter-xs">
-                  <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Free</h3>
-                  <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">For getting started</p>
-                </header>
-                <div class="flex items-baseline gap-gutter-xs">
-                  <span class="font-mono text-mono-lg text-light-on-surface tabular-nums" data-design-text-token="mono-lg">?0</span>
-                  <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">/ month</span>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg items-start">
+              <article class="bg-light-surface-container-lowest rounded-md shadow-ambient p-8 flex flex-col gap-gutter-lg border border-light-primary">
+                <div>
+                  <span class="inline-block bg-light-primary text-light-on-primary rounded-full px-3 py-1 font-label text-label-sm mb-3">Single Restaurant Plan</span>
+                  <h3 class="font-title text-title-lg text-light-on-surface">Appixen Single</h3>
+                  <p class="font-body text-body-sm text-light-on-surface-variant mt-1">All implemented features included for one restaurant.</p>
                 </div>
-                <ul class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
-                  <li class="flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface"><span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">check</span><span data-design-text-token="body-md">1 branch</span></li>
-                  <li class="flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface"><span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">check</span><span data-design-text-token="body-md">Up to 3 staff members</span></li>
-                  <li class="flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface"><span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">check</span><span data-design-text-token="body-md">Up to 50 menu items</span></li>
-                </ul>
-              </div>
-              <footer>
-                <a href="{{ route('register') }}" class="w-full inline-flex items-center justify-center px-5 py-3 rounded bg-light-surface text-light-primary border border-light-primary hover:bg-light-secondary-container transition-colors duration-state-change">
-                  <span class="font-label text-label-lg" data-design-text-token="label-lg">Start Free</span>
-                </a>
-              </footer>
-            </article>
-
-            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full p-gutter-xl rounded-md bg-light-surface-container-lowest border-2 border-light-primary flex flex-col justify-between gap-gutter-lg">
-              <div class="flex flex-col gap-gutter-lg">
-                <header class="flex flex-col gap-gutter-xs">
-                  <div class="flex items-center justify-between gap-gutter-sm">
-                    <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Pro</h3>
-                    <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center justify-center px-3 py-1 rounded-full bg-light-primary text-light-on-primary">
-                      <span class="font-label text-label-sm" data-design-text-token="label-sm">Popular</span>
-                    </span>
-                  </div>
-                  <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">For active restaurants</p>
-                </header>
-                <div class="flex items-baseline gap-gutter-xs">
-                  <span class="font-mono text-mono-lg text-light-on-surface tabular-nums" data-design-text-token="mono-lg">?199</span>
-                  <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">/ month</span>
+                <div class="flex items-baseline gap-1">
+                  <span class="font-mono text-light-on-surface tabular-nums" style="font-size:2.5rem;line-height:1">₹255</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant">/ month</span>
                 </div>
-                <ul class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
-                  <li class="flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface"><span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">check</span><span data-design-text-token="body-md">Up to 3 branches</span></li>
-                  <li class="flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface"><span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">check</span><span data-design-text-token="body-md">Up to 10 staff members</span></li>
-                  <li class="flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface"><span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">check</span><span data-design-text-token="body-md">Up to 500 menu items</span></li>
+                <ul class="flex flex-col gap-gutter-sm flex-1 text-sm">
+                  <li class="flex gap-2"><span class="material-symbols-outlined text-light-primary" style="font-size:20px">check_circle</span>POS billing, receipts & PDF receipts</li>
+                  <li class="flex gap-2"><span class="material-symbols-outlined text-light-primary" style="font-size:20px">check_circle</span>Menu, categories, orders & status flow</li>
+                  <li class="flex gap-2"><span class="material-symbols-outlined text-light-primary" style="font-size:20px">check_circle</span>Kitchen display & kitchen ticket flow</li>
+                  <li class="flex gap-2"><span class="material-symbols-outlined text-light-primary" style="font-size:20px">check_circle</span>Inventory, stock movements & low-stock tracking</li>
+                  <li class="flex gap-2"><span class="material-symbols-outlined text-light-primary" style="font-size:20px">check_circle</span>QR menu, table QR codes & guest ordering</li>
+                  <li class="flex gap-2"><span class="material-symbols-outlined text-light-primary" style="font-size:20px">check_circle</span>Reports & sales insights</li>
+                  <li class="flex gap-2"><span class="material-symbols-outlined text-light-primary" style="font-size:20px">check_circle</span>Staff users, roles & permissions</li>
+                  <li class="flex gap-2"><span class="material-symbols-outlined text-light-primary" style="font-size:20px">check_circle</span>GST/tax mode, GSTIN, UPI, receipt & WhatsApp settings</li>
                 </ul>
-              </div>
-              <footer>
-                <a href="{{ route('register') }}" class="w-full inline-flex items-center justify-center px-5 py-3 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
-                  <span class="font-label text-label-lg" data-design-text-token="label-lg">Choose Pro</span>
-                </a>
-              </footer>
-            </article>
-
-            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full p-gutter-xl rounded-md bg-light-surface-container-lowest border border-light-outline-variant flex flex-col justify-between gap-gutter-lg">
-              <div class="flex flex-col gap-gutter-lg">
-                <header class="flex flex-col gap-gutter-xs">
-                  <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Business</h3>
-                  <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">For multi-branch operations</p>
-                </header>
-                <div class="flex items-baseline gap-gutter-xs">
-                  <span class="font-mono text-mono-lg text-light-on-surface tabular-nums" data-design-text-token="mono-lg">?499</span>
-                  <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">/ month</span>
-                </div>
-                <ul class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
-                  <li class="flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface"><span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">check</span><span data-design-text-token="body-md">Unlimited branches</span></li>
-                  <li class="flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface"><span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">check</span><span data-design-text-token="body-md">Unlimited staff members</span></li>
-                  <li class="flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface"><span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">check</span><span data-design-text-token="body-md">Unlimited menu items</span></li>
-                </ul>
-              </div>
-              <footer>
-                <a href="{{ route('register') }}" class="w-full inline-flex items-center justify-center px-5 py-3 rounded bg-light-surface text-light-primary border border-light-primary hover:bg-light-secondary-container transition-colors duration-state-change">
-                  <span class="font-label text-label-lg" data-design-text-token="label-lg">Choose Business</span>
-                </a>
-              </footer>
-            </article>
+                <a href="{{ route('register') }}" class="inline-flex items-center justify-center bg-light-primary text-light-on-primary px-6 py-3 rounded-[2px] font-label text-label-lg w-full">Start 14-Day Trial</a>
+              </article>
+              <article class="bg-light-surface-container-lowest rounded-md shadow-ambient p-8 flex flex-col gap-gutter-md">
+                <h3 class="font-title text-title-lg text-light-on-surface">Why ₹255 is better value</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant">Typical market ranges for similar restaurant POS software; actual vendor pricing varies.</p>
+                <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="border-b"><th class="py-2 text-left">Area</th><th class="py-2 text-left text-light-primary">Appixen</th><th class="py-2 text-left">Typical higher-priced POS</th></tr></thead><tbody>
+                  <tr class="border-b"><td class="py-2">Monthly price</td><td class="py-2 text-light-primary font-semibold">₹255/month</td><td class="py-2">₹999 - ₹3,000+/month</td></tr>
+                  <tr class="border-b"><td class="py-2">Fees</td><td class="py-2 text-light-primary font-semibold">No platform/hidden fees</td><td class="py-2">Setup/add-on/support fees common</td></tr>
+                  <tr class="border-b"><td class="py-2">Kitchen + inventory</td><td class="py-2 text-light-primary">Included</td><td class="py-2">Often higher plan/add-on</td></tr>
+                  <tr class="border-b"><td class="py-2">QR menu + guest ordering</td><td class="py-2 text-light-primary">Included</td><td class="py-2">Often add-on</td></tr>
+                  <tr class="border-b"><td class="py-2">Reports + staff roles</td><td class="py-2 text-light-primary">Included</td><td class="py-2">Often higher plan</td></tr>
+                  <tr><td class="py-2">GST/UPI/receipt settings</td><td class="py-2 text-light-primary">Included</td><td class="py-2">Varies by vendor</td></tr>
+                </tbody></table></div>
+              </article>
+            </div>
           </div>
         </div>
       </section>
@@ -505,7 +462,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="w-8 h-8 rounded bg-light-surface text-light-on-surface inline-flex items-center justify-center">
               <span class="material-symbols-outlined text-title-md" aria-hidden="true">point_of_sale</span>
             </span>
-            <span class="font-headline text-title-lg" data-design-text-token="title-lg">Zaykaa POS</span>
+            <span class="font-headline text-title-lg" data-design-text-token="title-lg">Appixen POS</span>
           </div>
           <p class="font-body text-body-sm text-dark-on-surface-variant max-w-sm" data-design-text-token="body-sm">Restaurant POS for billing, kitchen, inventory, QR menu ordering, GST-ready receipts, and reports.</p>
         </div>
@@ -525,10 +482,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
 
         <div class="md:col-span-3 flex flex-col gap-gutter-sm">
-          <span class="font-label text-label-lg" data-design-text-token="label-lg">Company</span>
-          <a href="#about" class="font-body text-body-sm text-dark-primary hover:underline" data-design-text-token="body-sm">About Us</a>
-          <a href="#pricing" class="font-body text-body-sm text-dark-primary hover:underline" data-design-text-token="body-sm">Contact Sales</a>
-          <span class="font-body text-body-sm text-dark-on-surface-variant pt-gutter-sm" data-design-text-token="body-sm">© 2026 Zaykaa POS Inc.</span>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Legal</span>
+          <a href="{{ route('legal.privacy') }}" class="font-body text-body-sm text-dark-primary hover:underline" data-design-text-token="body-sm">Privacy</a>
+          <a href="{{ route('legal.terms') }}" class="font-body text-body-sm text-dark-primary hover:underline" data-design-text-token="body-sm">Terms</a>
+          <a href="{{ route('legal.compliance') }}" class="font-body text-body-sm text-dark-primary hover:underline" data-design-text-token="body-sm">Compliance</a>
+          <button type="button" onclick="window.dispatchEvent(new CustomEvent('open-cookie-settings'))" class="text-left font-body text-body-sm text-dark-primary hover:underline" data-design-text-token="body-sm">Cookie settings</button>
+          <span class="font-body text-body-sm text-dark-on-surface-variant pt-gutter-sm" data-design-text-token="body-sm">? {{ date('Y') }} Appixen POS</span>
         </div>
       </div>
     </footer>
@@ -570,4 +529,5 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </script>
 
 
+  @include('components.cookie-banner')
 </body></html>

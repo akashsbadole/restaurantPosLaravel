@@ -22,7 +22,7 @@
             <div class="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-200">{{ session('error') }}</div>
         @endif
 
-        <div class="grid gap-4 md:grid-cols-3">
+        <div class="grid gap-4 md:grid-cols-3 border border-slate-200 rounded-xl">
             <template x-for="column in columns" :key="column.status">
                 <div class="glass-card flex min-h-[24rem] flex-col p-4">
                     <div class="mb-3 flex items-center justify-between">

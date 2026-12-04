@@ -55,7 +55,7 @@ class WebhookTest extends TestCase
         config(['billing.razorpay.webhook_secret' => 'topsecret']);
 
         [, $restaurant] = $this->createOwnerWithRestaurant();
-        $pro = Plan::where('code', Plan::PRO)->firstOrFail();
+        $pro = Plan::where('code', Plan::SINGLE)->firstOrFail();
 
         $payment = Payment::create([
             'restaurant_id' => $restaurant->id,
@@ -108,7 +108,7 @@ class WebhookTest extends TestCase
         config(['billing.razorpay.webhook_secret' => 'topsecret']);
 
         [, $restaurant] = $this->createOwnerWithRestaurant();
-        $pro = Plan::where('code', Plan::PRO)->firstOrFail();
+        $pro = Plan::where('code', Plan::SINGLE)->firstOrFail();
 
         $payment = Payment::create([
             'restaurant_id' => $restaurant->id,

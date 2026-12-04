@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Payment;
 use App\Models\Plan;
 use App\Models\Subscription;
+use Database\Seeders\PlanSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\InteractsWithRestaurants;
 use Tests\TestCase;
@@ -28,15 +29,14 @@ class BillingCheckoutTest extends TestCase
 
         $this->actingAsMember($user, $restaurant)
             ->get(route('billing.plans'))
-            ->assertOk()
-            ->assertSee('Pro');
+            ->assertOk();
     }
 
     public function test_checkout_creates_pending_payment_and_redirects_to_fake_gateway(): void
     {
         $this->seedPlans();
         [$user, $restaurant] = $this->createOwnerWithRestaurant();
-        $pro = Plan::where('code', Plan::PRO)->firstOrFail();
+        $pro = Plan::where('code', Plan::SINGLE)->firstOrFail();
 
         $response = $this->actingAsMember($user, $restaurant)->post(route('billing.checkout'), [
             'plan_id' => $pro->id,
@@ -55,7 +55,7 @@ class BillingCheckoutTest extends TestCase
     {
         $this->seedPlans();
         [$user, $restaurant] = $this->createOwnerWithRestaurant();
-        $pro = Plan::where('code', Plan::PRO)->firstOrFail();
+        $pro = Plan::where('code', Plan::SINGLE)->firstOrFail();
 
         $this->actingAsMember($user, $restaurant)->post(route('billing.checkout'), [
             'plan_id' => $pro->id,
@@ -86,7 +86,7 @@ class BillingCheckoutTest extends TestCase
     {
         $this->seedPlans();
         [$user, $restaurant] = $this->createOwnerWithRestaurant();
-        $pro = Plan::where('code', Plan::PRO)->firstOrFail();
+        $pro = Plan::where('code', Plan::SINGLE)->firstOrFail();
 
         $this->actingAsMember($user, $restaurant)->post(route('billing.checkout'), [
             'plan_id' => $pro->id,
@@ -105,19 +105,18 @@ class BillingCheckoutTest extends TestCase
         $this->assertSame(0, $restaurant->subscriptions()->count());
     }
 
-    public function test_free_plan_checkout_chooses_free_without_payment(): void
+    public function test_zero_price_plan_cannot_be_checked_out(): void
     {
-        $this->seedPlans();
+        $this->seed(PlanSeeder::class);
         [$user, $restaurant] = $this->createOwnerWithRestaurant();
-        $free = Plan::where('code', Plan::FREE)->firstOrFail();
+        $free = Plan::create(['code' => 'legacy_free', 'name' => 'Legacy Free', 'description' => '', 'price_paise' => 0, 'is_active' => true, 'currency' => 'INR', 'interval' => 'monthly', 'limits' => ['members' => 3, 'menu_items' => 50], 'sort_order' => 99]);
 
-        $this->actingAsMember($user, $restaurant)
-            ->post(route('billing.choose', $free))
-            ->assertRedirect(route('admin.dashboard'));
+        $response = $this->actingAsMember($user, $restaurant)
+            ->post(route('billing.checkout'), ['plan_id' => $free->id])
+            ->assertRedirect(route('billing.plans'));
 
-        $subscription = $restaurant->subscriptions()->latest('id')->firstOrFail();
-        $this->assertSame(Subscription::STATUS_ACTIVE, $subscription->status);
-        $this->assertSame($free->id, $subscription->plan_id);
+        $subscription = $restaurant->subscriptions()->latest('id')->first();
+        $this->assertDatabaseMissing('subscriptions', ['plan_id' => $free->id]);
         $this->assertSame(0, Payment::count());
     }
 }
