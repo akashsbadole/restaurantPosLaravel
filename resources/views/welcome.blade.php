@@ -1,692 +1,573 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <title>{{ config('app.name', 'Appixen POS') }}</title>
-
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+<!DOCTYPE html><html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zaykaa POS - Restaurant &amp; Cafe Point of Sale</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D4ED8',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#4D5B94',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E0E7FF',
+        'light-on-secondary-container': '#1E3A8A',
+        'light-tertiary': '#7F2500',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#A73400',
+        'light-on-tertiary-container': '#FFC9B7',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFFFFF',
+        'light-on-background': '#111111',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E5E7EB',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F9FA',
+        'light-surface-container': '#F1F3F5',
+        'light-surface-container-high': '#E9ECEF',
+        'light-surface-container-highest': '#DEE2E6',
+        'light-on-surface': '#111111',
+        'light-surface-variant': '#E0E7FF',
+        'light-on-surface-variant': '#4B5563',
+        'light-outline': '#6B7280',
+        'light-outline-variant': '#E5E7EB',
+        'light-inverse-surface': '#111111',
+        'light-inverse-on-surface': '#FFFFFF',
+        'light-inverse-primary': '#93C5FD',
+        'dark-primary': '#93C5FD',
+        'dark-on-primary': '#002682',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#B7C4FF',
+        'dark-on-secondary': '#1D2C63',
+        'dark-secondary-container': '#35437B',
+        'dark-on-secondary-container': '#E0E7FF',
+        'dark-tertiary': '#FFB59C',
+        'dark-on-tertiary': '#5C1900',
+        'dark-tertiary-container': '#A73400',
+        'dark-on-tertiary-container': '#FFC9B7',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111111',
+        'dark-on-background': '#F9FAFB',
+        'dark-surface': '#111111',
+        'dark-surface-dim': '#0A0A0A',
+        'dark-surface-bright': '#262626',
+        'dark-surface-container-lowest': '#0A0A0A',
+        'dark-surface-container-low': '#171717',
+        'dark-surface-container': '#1F1F1F',
+        'dark-surface-container-high': '#262626',
+        'dark-surface-container-highest': '#333333',
+        'dark-on-surface': '#F9FAFB',
+        'dark-surface-variant': '#262626',
+        'dark-on-surface-variant': '#D1D5DB',
+        'dark-outline': '#9CA3AF',
+        'dark-outline-variant': '#333333',
+        'dark-inverse-surface': '#FFFFFF',
+        'dark-inverse-on-surface': '#111111',
+        'dark-inverse-primary': '#1D4ED8',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '72px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+        'mono': ['"DM Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '260ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
 </head>
-<body class="bg-white font-sans antialiased">
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
-<!-- Skip link for accessibility -->
-<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:bg-blue-600 focus:text-white focus:z-50">Skip to main content</a>
+    <!-- Top Site Navigation -->
+    <header class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-lg lg:px-page-margin h-20 flex items-center justify-between gap-gutter-lg">
+        <a href="#top" class="flex items-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary rounded-sm">
+          <span class="w-8 h-8 rounded bg-light-inverse-surface text-light-inverse-on-surface inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">point_of_sale</span>
+          </span>
+          <span class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Zaykaa POS</span>
+        </a>
 
-<main id="main" class="pt-20">
+        <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-gutter-xl">
+          <a href="#features" class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors duration-state-change" data-design-text-token="label-lg">Features</a>
+          <a href="#workflows" class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors duration-state-change" data-design-text-token="label-lg">Workflows</a>
+          <a href="#about" class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors duration-state-change" data-design-text-token="label-lg">About Us</a>
+          <a href="#pricing" class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors duration-state-change" data-design-text-token="label-lg">Pricing</a>
+        </nav>
 
-    <!-- ========================================== -->
-    <!-- 1. Sticky Nav -->
-    <!-- ========================================== -->
-    <nav class="fixed top-0 left-0 right-0 z-50 bg-white/90 border-y border-blue-300 dark:border-blue-600/20 backdrop-blur-lg transition-colors" aria-label="Main navigation">
-        <div class="max-w-7xl mx-auto flex items-center justify-between px-6 h-16">
+        <div class="flex items-center gap-gutter-md">
+          <a href="{{ route('login') }}" class="hidden sm:inline-flex font-label text-label-lg text-light-on-surface hover:text-light-primary px-gutter-sm py-gutter-xs" data-design-text-token="label-lg">Sign in</a>
+          <!-- COMPONENT: button-primary -->
+          <a href="{{ route('register') }}" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-5 py-3 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Start Free Trial</span>
+          </a>
+        </div>
+      </div>
+    </header>
 
-            <!-- Logo -->
-            <a href="/" class="flex items-center gap-2">
-                <span class="self-center text-blue-600 font-bold text-xl tracking-tighter">Appixen</span>
-                <span class="w-6 h-6 rounded-full bg-blue-500 flex items-center justify-center">
-                    <svg class="w-4 h-4 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 01-4 4v5a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h5a2 2 0 012 4v5a4 4 0 004 4v-5a2 2 0 012-2zM4 13a4 4 0 014-4h5a2 2 0 012 2v5a2 2 0 01-2 2H8a2 2 0 01-2-2v-5a4 4 0 00-4-4z"/>
-                    </svg>
-                </span>
-                <span class="self-center text-sm text-neutral-600">POS</span>
+    <main id="top" class="flex-1">
+
+      <!-- Hero Section (Editorial Split Hero) -->
+      <section class="py-16 lg:py-section border-b border-light-outline-variant">
+        <div class="max-w-7xl mx-auto px-gutter-lg lg:px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div class="lg:col-span-6 flex flex-col gap-gutter-lg">
+            <div class="inline-flex items-center gap-gutter-sm self-start px-3 py-1 rounded-full bg-light-surface-container-low border border-light-outline-variant">
+              <!-- COMPONENT: badge-dot -->
+              <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Live system online" class="inline-block w-2 h-2 rounded-full bg-light-primary"></span>
+              <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Built for Indian restaurants, cafes &amp; QSRs</span>
+            </div>
+
+            <!-- COMPONENT: typography-display -->
+            <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance">Run your restaurant billing, kitchen, and QR orders from one place.</h1>
+
+            <!-- COMPONENT: typography-body -->
+            <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">Zaykaa POS brings POS billing, kitchen display, inventory, QR menu ordering, GST-ready receipts, and reports together for busy restaurant teams.</p>
+
+            <div class="flex flex-wrap items-center gap-gutter-md">
+              <!-- COMPONENT: button-primary -->
+              <a href="{{ route('register') }}" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-5 py-3 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Start 14-Day Free Trial</span>
+              </a>
+
+              <a href="{{ route('pricing') }}" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-5 py-3 rounded bg-light-surface text-light-on-surface border border-light-outline-variant hover:border-light-primary hover:text-light-primary transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+                <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">sell</span>
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">View Pricing</span>
+              </a>
+            </div>
+
+            <div class="pt-gutter-md border-t border-light-outline-variant grid grid-cols-3 gap-gutter-lg">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-mono text-title-lg text-light-on-surface tabular-nums" data-design-text-token="title-lg">POS</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Fast billing &amp; receipts</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-mono text-title-lg text-light-on-surface tabular-nums" data-design-text-token="title-lg">QR</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Table menu ordering</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-mono text-title-lg text-light-on-surface tabular-nums" data-design-text-token="title-lg">GST</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Tax-ready invoices</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6">
+            <div class="rounded-lg overflow-hidden border border-light-outline-variant bg-light-surface-container-low">
+              <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1200&q=80" alt="Sleek black Zaykaa POS terminal on a white cafe counter" class="w-full aspect-video object-cover">
+              <div class="p-gutter-lg bg-light-inverse-surface text-light-inverse-on-surface flex flex-wrap items-center justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-title-lg text-dark-primary" aria-hidden="true">receipt_long</span>
+                  <div class="flex flex-col">
+                    <span class="font-label text-label-lg" data-design-text-token="label-lg">Counter #2 · Table 14 Synced</span>
+                    <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Offline queue active · 0ms local lag</span>
+                  </div>
+                </div>
+                <span class="font-mono text-mono-md tabular-nums px-3 py-1 rounded bg-dark-surface-container-high text-dark-on-surface" data-design-text-token="mono-md">?485 Paid</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive Workflow Slider Section -->
+      <section id="workflows" class="py-16 lg:py-section bg-light-surface">
+        <div class="max-w-7xl mx-auto px-gutter-lg lg:px-page-margin flex flex-col gap-gutter-xl">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-sm max-w-2xl">
+              <span class="font-label text-label-sm text-light-primary uppercase tracking-wider" data-design-text-token="label-sm">How it works</span>
+              <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface text-balance" data-design-text-token="headline-lg">From counter billing to kitchen and QR orders.</h2>
+            </div>
+            <a href="{{ route('pricing') }}" class="font-label text-label-lg text-light-primary hover:underline inline-flex items-center gap-gutter-xs" data-design-text-token="label-lg">
+              <span>See plans</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
             </a>
+          </div>
 
-            <!-- Nav Links -->
-            <div class="hidden md:flex items-center gap-8">
-                <a href="#features" class="text-neutral-700 hover:text-blue-600 transition-colors font-medium">Features</a>
-                <a href="#pricing" class="hover:text-blue-600 transition-colors font-medium">Pricing</a>
-                <a href="#security" class="hover:text-blue-600 transition-colors font-medium">Security</a>
-                <a href="#docs" class="hover:text-blue-600 transition-colors font-medium">Docs</a>
+          <section id="pos-carousel" aria-label="POS Workflow Showcase" aria-roledescription="carousel" data-component-id="carousel-default" data-component-type="carousel" data-component-variant="default" class="w-full rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-lg">
+            <div aria-live="polite" class="w-full">
+              <div role="group" aria-roledescription="slide" aria-label="1 of 3" data-slide="0" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+                <div class="lg:col-span-5 flex flex-col gap-gutter-md">
+                  <span class="font-mono text-mono-md text-light-primary" data-design-text-token="mono-md">01 / POS Billing</span>
+                  <h3 class="font-headline text-headline-md text-light-on-surface text-balance" data-design-text-token="headline-md">Fast counter billing with GST-ready receipts</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">Create orders, apply tax settings, and print or share receipts. Built for quick service and dine-in counters.</p>
+                  <ul class="flex flex-col gap-gutter-sm pt-gutter-xs">
+                    <li class="flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface"><span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">check_circle</span><span data-design-text-token="body-md">POS orders, receipts &amp; PDF receipts</span></li>
+                    <li class="flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface"><span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">check_circle</span><span data-design-text-token="body-md">GSTIN, UPI details &amp; tax configuration</span></li>
+                  </ul>
+                </div>
+                <div class="lg:col-span-7">
+                  <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1200&q=80" alt="Restaurant counter billing" class="w-full aspect-video object-cover rounded-md border border-light-outline-variant">
+                </div>
+              </div>
+
+              <div role="group" aria-roledescription="slide" aria-label="2 of 3" data-slide="1" hidden class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+                <div class="lg:col-span-5 flex flex-col gap-gutter-md">
+                  <span class="font-mono text-mono-md text-light-primary" data-design-text-token="mono-md">02 / Kitchen &amp; Inventory</span>
+                  <h3 class="font-headline text-headline-md text-light-on-surface text-balance" data-design-text-token="headline-md">Keep kitchen and stock in sync</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">Track live kitchen orders and manage inventory from the same admin. Reduce misses and stock surprises during rush hours.</p>
+                  <ul class="flex flex-col gap-gutter-sm pt-gutter-xs">
+                    <li class="flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface"><span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">check_circle</span><span data-design-text-token="body-md">Kitchen display with live order flow</span></li>
+                    <li class="flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface"><span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">check_circle</span><span data-design-text-token="body-md">Inventory tracking &amp; order management</span></li>
+                  </ul>
+                </div>
+                <div class="lg:col-span-7">
+                  <img src="https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=1200&q=80" alt="Kitchen operations" class="w-full aspect-video object-cover rounded-md border border-light-outline-variant">
+                </div>
+              </div>
+
+              <div role="group" aria-roledescription="slide" aria-label="3 of 3" data-slide="2" hidden class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+                <div class="lg:col-span-5 flex flex-col gap-gutter-md">
+                  <span class="font-mono text-mono-md text-light-primary" data-design-text-token="mono-md">03 / QR Menu &amp; Reports</span>
+                  <h3 class="font-headline text-headline-md text-light-on-surface text-balance" data-design-text-token="headline-md">Let guests order from QR and track performance</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">Generate table QR menus, receive guest orders, and review reports to understand sales and operations.</p>
+                  <ul class="flex flex-col gap-gutter-sm pt-gutter-xs">
+                    <li class="flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface"><span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">check_circle</span><span data-design-text-token="body-md">QR menu, table QR codes &amp; guest ordering</span></li>
+                    <li class="flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface"><span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">check_circle</span><span data-design-text-token="body-md">Reports, staff roles &amp; restaurant settings</span></li>
+                  </ul>
+                </div>
+                <div class="lg:col-span-7">
+                  <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=80" alt="Guests ordering at restaurant table" class="w-full aspect-video object-cover rounded-md border border-light-outline-variant">
+                </div>
+              </div>
             </div>
 
-            <!-- CTA & Auth Buttons -->
-            <div class="flex items-center gap-3">
-                <!-- Sign in ghost button -->
-                <a href="{{ route('login') }}" class="glass-btn glass-btn-blue text-blue-500 font-medium px-4 py-2 rounded-full border border-blue-300 text-blue-400 dark:border-blue-600 dark:text-blue-300 transition-colors hover:bg-blue-50 dark:hover:bg-blue-100">
-                    Sign in
-                </a>
-                <!-- Start free trial primary button -->
-                <a href="#contact" class="glass-btn glass-btn-primary text-sm font-medium px-4 py-2 rounded-full transition-colors hover:bg-blue-100 dark:hover:bg-blue-900">
-                    Start free trial
-                </a>
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-md border-t border-light-outline-variant">
+              <div role="group" aria-label="Slide controls" class="flex items-center gap-gutter-sm">
+                <button type="button" data-slide-dot="0" aria-label="Slide 1" aria-current="true" class="w-8 h-2.5 rounded-full bg-light-primary transition-colors duration-state-change"></button>
+                <button type="button" data-slide-dot="1" aria-label="Slide 2" aria-current="false" class="w-2.5 h-2.5 rounded-full bg-light-outline-variant hover:bg-light-outline transition-colors duration-state-change"></button>
+                <button type="button" data-slide-dot="2" aria-label="Slide 3" aria-current="false" class="w-2.5 h-2.5 rounded-full bg-light-outline-variant hover:bg-light-outline transition-colors duration-state-change"></button>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <button id="carousel-prev" type="button" aria-label="Previous slide" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface border border-light-outline-variant text-light-on-surface hover:border-light-primary hover:text-light-primary transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+                </button>
+                <button id="carousel-next" type="button" aria-label="Next slide" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface border border-light-outline-variant text-light-on-surface hover:border-light-primary hover:text-light-primary transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_forward</span>
+                </button>
+              </div>
             </div>
-
-            <!-- Hamburger menu for mobile -->
-            <button class="md:hidden flex flex-col gap-1 p-2" aria-label="Open menu">
-                <span class="h-full bg-blue-600 rounded-full w-6 transition-transform duration-300" :class="{ 'rotate-45': menuOpen, 'scale-0': !menuOpen }" @click="menuOpen = !menuOpen"></span>
-                <span class="h-full bg-blue-600 rounded-full w-6 transition-transform duration-300" :class="{ 'opacity-0': menuOpen, 'scale-1': !menuOpen }" @click="menuOpen = !menuOpen"></span>
-                <span class="h-full bg-blue-600 rounded-full w-6 transition-transform duration-300" :class="{ 'rotate--45': menuOpen, 'scale-0': !menuOpen }" @click="menuOpen = !menuOpen"></span>
-            </button>
+          </section>
         </div>
-    </nav>
+      </section>
 
-    <!-- Mobile menu (slide-over) -->
-    <div class="fixed inset-0 z-40 bg-white hidden" :class="{ 'block': menuOpen }" @click.away="menuOpen = false">
-        <div class="flex flex-col h-full p-8 pt-20 gap-6">
-            <a href="/" class="text-blue-600 font-bold text-xl mb-6">Appixen POS</a>
-            <a href="#features" class="block py-3 rounded hover:bg-blue-50 dark:hover:bg-blue-950 transition-colors">Features</a>
-            <a href="#pricing" class="py-3 rounded hover:bg-blue-50 dark:hover:bg-blue-950 transition-colors">Pricing</a>
-            <a href="#security" class="py-3 rounded hover:bg-blue-50 dark:hover:bg-blue-950 transition-colors">Security</a>
-            <a href="#docs" class="py-3 rounded hover:bg-blue-50 dark:hover:bg-blue-950 transition-colors">Docs</a>
-            <div class="mt-8 pt-8 border-t border-neutral-200">
-                <a href="{{ route('login') }}" class="text-blue-600 font-medium block py-3 rounded hover:bg-blue-50 dark:hover:bg-blue-950 transition-colors">Sign in</a>
-                <a href="#contact" class="w-full bg-blue-600 text-black text-medium py-3 rounded hover:bg-blue-500 transition-colors mt-3">Start free trial</a>
-            </div>
+      <!-- Features Section -->
+      <section id="features" class="py-16 lg:py-section bg-light-surface-container-low border-y border-light-outline-variant">
+        <div class="max-w-7xl mx-auto px-gutter-lg lg:px-page-margin flex flex-col gap-gutter-xl">
+          <div class="flex flex-col gap-gutter-sm max-w-2xl">
+            <span class="font-label text-label-sm text-light-primary uppercase tracking-wider" data-design-text-token="label-sm">Core Capabilities</span>
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface text-balance" data-design-text-token="headline-lg">Built around what Zaykaa POS actually does.</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full p-gutter-xl rounded-md bg-light-surface-container-lowest border border-light-outline-variant flex flex-col justify-between gap-gutter-lg">
+              <div class="flex flex-col gap-gutter-md">
+                <span class="w-11 h-11 rounded bg-light-surface-container-low border border-light-outline-variant text-light-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">point_of_sale</span></span>
+                <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">POS &amp; Receipts</h3>
+                <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">Take orders from the POS, manage order status, and generate receipts including PDF receipts.</p>
+              </div>
+              <a href="{{ route('register') }}" class="font-label text-label-lg text-light-primary hover:underline inline-flex items-center gap-gutter-xs" data-design-text-token="label-lg"><span>Start with POS</span><span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span></a>
+            </article>
+
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full p-gutter-xl rounded-md bg-light-surface-container-lowest border border-light-outline-variant flex flex-col justify-between gap-gutter-lg">
+              <div class="flex flex-col gap-gutter-md">
+                <span class="w-11 h-11 rounded bg-light-surface-container-low border border-light-outline-variant text-light-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">qr_code_2</span></span>
+                <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">QR Menu &amp; Guest Orders</h3>
+                <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">Create table QR codes, share a digital menu, and let guests place orders directly from their table.</p>
+              </div>
+              <a href="{{ route('register') }}" class="font-label text-label-lg text-light-primary hover:underline inline-flex items-center gap-gutter-xs" data-design-text-token="label-lg"><span>Enable QR ordering</span><span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span></a>
+            </article>
+
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full p-gutter-xl rounded-md bg-light-surface-container-lowest border border-light-outline-variant flex flex-col justify-between gap-gutter-lg">
+              <div class="flex flex-col gap-gutter-md">
+                <span class="w-11 h-11 rounded bg-light-surface-container-low border border-light-outline-variant text-light-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">skillet</span></span>
+                <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Kitchen, Inventory &amp; Menu</h3>
+                <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">Manage menu categories and items, route orders to kitchen, and keep inventory visibility in one admin.</p>
+              </div>
+              <a href="{{ route('register') }}" class="font-label text-label-lg text-light-primary hover:underline inline-flex items-center gap-gutter-xs" data-design-text-token="label-lg"><span>Manage operations</span><span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span></a>
+            </article>
+
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full p-gutter-xl rounded-md bg-light-surface-container-lowest border border-light-outline-variant flex flex-col justify-between gap-gutter-lg">
+              <div class="flex flex-col gap-gutter-md">
+                <span class="w-11 h-11 rounded bg-light-surface-container-low border border-light-outline-variant text-light-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">monitoring</span></span>
+                <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Reports, Staff &amp; Settings</h3>
+                <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">Track reports, manage staff roles, and configure taxes, GSTIN, UPI, receipt, and WhatsApp settings.</p>
+              </div>
+              <a href="{{ route('pricing') }}" class="font-label text-label-lg text-light-primary hover:underline inline-flex items-center gap-gutter-xs" data-design-text-token="label-lg"><span>See plans</span><span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span></a>
+            </article>
+          </div>
         </div>
-    </div>
+      </section>
 
-    <main id="main" class="pt-24 pb-8">
+      <!-- About Us Section (High-Contrast Black Band) -->
+      <section id="about" class="py-16 lg:py-section bg-light-inverse-surface text-light-inverse-on-surface">
+        <div class="max-w-7xl mx-auto px-gutter-lg lg:px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div class="lg:col-span-6">
+            <img src="https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=1200&q=80" alt="Restaurant team using Zaykaa POS" class="w-full aspect-[4/3] object-cover rounded-lg border border-dark-outline-variant">
+          </div>
+          <div class="lg:col-span-6 flex flex-col gap-gutter-lg">
+            <span class="font-label text-label-sm text-dark-primary uppercase tracking-wider" data-design-text-token="label-sm">Why Zaykaa POS</span>
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-inverse-on-surface text-balance" data-design-text-token="headline-lg">Made for daily restaurant operations, not generic billing.</h2>
+            <p class="font-body text-body-lg text-dark-on-surface-variant text-pretty" data-design-text-token="body-lg">Zaykaa POS covers the real workflow: menu setup, POS orders, kitchen tickets, inventory, QR table ordering, receipts, and reports - with role-based access for your team.</p>
 
-        <!-- ========================================== -->
-        <!-- 2. Hero Section -->
-        <!-- ========================================== -->
-        <section class="py-24 md:py-32 relative overflow-hidden" aria-labelledby="hero-heading">
-            <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-12 items-center">
-
-                <!-- Hero Content -->
-                <div>
-                    <p class="text-blue-600 text-sm font-medium uppercase tracking-wider mb-4">Appixen POS</p>
-                    <h1 id="hero-heading" class="text-4xl md:text-5xl lg:text-6xl font-bold text-neutral-900 leading-tight mb-6 animate-hero-title">
-                        Every order, table and rupee in one place
-                    </h1>
-                    <p class="text-neutral-600 text-lg leading-relaxed mb-8 max-w-xl animate-hero-text">
-                        Billing, kitchen display, inventory and a QR menu for guests. Built for restaurants of every size, in your language.
-                    </p>
-
-                    <div class="flex flex-col sm:flex-row gap-3 mb-6 animate-hero-cta">
-                        <!-- Primary CTA -->
-                        <a href="#contact" class="glass-btn glass-btn-primary flex-1 text-sm font-medium px-6 py-3 rounded-full transition-colors hover:bg-blue-100 dark:hover:bg-blue-900">
-                            Start 14-day free trial, no card needed
-                        </a>
-                        <!-- Secondary CTA -->
-                        <a href="#book-demo" class="glass-btn glass-btn-blue flex-1 text-blue-500 font-medium px-6 py-3 rounded-full border border-blue-300 text-blue-400 dark:border-blue-600 dark:hover:bg-blue-50 dark:hover:text-blue-400 transition-colors">
-                            Book a demo
-                        </a>
-                    </div>
-
-                    <!-- Trust line -->
-                    <p class="text-neutral-500 text-sm mt-4">
-                        Your data stays yours. Export or delete it anytime.
-                    </p>
-                </div>
-
-                <!-- Product Screenshot (right side) -->
-                <div class="relative self-center animate-hero-float">
-                    <div class="relative rounded-xl overflow-hidden shadow-lg">
-                        <img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=800&h=500&fit=crop" alt="Appixen POS dashboard screenshot showing order management, kitchen display, and inventory" class="w-full h-64 object-cover">
-                        <!-- Blue accent overlay -->
-                        <div class="absolute -inset-2 rounded-2xl opacity-10 bg-blue-500 rotate-6"></div>
-                    </div>
-                </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-lg pt-gutter-md border-t border-dark-outline-variant">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-mono text-mono-lg text-light-inverse-on-surface tabular-nums" data-design-text-token="mono-lg">Roles</span>
+                <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Owner, manager, cashier, waiter, kitchen</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-mono text-mono-lg text-light-inverse-on-surface tabular-nums" data-design-text-token="mono-lg">GST</span>
+                <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Tax modes, GSTIN, UPI on receipts</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-mono text-mono-lg text-light-inverse-on-surface tabular-nums" data-design-text-token="mono-lg">QR</span>
+                <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Table QR codes &amp; guest ordering</span>
+              </div>
             </div>
 
-            <!-- Pulse indicator -->
-            <div class="absolute -inset-48 -bottom-48 -left-48 bg-blue-500 opacity-5 rounded-3xl animate-pulse-slow"></div>
-
-            <!-- Stat strip / logos -->
-            <div class="mt-16 md:mt-0 absolute right-6 bottom-6 flex items-center gap-6 text-neutral-500 text-sm">
-                <div class="flex items-center gap-2">
-                    <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0l7.89-5.26a2 2 0 012.22 0L21 8M5 19a2 2 0 002 2h6a2 2 0 002-2V5a2 2 0 00-2-2h-6a2 2 0 00-2 2v14z"/>
-                    </svg>
-                    <span>Trusted by 200+ restaurants</span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0l7.89-5.26a2 2 0 012.22 0L21 8M5 19a2 2 0 002 2h6a2 2 0 002-2V5a2 2 0 00-2-2h-6a2 2 0 00-2 2v14z"/>
-                    </svg>
-                    <span>99.9% uptime</span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0l7.89-5.26a2 2 0 012.22 0L21 8M5 19a2 2 0 002 2h6a2 2 0 00-2-2h-6a2 2 0 00-2 2v14z"/>
-                    </svg>
-                    <span>Free trial available</span>
-                </div>
+            <div>
+              <a href="{{ route('register') }}" class="inline-flex items-center gap-gutter-sm font-label text-label-lg text-dark-primary hover:underline" data-design-text-token="label-lg">
+                <span>Create your account</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+              </a>
             </div>
-        </section>
+          </div>
+        </div>
+      </section>
 
-        <!-- ========================================== -->
-        <!-- 3. Feature Grid (cards with hover animations) -->
-        <!-- ========================================== -->
-        <section id="features" class="py-24 md:py-32 border-y border-blue-300 dark:border-blue-600/20">
-            <div class="max-w-7xl mx-auto px-6">
-                <div class="text-center mb-12">
-                    <p class="text-blue-600 text-sm font-medium uppercase tracking-wider mb-3">Features</p>
-                    <h2 class="text-3xl font-bold text-neutral-900 mb-2">Everything you need</h2>
-                    <p class="text-neutral-500 max-w-2xl mx-auto">Running a restaurant is hard. Managing it shouldn't be.</p>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4">
-
-                    <!-- POS Billing Card -->
-                    <article class="group rounded-2xl bg-white p-6 hover:shadow-lg hover:translate-y-2 transition-all duration-300">
-                        <div class="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center mb-4 group-hover:text-blue-600 transition-colors">
-                            <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 17.532A5.5 5.5 0 1118 11H5.207a.75.75 0 00-.354.853l-1.228 2.455c-.077.153-.108.326-.05.482l1.525 3.05a.75.75 0 001.122 0l1.525-3.05c.058-.15.157-.282.314-.387a5.5 5.5 0 011.025-.77l2.375-1.75a5.5 5.5 0 01.521-.272.75.75 0 00.074-.55L16.75 5.25a.75.75 0 00-.605-.65l-1.585 1.585a.75.75 0 00-.055.853l1.228 2.455z"/>
-                            </svg>
-                        </div>
-                        <h3 class="text-lg font-medium text-neutral-900 mb-1">POS Billing</h3>
-                        <p class="text-neutral-600 text-sm">Fast and accurate billing at the counter</p>
-                        <a href="#" class="text-blue-600 text-sm font-medium underline underline-offset-4 hover:underline">Learn more</a>
-                    </article>
-
-                    <!-- Kitchen Display Card -->
-                    <article class="group rounded-2xl bg-white p-6 hover:shadow-lg hover:translate-y-2 transition-all duration-300">
-                        <div class="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center mb-4 group-hover:text-blue-600 transition-colors">
-                            <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4v.01M21 21l-6-6m0 0l6-6m-6 6l6 6"/>
-                            </svg>
-                        </div>
-                        <h3 class="text-lg font-medium text-neutral-900 mb-1">Kitchen Display</h3>
-                        <p class="text-neutral-600 text-sm">Real-time order tickets for the kitchen</p>
-                        <a href="#" class="text-blue-600 text-sm font-medium underline underline-offset-4 hover:underline">Learn more</a>
-                    </article>
-
-                    <!-- Inventory Card -->
-                    <article class="group rounded-2xl bg-white p-6 hover:shadow-lg hover:translate-y-2 transition-all duration-300">
-                        <div class="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center mb-4 group-hover:text-blue-600 transition-colors">
-                            <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4v.01m7.072-3.016A8 8 0 118.926 7.926 7.988 7.988 0 0012 16a7.988 7.988 0 017.072-4.998z"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7a1 1 0 011 1h3m-3 0a1 1 0 001-1h3m-3-3v9m0-3v9"/>
-                            </svg>
-                        </div>
-                        <h3 class="text-lg font-medium text-neutral-900 mb-1">Inventory &amp; Food Cost</h3>
-                        <p class="text-neutral-600 text-sm">Track stock, reduce waste, control costs</p>
-                        <a href="#" class="text-blue-600 text-sm font-medium underline underline-offset-4 hover:underline">Learn more</a>
-                    </article>
-
-                    <!-- QR Menu Card -->
-                    <article class="group rounded-2xl bg-white p-6 hover:shadow-lg hover:translate-y-2 transition-all duration-300">
-                        <div class="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center mb-4 group-hover:text-blue-600 transition-colors">
-                            <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12l4-4m0 0l4 4m-4-4l-4 4m6 12l6-6m0 0l-6 6m6-6l-6-6m7.5-7.5a7.5 7.5 0 10-15 0 7.5 7.5 0 0015 0z"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.79 5.091a4.5 4.5 0 015.66 3.43M8.79 5.091L13.82 1.725a4.5 4.5 0 00-.45-1.06M13.82 1.725L8.79 5.091a4.5 4.5 0 00-.45 1.06m4.75 5.658-.088.01m9.82 0l.038-.001M12 12l-4 .4A4.5 4.5 0 017.5 12.542m4.75 5.658-.088.01m9.82 0l.038-.001M12 12a3 3 0 110-6z"/>
-                            </svg>
-                        </div>
-                        <h3 class="text-lg font-medium text-neutral-900 mb-1">Guest QR Menu</h3>
-                        <p class="text-neutral-600 text-sm">Mobile-first menu for customers</p>
-                        <a href="#" class="text-blue-600 text-sm font-medium underline underline-offset-4 hover:underline">Learn more</a>
-                    </article>
-
-                    <!-- Reports Card -->
-                    <article class="group rounded-2xl bg-white p-6 hover:shadow-lg hover:translate-y-2 transition-all duration-300">
-                        <div class="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center mb-4 group-hover:text-blue-600 transition-colors">
-                            <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14m0-7h4m0-3a2 2 0 00-2-2H5a2 2 0 00-2 2v4m0 0a2 2 0 002 2h4a2 2 0 002-2zm0 0a2 2 0 002-2h4a2 2 0 002-2zm0 0a2 2 0 002-2h4a2 2 0 002-2v14m0-3a2 2 0 00-2-2H5a2 2 0 00-2 2v4m0 0zM9 9v6a2 2 0 002 2h2a2 2 0 002-2zm0 0l3.293-3.293a.5.5 0 01.707.708l-1.5 1.5a.5.5 0 01-.708 0L9 15v-6z"/>
-                            </svg>
-                        </div>
-                        <h3 class="text-lg font-medium text-neutral-900 mb-1">Reports &amp; Insights</h3>
-                        <p class="text-neutral-600 text-sm">Data-driven decisions for your business</p>
-                        <a href="#" class="text-blue-600 text-sm font-medium underline underline-offset-4 hover:underline">Learn more</a>
-                    </article>
-
-                    <!-- Multi-Branch Card -->
-                    <article class="group rounded-2xl bg-white p-6 hover:shadow-lg hover:translate-y-2 transition-all duration-300">
-                        <div class="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center mb-4 group-hover:text-blue-600 transition-colors">
-                            <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3vM12l.962-5.987H14.48a4.977 4.977 0 01.176.675l2.082 1.85a3.133 3.133 0 01-.463 2.363l.5 2.532a2.067 2.067 0 01-.153.351l1.857.278a4.766 4.766 0 001.095 1.518l-.057.372c.53.868.878 1.807 1.157 2.868.235 1.013.352 2.205.317 3.248a1 1 0 10.95-.25l3.346-1.822L23 13l-3.668-.846a4.976 4.976 0 01-.665-1.087l-.495.308-.427.675a13.977 13.977 0 00-.357.912c-.024.213-.057.426-.08 6.347a.5.5 0 00.37 1.39l2.06 1.887c.053.18.106.36.16.54a2.286 2.286 0 01-.16 1.23l-.368.318.637 1.565a3.108 3.108 0 00.432.918l.346 1.315c.037.15.066.307.074.469.01.02.018.042.024.065.006.025.006.05.006.076zM12 9.083c1.612 0 3.058-.065 4.518-.183a8.052 8.052 0 002.332-1.888.5.5 0 01.418-.197c.165-.063.338-.127.519-.198a7.975 7.975 0 011.888-1.053c.118-.077.235-.154.351-.233.108-.08.215-.161.313-.241.098-.08.195-.161.288-.243.036-.025.067-.052.088-.08.02-.028.036-.058.036-.088 0-.03-.008-.06-.012-.09-.004-.022-.008-.046-.012-.07Z"/>
-                            </svg>
-                        </div>
-                        <h3 class="text-lg font-medium text-neutral-900 mb-1">Multi-Branch</h3>
-                        <p class="text-neutral-600 text-sm">Manage every branch from one dashboard</p>
-                        <a href="#" class="text-blue-600 text-sm font-medium underline underline-offset-4 hover:underline">Learn more</a>
-                    </article>
-
-                </div>
+      <!-- Pricing Section -->
+      <section id="pricing" class="py-16 lg:py-section bg-light-surface">
+        <div class="max-w-7xl mx-auto px-gutter-lg lg:px-page-margin flex flex-col gap-gutter-xl">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-sm max-w-2xl">
+              <span class="font-label text-label-sm text-light-primary uppercase tracking-wider" data-design-text-token="label-sm">Pricing</span>
+              <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface text-balance" data-design-text-token="headline-lg">Simple plans for growing restaurants.</h2>
             </div>
-        </section>
+            <a href="{{ route('pricing') }}" class="font-label text-label-lg text-light-primary hover:underline inline-flex items-center gap-gutter-xs" data-design-text-token="label-lg">
+              <span>Full pricing details</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
 
-        <!-- ========================================== -->
-        <!-- 4. How It Works (3 steps) -->
-        <!-- ========================================== -->
-        <section class="py-24 md:py-32 position-relative">
-            <div class="absolute -inset-1 bg-white blur-sm opacity-80 -z-10 rounded-3xl opacity-60"></div>
-            <div class="relative grid grid-cols-1 md:grid-cols-3 gap-6 pt-8">
-
-                <div class="flex flex-col items-center text-center rounded-2xl bg-white p-6 border border-blue-300 hover:shadow-lg transition-shadow duration-300">
-                    <div class="w-14 h-14 rounded-full bg-blue-50 flex items-center justify-center mb-4">
-                        <svg class="w-7 h-7 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5m0 0l-9-5m9 5H3"/>
-                        </svg>
-                    </div>
-                    <h3 class="text-xl font-medium text-neutral-900 mb-2">Start selling</h3>
-                    <p class="text-neutral-600 text-sm">Set up your restaurant profile in minutes</p>
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg items-stretch">
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full p-gutter-xl rounded-md bg-light-surface-container-lowest border border-light-outline-variant flex flex-col justify-between gap-gutter-lg">
+              <div class="flex flex-col gap-gutter-lg">
+                <header class="flex flex-col gap-gutter-xs">
+                  <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Free</h3>
+                  <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">For getting started</p>
+                </header>
+                <div class="flex items-baseline gap-gutter-xs">
+                  <span class="font-mono text-mono-lg text-light-on-surface tabular-nums" data-design-text-token="mono-lg">?0</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">/ month</span>
                 </div>
+                <ul class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
+                  <li class="flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface"><span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">check</span><span data-design-text-token="body-md">1 branch</span></li>
+                  <li class="flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface"><span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">check</span><span data-design-text-token="body-md">Up to 3 staff members</span></li>
+                  <li class="flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface"><span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">check</span><span data-design-text-token="body-md">Up to 50 menu items</span></li>
+                </ul>
+              </div>
+              <footer>
+                <a href="{{ route('register') }}" class="w-full inline-flex items-center justify-center px-5 py-3 rounded bg-light-surface text-light-primary border border-light-primary hover:bg-light-secondary-container transition-colors duration-state-change">
+                  <span class="font-label text-label-lg" data-design-text-token="label-lg">Start Free</span>
+                </a>
+              </footer>
+            </article>
 
-                <div class="flex flex-col items-center text-center rounded-2xl bg-white p-6 border border-blue-300 hover:shadow-lg transition-shadow duration-300">
-                    <div class="w-14 h-14 rounded-full bg-blue-50 flex items-center justify-center mb-4">
-                        <svg class="w-7 h-7 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5m0 0l-9-5m9 5H3"/>
-                        </svg>
-                    </div>
-                    <h3 class="text-xl font-medium text-neutral-900 mb-2">Set up menu</h3>
-                    <p class="text-neutral-600 text-sm">Import menu or use our starter templates</p>
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full p-gutter-xl rounded-md bg-light-surface-container-lowest border-2 border-light-primary flex flex-col justify-between gap-gutter-lg">
+              <div class="flex flex-col gap-gutter-lg">
+                <header class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between gap-gutter-sm">
+                    <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Pro</h3>
+                    <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center justify-center px-3 py-1 rounded-full bg-light-primary text-light-on-primary">
+                      <span class="font-label text-label-sm" data-design-text-token="label-sm">Popular</span>
+                    </span>
+                  </div>
+                  <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">For active restaurants</p>
+                </header>
+                <div class="flex items-baseline gap-gutter-xs">
+                  <span class="font-mono text-mono-lg text-light-on-surface tabular-nums" data-design-text-token="mono-lg">?199</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">/ month</span>
                 </div>
+                <ul class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
+                  <li class="flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface"><span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">check</span><span data-design-text-token="body-md">Up to 3 branches</span></li>
+                  <li class="flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface"><span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">check</span><span data-design-text-token="body-md">Up to 10 staff members</span></li>
+                  <li class="flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface"><span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">check</span><span data-design-text-token="body-md">Up to 500 menu items</span></li>
+                </ul>
+              </div>
+              <footer>
+                <a href="{{ route('register') }}" class="w-full inline-flex items-center justify-center px-5 py-3 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+                  <span class="font-label text-label-lg" data-design-text-token="label-lg">Choose Pro</span>
+                </a>
+              </footer>
+            </article>
 
-                <div class="flex flex-col items-center text-center rounded-2xl bg-white border border-blue-300 hover:shadow-lg transition-shadow duration-300">
-                    <div class="w-14 h-14 rounded-full bg-blue-50 flex items-center justify-center mb-4">
-                        <svg class="w-7 h-7 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5m0 0l-9-5m9 5H3"/>
-                        </svg>
-                    </div>
-                    <h3 class="text-xl font-medium text-neutral-900 mb-2">Get insights</h3>
-                    <p class="text-neutral-600 text-sm">Review reports and optimize your business</p>
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full p-gutter-xl rounded-md bg-light-surface-container-lowest border border-light-outline-variant flex flex-col justify-between gap-gutter-lg">
+              <div class="flex flex-col gap-gutter-lg">
+                <header class="flex flex-col gap-gutter-xs">
+                  <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Business</h3>
+                  <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">For multi-branch operations</p>
+                </header>
+                <div class="flex items-baseline gap-gutter-xs">
+                  <span class="font-mono text-mono-lg text-light-on-surface tabular-nums" data-design-text-token="mono-lg">?499</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">/ month</span>
                 </div>
-
-            </div>
-        </section>
-
-        <!-- ========================================== -->
-        <!-- 5. Social Proof (Testimonials) -->
-        <!-- ========================================== -->
-        <section class="py-24 md:py-32 border-y border-blue-300 dark:border-blue-600/20">
-            <div class="max-w-7xl mx-auto px-6">
-                <div class="text-center mb-12">
-                    <p class="text-blue-600 text-sm font-medium uppercase tracking-wider mb-3">Social proof</p>
-                    <h2 class="text-3xl font-bold text-neutral-900 mb-2">Restaurants love us</h2>
-                    <p class="text-neutral-500 max-w-2xl mx-auto">Join thousands of restaurant owners who've transformed their business.</p>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-
-                    <!-- Testimonial 1 -->
-                    <article class="rounded-2xl bg-white p-6 hover:shadow-lg transition-shadow duration-300">
-                        <div class="flex gap-4 mb-4">
-                            <div class="w-10 h-10 rounded-2xl bg-blue-50 flex items-center justify-center flex-shrink-0">
-                                <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 01-4 4v5a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h5a2 2 0 012 4v5a4 4 0 004 4v-5a2 2 0 012-2zM4 13a4 4 0 014-4h5a2 2 0 012 2v5a2 2 0 01-2 2H8a2 2 0 01-2-2v-5a4 4 0 00-4-4z"/>
-                                    <circle cx="9" cy="9" r="4"/>
-                                </svg>
-                            </div>
-                            <blockquote class="text-neutral-700">
-                                <p class="font-medium">"Appixen POS transformed how I run my restaurant. The kitchen display and inventory features are exactly what we needed."</p>
-                                <footer class="mt-2 text-blue-500">- Rajesh, Owner</footer>
-                            </blockquote>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-blue-500 font-medium">Bangalore</p>
-                            <div class="mt-1 flex">
-                                <svg class="w-3 h-3 fill-blue-500" aria-hidden="true">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.57l5.86-1.02L22 9.27l-5.03-4.89L12 2z"/>
-                                </svg>
-                                <span class="ml-1 text-neutral-500">4.8</span>
-                            </div>
-                        </div>
-                    </article>
-
-                    <!-- Testimonial 2 -->
-                    <article class="group rounded-2xl bg-white p-6 hover:shadow-lg transition-shadow duration-300">
-                        <div class="flex gap-4 mb-4">
-                            <div class="w-10 h-10 rounded-2xl bg-blue-50 flex items-center justify-center flex-shrink-0">
-                                <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 01-4 4v5a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h5a2 2 0 012 4v5a4 4 0 004 4v-5a2 2 0 012-2zM4 13a4 4 0 014-4h5a2 2 0 012 2v5a2 2 0 01-2 2H8a2 2 0 01-2-2v-5a4 4 0 00-4-4z"/>
-                                    <circle cx="9" cy="9" r="4"/>
-                                </svg>
-                            </div>
-                            <blockquote class="text-neutral-700">
-                                <p class="font-medium">"The multi-branch dashboard saves me hours every week. I can monitor all my locations from one screen."</p>
-                                <footer class="mt-2 text-blue-500">- Priya, Chain Owner</footer>
-                            </blockquote>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-blue-500 font-medium">Mumbai</p>
-                            <div class="mt-1 flex">
-                                <svg class="w-3 h-3 fill-blue-500" aria-hidden="true">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.57l5.86-1.02L22 9.27l-5.03-4.89L12 2z"/>
-                                </svg>
-                                <span class="ml-1 text-neutral-500">4.8</span>
-                            </div>
-                        </div>
-                    </article>
-
-                    <!-- Testimonial 3 -->
-                    <article class="group rounded-2xl bg-white p-6 hover:shadow-lg transition-shadow duration-300">
-                        <div class="flex gap-4 mb-4">
-                            <div class="w-10 h-10 rounded-2xl bg-blue-50 flex items-center justify-center flex-shrink-0">
-                                <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 01-4 4v5a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h5a2 2 0 012 4v5a4 4 0 004 4v-5a2 2 0 012-2zM4 13a4 4 0 014-4h5a2 2 0 012 2v5a2 2 0 01-2 2H8a2 2 0 01-2-2v-5a4 4 0 00-4-4z"/>
-                                    <circle cx="9" cy="9" r="4"/>
-                                </svg>
-                            </div>
-                            <blockquote class="text-neutral-700">
-                                <p class="font-medium">"The QR menu increased our table turnover by 25%. Our customers love the digital experience."</p>
-                                <footer class="mt-2 text-blue-500">- Carlos, Owner</footer>
-                            </blockquote>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-blue-500 font-medium">Delhi</p>
-                            <div class="mt-1 flex">
-                                <svg class="w-3 h-3 fill-blue-500" aria-hidden="true">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.57l5.86-1.02L22 9.27l-5.03-4.89L12 2z"/>
-                                </svg>
-                                <span class="ml-1 text-neutral-500">4.8</span>
-                            </div>
-                        </article>
-
-                </div>
-            </div>
-        </section>
-
-        <!-- ========================================== -->
-        <!-- 6. Pricing Preview (3 plan cards inline) -->
-        <!-- ========================================== -->
-        <section id="pricing" class="py-24 md:py-32 relative overflow-x hidden">
-            <div class="max-w-7xl mx-auto px-6">
-                <div class="text-center mb-12">
-                    <p class="text-blue-600 text-sm font-medium uppercase tracking-wider mb-3">Pricing</p>
-                    <h2 class="text-3xl font-bold text-neutral-900 mb-2">Simple, transparent pricing</h2>
-                    <p class="text-neutral-500 max-w-2xl mx-auto">Clear plans for restaurants of every size</p>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-
-                    <!-- Free Plan Card -->
-                    <article class="rounded-2xl bg-white p-6 relative overflow-hidden">
-                        <span class="absolute top-4 right-4 text-xs text-blue-500 font-medium">Free</span>
-                        <h3 class="text-xl font-medium text-neutral-900 mb-2">Free</h3>
-                        <p class="text-neutral-600 text-base mb-6">Single shop testing the waters</p>
-
-                        <ul class="space-y-3 text-left text-neutral-700 text-sm">
-                            <li class="flex items-start gap-3">
-                                <svg class="w-3.5 h-3.5 text-blue-500 mt-0.5 flex-shrink-0" aria-hidden="true">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.57l5.86-1.02L22 9.27l-5.03-4.89L12 2z"/>
-                                </svg>
-                                <span>1 branch</span>
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <svg class="w-3.5 h-3.5 text-blue-500 mt-0.5 flex-shrink-0" aria-hidden="true">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.57l5.86-1.02L22 9.27l-5.03-4.89L12 2z"/>
-                                </svg>
-                                <span>30 menu items</span>
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <svg class="w-3.5 h-3.5 text-blue-500 mt-0.5 flex-shrink-0" aria-hidden="true">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.57l5.86-1.02L22 9.27l-5.03-4.89L12 2z"/>
-                                </svg>
-                                <span>1 user</span>
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <svg class="w-3.5 h-3.5 text-blue-500 mt-0.5 flex-shrink-0" aria-hidden="true">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.57l5.86-1.02L22 9.27l-5.03-4.89L12 2z"/>
-                                </svg>
-                                <span>QR menu</span>
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <svg class="w-3.5 h-3.5 text-blue-500 mt-0.5 flex-shrink-0" aria-hidden="true">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.57l5.86-1.02L22 9.27l-5.03-4.89L12 2z"/>
-                                </svg>
-                                <span>Basic reports</span>
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <svg class="w-3.5 h-3.5 text-blue-500 mt-0.5 flex-shrink-0" aria-hidden="true">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.57l5.86-1.02L22 9.27l-5.03-4.89L12 2z"/>
-                                </svg>
-                                <span>Community support</span>
-                            </li>
-                        </ul>
-
-                        <a href="#contact" class="mt-6 w-full glass-btn glass-btn-blue text-blue-500 font-medium px-6 py-3 rounded-full border border-blue-400 text-blue-300 transition-colors hover:bg-blue-100 dark:hover:bg-blue-200">
-                            Start 14-day trial
-                        </a>
-                    </article>
-
-                    <!-- Pro Plan Card -->
-                    <article class="rounded-2xl bg-white p-6 relative overflow-hidden">
-                        <span class="absolute top-4 right-4 text-xs text-blue-500 font-medium">Pro</span>
-                        <h3 class="text-xl font-medium text-neutral-900 mb-2">Pro</h3>
-                        <p class="text-neutral-600 text-base mb-6">Growing single restaurants</p>
-
-                        <div class="mb-6">
-                            <p class="text-blue-600 font-medium text-sm mb-1">₹1,499 <span class="text-neutral-500 text-sm monthly">/ month</span></p>
-                            <p class="text-neutral-500 text-sm line-through">₹1,999 / month</p>
-                        </div>
-
-                        <p class="text-neutral-600 dark:text-neutral-400 text-sm mb-4">Annual billing = 2 months free</p>
-
-                        <ul class="space-y-2 text-left text-neutral-700 text-sm">
-                            <li class="flex items-start gap-3">
-                                <svg class="w-3.5 h-3.5 text-blue-500 mt-0.5 flex-shrink-0" aria-hidden="true">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.57l5.86-1.02L22 9.27l-5.03-4.89L12 2z"/>
-                                </svg>
-                                <span>1 branch</span>
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <svg class="w-3.5 h-3.5 text-blue-500 mt-0.5 flex-shrink-0" aria-hidden="true">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.57l5.86-1.02L22 9.27l-5.03-4.89L12 2z"/>
-                                </svg>
-                                <span>Unlimited menu</span>
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <svg class="w-3.5 h-3.5 text-blue-500 mt-0.5 flex-shrink-0" aria-hidden="true">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.57l5.86-1.02L22 9.27l-5.03-4.89L12 2z"/>
-                                </svg>
-                                <span>5 users</span>
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <svg class="w-3.5 h-3.5 text-blue-500 mt-0.5 flex-shrink-0" aria-hidden="true">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.57l5.86-1.02L22 9.27l-5.03-4.89L12 2z"/>
-                                </svg>
-                                <span>Kitchen display</span>
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <svg class="w-3.5 h-3.5 text-blue-500 mt-0.5 flex-shrink-0" aria-hidden="true">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.57l5.86-1.02L22 9.27l-5.03-4.89L12 2z"/>
-                                </svg>
-                                <span>Inventory</span>
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <svg class="w-3.5 h-3.5 text-blue-500 mt-0.5 flex-shrink-0" aria-hidden="true">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.57l5.86-1.02L22 9.27l-5.03-4.89L12 2z"/>
-                                </svg>
-                                <span>All reports</span>
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <svg class="w-3.5 h-3.5 text-blue-500 mt-0.5 flex-shrink-0" aria-hidden="true">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.57l5.86-1.02L22 9.27l-5.03-4.89L12 2z"/>
-                                </svg>
-                                <span>WhatsApp orders</span>
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <svg class="w-3.5 h-3.5 text-blue-500 mt-0.5 flex-shrink-0" aria-hidden="true">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.57l5.86-1.02L22 9.27l-5.03-4.89L12 2z"/>
-                                </svg>
-                                <span>Email support</span>
-                            </li>
-                        </ul>
-
-                        <a href="#contact" class="mt-6 w-full glass-btn glass-btn-primary text-xs font-medium px-6 py-3 rounded-full transition-colors hover:bg-blue-100 dark:hover:bg-blue-900">
-                            Start 14-day trial
-                        </a>
-                    </article>
-
-                    <!-- Business Plan Card -->
-                    <article class="rounded-2xl bg-white p-6 relative overflow-hidden">
-                        <span class="absolute top-4 right-4 text-xs text-blue-500 font-medium">Business</span>
-                        <h3 class="text-xl font-medium text-neutral-900 mb-2">Business</h3>
-                        <p class="text-neutral-600 text-base mb-6">Multi-branch and chains</p>
-
-                        <div class="mb-6">
-                            <p class="text-blue-600 font-medium text-sm mb-1">₹3,999 <span class="text-neutral-500 text-sm monthly">/ month</span></p>
-                            <p class="text-neutral-500 text-sm line-through">₹4,999 / month</p>
-                        </div>
-
-                        <p class="text-neutral-600 dark:text-neutral-400 text-sm mb-4">Annual billing = 2 months free</p>
-
-                        <p class="text-neutral-500 text-sm mb-4">5 branches included (₹399 each extra)</p>
-
-                        <ul class="space-y-2 text-left text-neutral-700 text-sm">
-                            <li class="flex items-start gap-3">
-                                <svg class="w-3.5 h-3.5 text-blue-500 mt-0.5 flex-shrink-0" aria-hidden="true">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.57l5.86-1.02L22 9.27l-5.03-4.89L12 2z"/>
-                                </svg>
-                                <span>5 branches included</span>
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <svg class="w-3.5 h-3.5 text-blue-500 mt-0.5 flex-shrink-0" aria-hidden="true">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.57l5.86-1.02L22 9.27l-5.03-4.89L12 2z"/>
-                                </svg>
-                                <span>Unlimited users</span>
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <svg class="w-3.5 h-3.5 text-blue-500 mt-0.5 flex-shrink-0" aria-hidden="true">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.57l5.86-1.02L22 9.27l-5.03-4.89L12 2z"/>
-                                </svg>
-                                <span>AI analyst</span>
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <svg class="w-3.5 h-3.5 text-blue-500 mt-0.5 flex-shrink-0" aria-hidden="true">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.57l5.86-1.02L22 9.27l-5.03-4.89L12 2z"/>
-                                </svg>
-                                <span>Priority support</span>
-                            </li>
-                        </ul>
-
-                        <a href="#contact" class="mt-6 w-full glass-btn glass-btn-primary text-xs font-medium px-6 py-3 rounded-full transition-colors hover:bg-blue-100 dark:hover:bg-blue-900">
-                            Start 14-day trial
-                        </a>
-                    </article>
-
-                </div>
-            </div>
-        </section>
-
-        <!-- ========================================== -->
-        <!-- 7. Security Strip -->
-        <!-- ========================================== -->
-        <section class="py-12 bg-blue-50" style="background: #eff6ff;">
-            <div class="max-w-7xl mx-auto px-6">
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
-
-                    <div>
-                        <div class="w-10 h-10 rounded-2xl bg-blue-100 flex items-center justify-center mb-4">
-                            <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 13v3m4 0V5a2 2 0 012 2h.01M3 12a9 9 0 1018 0 9.75 9.75 0 00-2.623 6.449l.003.008zm7.184 5.228a5.985 5.985 0 01-.301 1.788l-.053.118a6 6 0 01-1.635 3.173l-.037.086c-.16.36-.37.687-.61.993a3.996 3.996 0 01-.772.31l-.078.088c-.21.06-.43.09-.65.099l-.009.012c-.38.03-.68.055-.89.057a5.998 5.998 0 01-1.221-.1zM9 10a1 1 0 011-1h4a1 1 0 110 2h-4a1 1 0 01-1-1zm.996-3.955a6.988 6.988 0 011.68 1.44l.008.008c.096.038.182.076.26.115.05.028.09.067.114.113.018.032.026.018.032.018z"/>
-                            </svg>
-                        </div>
-                        <h4 class="text-lg font-medium text-neutral-900 mb-1">Encryption</h4>
-                        <p class="text-neutral-900 text-sm">All data encrypted at rest and in transit</p>
-                    </div>
-
-                    <div>
-                        <div class="w-10 h-10 rounded-2xl bg-blue-100 flex items-center justify-center mb-4">
-                            <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 01-4 4v5a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h5a2 2 0 012 4v5a4 4 0 004 4v-5a2 2 0 012-2zM4 13a4 4 0 014-4h5a2 2 0 012 2v5a2 2 0 01-2 2H8a2 2 0 01-2-2v-5a4 4 0 00-4-4z"/>
-                                <circle cx="9" cy="9" r="4"/>
-                            </svg>
-                        </div>
-                        <h4 class="text-lg font-medium text-neutral-900 mb-1">Role-based access</h4>
-                        <p class="text-neutral-900 text-sm">Granular permissions for staff roles</p>
-                    </div>
-
-                    <div>
-                        <div class="w-10 h-10 rounded-2xl bg-blue-100 flex items-center justify-center mb-4">
-                            <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4v.01M21 21l-6-6m0 0l6-6m-6 6l6 6"/>
-                            </svg>
-                        </div>
-                        <h4 class="text-lg font-medium text-neutral-900 mb-1">Daily backups</h4>
-                        <p class="text-neutral-900 text-sm">Automatic daily data backups</p>
-                    </div>
-
-                    <div>
-                        <div class="w-10 h-10 rounded-2xl bg-blue-100 flex items-center justify-center mb-4">
-                            <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 10h.01M20 9l-3 3m-3-3l-3 3m9 11l.003-.003m1.062-.062M15 15l.003-.003m3.086-.086l-.003.003M15 15l-.003.003"/>
-                            </svg>
-                        </div>
-                        <h4 class="text-lg font-medium text-neutral-900 mb-1">Data export</h4>
-                        <p class="text-neutral-900 text-sm">Export your data anytime</p>
-                    </div>
-
-                </div>
-            </div>
-        </section>
-
-        <!-- ========================================== -->
-        <!-- 8. FAQ Accordion -->
-        <!-- ========================================== -->
-        <section class="py-24 md:py-32 border-y border-blue-300 dark:border-blue-600/20">
-            <div class="max-w-7xl mx-auto px-6">
-                <div class="text-center mb-12">
-                    <p class="text-blue-600 text-sm font-medium uppercase tracking-wider mb-3">FAQ</p>
-                    <h2 class="text-3xl font-bold text-neutral-900 mb-2">Frequently asked questions</h2>
-                    <p class="text-neutral-500 max-w-2xl mx-auto">Can't find what you're looking for? Contact us.</p>
-                </div>
-
-                <div class="space-y-2">
-
-                    <!-- FAQ 1 -->
-                    <details class="rounded-2xl bg-white p-6">
-                        <summary class="flex items-center justify-between py-3 cursor-pointer font-medium text-neutral-900">
-                            How long is the free trial?
-                            <svg class="w-4 h-4 transform transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                            </svg>
-                        </summary>
-                        <div class="text-neutral-600 text-sm">
-                            <p>Our free trial is 14 days, giving you plenty of time to explore all Pro features. No credit card required.</p>
-                        </div>
-                    </details>
-
-                    <!-- FAQ 2 -->
-                    <details class="rounded-2xl bg-white p-6">
-                        <summary class="flex items-center justify-between py-3 cursor-pointer font-medium text-neutral-900">
-                            Do I need a credit card for the trial?
-                            <svg class="w-4 h-4 transform transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                            </svg>
-                        </summary>
-                        <div class="text-neutral-600 text-sm">
-                            <p>No credit card is required for the 14-day free trial. You can upgrade anytime before the trial ends.</p>
-                        </div>
-                    </details>
-
-                    <!-- FAQ 3 -->
-                    <details class="rounded-2xl bg-white p-6">
-                        <summary class="flex items-center justify-between py-3 cursor-pointer font-medium text-neutral-900">
-                            What hardware do I need?
-                            <svg class="w-4 h-4 transform transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                            </svg>
-                        </summary>
-                        <div class="text-neutral-600 text-sm">
-                            <p>No special hardware required. Appixen POS runs on any device with a web browser - tablet, desktop, or mobile.</p>
-                        </div>
-                    </details>
-
-                    <!-- FAQ 4 -->
-                    <details class="rounded-2xl bg-white p-6">
-                        <summary class="flex items-center justify-between py-3 cursor-pointer font-medium text-neutral-900">
-                            Can I use it offline?
-                            <svg class="w-4 h-4 transform transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                            </svg>
-                        </summary>
-                        <div class="text-neutral-600 text-sm">
-                            <p>Core features work offline. Changes sync automatically when connectivity is restored.</p>
-                        </div>
-                    </details>
-
-                    <!-- FAQ 5 -->
-                    <details class="rounded-2xl bg-white p-6">
-                        <summary class="flex items-center justify-between py-3 cursor-pointer font-medium text-neutral-900">
-                            What is your refund policy?
-                            <svg class="w-4 h-4 transform transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                            </svg>
-                        </summary>
-                        <div class="text-neutral-600 text-sm">
-                            <p>We do not offer refunds, but you can cancel your subscription at any time before the next billing cycle.</p>
-                        </div>
-                    </details>
-
-                </div>
-            </div>
-        </section>
+                <ul class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
+                  <li class="flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface"><span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">check</span><span data-design-text-token="body-md">Unlimited branches</span></li>
+                  <li class="flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface"><span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">check</span><span data-design-text-token="body-md">Unlimited staff members</span></li>
+                  <li class="flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface"><span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">check</span><span data-design-text-token="body-md">Unlimited menu items</span></li>
+                </ul>
+              </div>
+              <footer>
+                <a href="{{ route('register') }}" class="w-full inline-flex items-center justify-center px-5 py-3 rounded bg-light-surface text-light-primary border border-light-primary hover:bg-light-secondary-container transition-colors duration-state-change">
+                  <span class="font-label text-label-lg" data-design-text-token="label-lg">Choose Business</span>
+                </a>
+              </footer>
+            </article>
+          </div>
+        </div>
+      </section>
 
     </main>
-</main>
-</body>
-</html>
+
+    <!-- Footer -->
+    <footer class="bg-light-inverse-surface text-light-inverse-on-surface border-t border-dark-outline-variant py-12">
+      <div class="max-w-7xl mx-auto px-gutter-lg lg:px-page-margin grid grid-cols-1 md:grid-cols-12 gap-gutter-xl">
+        <div class="md:col-span-5 flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-8 h-8 rounded bg-light-surface text-light-on-surface inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">point_of_sale</span>
+            </span>
+            <span class="font-headline text-title-lg" data-design-text-token="title-lg">Zaykaa POS</span>
+          </div>
+          <p class="font-body text-body-sm text-dark-on-surface-variant max-w-sm" data-design-text-token="body-sm">Restaurant POS for billing, kitchen, inventory, QR menu ordering, GST-ready receipts, and reports.</p>
+        </div>
+
+        <div class="md:col-span-2 flex flex-col gap-gutter-sm">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Product</span>
+          <a href="#features" class="font-body text-body-sm text-dark-primary hover:underline" data-design-text-token="body-sm">Features</a>
+          <a href="#workflows" class="font-body text-body-sm text-dark-primary hover:underline" data-design-text-token="body-sm">Workflows</a>
+          <a href="{{ route('pricing') }}" class="font-body text-body-sm text-dark-primary hover:underline" data-design-text-token="body-sm">Pricing</a>
+        </div>
+
+        <div class="md:col-span-2 flex flex-col gap-gutter-sm">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Account</span>
+          <a href="{{ route('login') }}" class="font-body text-body-sm text-dark-primary hover:underline" data-design-text-token="body-sm">Sign in</a>
+          <a href="{{ route('register') }}" class="font-body text-body-sm text-dark-primary hover:underline" data-design-text-token="body-sm">Create account</a>
+          <a href="{{ route('contact') }}" class="font-body text-body-sm text-dark-primary hover:underline" data-design-text-token="body-sm">Contact</a>
+        </div>
+
+        <div class="md:col-span-3 flex flex-col gap-gutter-sm">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Company</span>
+          <a href="#about" class="font-body text-body-sm text-dark-primary hover:underline" data-design-text-token="body-sm">About Us</a>
+          <a href="#pricing" class="font-body text-body-sm text-dark-primary hover:underline" data-design-text-token="body-sm">Contact Sales</a>
+          <span class="font-body text-body-sm text-dark-on-surface-variant pt-gutter-sm" data-design-text-token="body-sm">© 2026 Zaykaa POS Inc.</span>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var slides = document.querySelectorAll('#pos-carousel [data-slide]');
+      var dots = document.querySelectorAll('#pos-carousel [data-slide-dot]');
+      var prevBtn = document.getElementById('carousel-prev');
+      var nextBtn = document.getElementById('carousel-next');
+      var current = 0;
+
+      function showSlide(index) {
+        if (!slides.length) return;
+        current = (index + slides.length) % slides.length;
+        slides.forEach(function (slide, i) {
+          var active = i === current;
+          slide.hidden = !active;
+          slide.style.display = active ? '' : 'none';
+        });
+        dots.forEach(function (dot, i) {
+          var active = i === current;
+          dot.setAttribute('aria-current', active ? 'true' : 'false');
+          dot.className = active
+            ? 'w-8 h-2.5 rounded-full bg-light-primary transition-colors duration-state-change'
+            : 'w-2.5 h-2.5 rounded-full bg-light-outline-variant hover:bg-light-outline transition-colors duration-state-change';
+        });
+      }
+
+      if (prevBtn) prevBtn.addEventListener('click', function () { showSlide(current - 1); });
+      if (nextBtn) nextBtn.addEventListener('click', function () { showSlide(current + 1); });
+      dots.forEach(function (dot, i) { dot.addEventListener('click', function () { showSlide(i); }); });
+      showSlide(0);
+
+
+    });
+  </script>
+
+
+</body></html>
