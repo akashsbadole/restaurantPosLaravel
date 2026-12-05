@@ -48,6 +48,7 @@ Route::post('/contact', [ContactController::class, 'store'])->name('contact.stor
 Route::get('/menu/{restaurant:slug}/{table}', [GuestOrderController::class, 'index'])->name('guest.order');
 Route::post('/menu/{restaurant:slug}/{table}', [GuestOrderController::class, 'store'])->name('guest.order.store');
 Route::get('/menu/{restaurant:slug}/{table}/confirmed/{order}', [GuestOrderController::class, 'confirmation'])->name('guest.order.confirmation');
+Route::get('/menu/{restaurant:slug}/{table}/status/{order}', [GuestOrderController::class, 'status'])->name('guest.order.status');
 
 // Enquiry form from welcome page (legacy)
 Route::get('/enquiry', function () {

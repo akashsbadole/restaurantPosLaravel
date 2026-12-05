@@ -1,5 +1,5 @@
 <x-admin-layout :title="__('Staff & roles')">
-    <div class="space-y-6">
+    <div class="space-y-6" x-data="{ submit(e, url) { api.post(url, new FormData(e.target)).then(() => location.reload()).catch(() => {}); } }">
         @if (session('status'))
             <div class="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700 ring-1 ring-emerald-200">
                 {{ session('status') }}
@@ -15,7 +15,8 @@
             <h2 class="font-bold text-black">{{ __('Add a team member') }}</h2>
             <p class="mt-1 text-sm text-slate-500">{{ __('Invite by email — new members receive a temporary password.') }}</p>
 
-            <form method="POST" action="{{ route('admin.users.store') }}" class="mt-4 grid gap-4 sm:grid-cols-[1fr_auto_auto]">
+            <form method="POST" action="{{ route('admin.users.store') }}" class="mt-4 grid gap-4 sm:grid-cols-[1fr_auto_auto]"
+                  @submit.prevent="submit($event, '{{ route('admin.users.store') }}')">
                 @csrf
                 <div>
                     <x-input-label for="email" :value="__('Email')" />
@@ -57,10 +58,11 @@
                             <td class="px-3 py-3 font-medium text-slate-700">{{ $member->name }}</td>
                             <td class="px-3 py-3 text-slate-500">{{ $member->email }}</td>
                             <td class="px-3 py-3">
-                                <form method="POST" action="{{ route('admin.users.role', $member->id) }}" class="flex items-center gap-2">
+                                <form method="POST" action="{{ route('admin.users.role', $member->id) }}" class="flex items-center gap-2"
+                                      @submit.prevent="submit($event, '{{ route('admin.users.role', $member->id) }}')">
                                     @csrf
                                     @method('PUT')
-                                    <select name="role" class="glass-input border-gray-300 text-sm" onchange="this.form.submit()">
+                                    <select name="role" class="glass-input border-gray-300 text-sm" onchange="this.form.requestSubmit()">
                                         @foreach ($roles as $roleOption)
                                             <option value="{{ $roleOption->value }}" @selected($member->pivot->role === $roleOption->value)>{{ $roleOption->label() }}</option>
                                         @endforeach
@@ -69,7 +71,8 @@
                             </td>
                             <td class="px-3 py-3 text-end">
                                 @if ($member->id !== auth()->id())
-                                    <form method="POST" action="{{ route('admin.users.destroy', $member->id) }}" onsubmit="return confirm('{{ __('Remove this member?') }}')">
+                                    <form method="POST" action="{{ route('admin.users.destroy', $member->id) }}"
+                                          @submit.prevent="if (confirm('{{ __('Remove this member?') }}')) submit($event, '{{ route('admin.users.destroy', $member->id) }}')">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="text-xs font-semibold text-red-600 hover:underline">{{ __('Remove') }}</button>

@@ -11,7 +11,9 @@ use App\Models\Inventory;
 use App\Models\MenuCategory;
 use App\Models\Restaurant;
 use App\Notifications\NewOrderPlaced;
+use App\Services\Tax\TaxCalculator;
 use App\Support\CurrentRestaurant;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\Notification;
@@ -57,7 +59,7 @@ class PosController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): JsonResponse|RedirectResponse
     {
         $restaurant = $this->current->restaurant();
 
@@ -134,15 +136,14 @@ class PosController extends Controller
             $taxable = $subtotal - $discount;
 
             $taxRate = (float) ($restaurant->setting('tax_rate') ?? 0);
+            $rateInt = (int) $taxRate;
+            $regime = TaxCalculator::getRegimeForRestaurant($restaurant);
+            $inclusive = $restaurant->tax_mode === 'inclusive';
 
             if ($taxRate > 0 && $taxable > 0) {
-                if ($restaurant->tax_mode === 'exclusive') {
-                    $tax = (int) round($taxable * $taxRate / 100);
-                    $total = $taxable + $tax;
-                } else {
-                    $total = $taxable;
-                    $tax = (int) round($taxable - $taxable / (1 + $taxRate / 100));
-                }
+                $break = app(TaxCalculator::class)->calculate($taxable, $rateInt, $regime, $inclusive);
+                $tax = $break['total_tax'];
+                $total = $inclusive ? $taxable : ($taxable + $tax);
             } else {
                 $tax = 0;
                 $total = $taxable;
@@ -188,22 +189,19 @@ class PosController extends Controller
             $order->forceFill(['code' => '#'.str_pad((string) $order->id, 5, '0', STR_PAD_LEFT)])->save();
 
             $taxRate = (float) ($restaurant->setting('tax_rate') ?? 0);
-            $taxRegime = 'gst_intra';
-            $taxableForBreakdown = $subtotal - $discount;
-            $cgst = 0;
-            $sgst = 0;
-            $igst = 0;
-            $vat = 0;
-            if ($taxRate > 0 && $taxableForBreakdown > 0) {
-                $halfRate = $taxRate / 2;
-                $cgst = (int) round($taxableForBreakdown * $halfRate / 100);
-                $sgst = (int) round($taxableForBreakdown * $halfRate / 100);
-                $totalBreakdown = $cgst + $sgst;
-                if ($totalBreakdown !== $tax) {
-                    $cgst += ($tax - $totalBreakdown);
-                }
-            }
+            $rateInt = (int) $taxRate;
+            $regime = TaxCalculator::getRegimeForRestaurant($restaurant);
+            $inclusive = $restaurant->tax_mode === 'inclusive';
 
+            $taxableForBreakdown = $subtotal - $discount;
+            $break = app(TaxCalculator::class)->calculate($taxableForBreakdown, $rateInt, $regime, $inclusive);
+            $cgst = $break['cgst'];
+            $sgst = $break['sgst'];
+            $igst = $break['igst'];
+            $vat = $break['vat'];
+            $tax = $break['total_tax'];
+
+            $taxRegime = $regime;
             $invoiceNo = 'INV-'.now()->year.'-'.str_pad((string) $order->id, 6, '0', STR_PAD_LEFT);
             $order->forceFill([
                 'tax_regime' => $taxRegime,
@@ -242,8 +240,17 @@ class PosController extends Controller
             'table_number' => $order->table_number,
         ]);
 
+        if ($request->expectsJson()) {
+            return response()->json([
+                'order_id' => $order->id,
+                'code' => $order->code,
+                'redirect_url' => route('admin.orders.show', $order),
+            ]);
+        }
+
         return redirect()->route('admin.orders.show', $order)
-            ->with('status', __('Order :code created.', ['code' => $order->code]));
+            ->with('status', __('Order :code created.', ['code' => $order->code]))
+            ->with('order_created', true);
     }
 
     private function notifyMembers(Restaurant $restaurant, Notification $notification, ?int $exceptUserId): void

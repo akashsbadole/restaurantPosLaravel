@@ -116,5 +116,29 @@
             </footer>
         </div>
     </div>
-    </body>
+
+    <div x-data="toastRegion()" x-on:notify.window="show($event.detail)" x-cloak
+         class="fixed bottom-4 right-4 z-[60] flex w-full max-w-xs flex-col gap-2 print:hidden">
+        <template x-for="toast in toasts" :key="toast.id">
+            <div class="rounded-xl px-4 py-3 text-sm font-medium text-white shadow-lg ring-1"
+                 :class="toast.type === 'error' ? 'bg-red-600 ring-red-700' : 'bg-emerald-600 ring-emerald-700'"
+                 x-text="toast.message"></div>
+        </template>
+    </div>
+
+    <script>
+        function toastRegion() {
+            return {
+                toasts: [],
+                show(detail) {
+                    const id = Date.now() + Math.random();
+                    this.toasts.push({ id, type: detail.type, message: detail.message });
+                    setTimeout(() => {
+                        this.toasts = this.toasts.filter((toast) => toast.id !== id);
+                    }, 4000);
+                },
+            };
+        }
+    </script>
+</body>
 </html>

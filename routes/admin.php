@@ -62,6 +62,7 @@ Route::middleware(['auth', 'restaurant.member', 'branch'])->group(function () {
     Route::get('/admin/orders', [OrderController::class, 'index'])->name('admin.orders.index');
     Route::get('/admin/orders/{orderId}', [OrderController::class, 'show'])->name('admin.orders.show');
     Route::post('/admin/orders/{orderId}/status', [OrderController::class, 'updateStatus'])->name('admin.orders.status');
+    Route::post('/admin/orders/{orderId}/items', [OrderController::class, 'updateItems'])->name('admin.orders.items');
     Route::post('/admin/orders/{orderId}/settle', [OrderController::class, 'settle'])->name('admin.orders.settle');
     Route::post('/admin/orders/{orderId}/refund', [OrderController::class, 'refund'])->name('admin.orders.refund');
     Route::get('/admin/orders/{order}/receipt', [OrderController::class, 'receipt'])->name('admin.orders.receipt');

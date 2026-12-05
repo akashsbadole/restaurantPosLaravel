@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Enums\OrderStatus;
 use App\Enums\OrderType;
-use App\Models\Order;
+use App\Models\Inventory;
 use App\Models\Restaurant;
 use App\Notifications\NewOrderPlaced;
+use App\Services\Tax\TaxCalculator;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -86,10 +88,14 @@ class GuestOrderController extends Controller
 
             $subtotal = array_sum(array_column($lines, 'line_total_paise'));
             $taxRate = (float) ($restaurant->setting('tax_rate') ?? 0);
+            $rateInt = (int) $taxRate;
+            $regime = TaxCalculator::getRegimeForRestaurant($restaurant);
+            $inclusive = $restaurant->tax_mode === 'inclusive';
 
-            if ($taxRate > 0 && $restaurant->tax_mode === 'exclusive') {
-                $tax = (int) round($subtotal * $taxRate / 100);
-                $total = $subtotal + $tax;
+            if ($taxRate > 0 && $subtotal > 0) {
+                $break = app(TaxCalculator::class)->calculate($subtotal, $rateInt, $regime, $inclusive);
+                $tax = $break['total_tax'];
+                $total = $inclusive ? $subtotal : ($subtotal + $tax);
             } else {
                 $tax = 0;
                 $total = $subtotal;
@@ -111,26 +117,14 @@ class GuestOrderController extends Controller
             $order->forceFill(['code' => '#'.str_pad((string) $order->id, 5, '0', STR_PAD_LEFT)])->save();
 
             // Compute tax breakdown for receipt/invoice
-            $taxRate = (float) ($restaurant->setting('tax_rate') ?? 0);
-            $taxRegime = 'gst_intra'; // default; later from restaurant->setting('tax_regime')
-            $taxable = $subtotal; // discount is always 0 for guest orders
+            $taxRegime = $regime;
+            $taxable = $subtotal;
 
-            $cgst = 0;
-            $sgst = 0;
-            $igst = 0;
-            $vat = 0;
-
-            if ($taxRate > 0 && $taxable > 0) {
-                $halfRate = (int) ($taxRate / 2);
-                $cgst = (int) round($taxable * $halfRate / 100);
-                $sgst = (int) round($taxable * $halfRate / 100);
-                // Adjust for rounding: ensure cgst + sgst == tax
-                $totalBreakdown = $cgst + $sgst;
-                if ($totalBreakdown !== $tax) {
-                    $diff = $tax - $totalBreakdown;
-                    $cgst += $diff;
-                }
-            }
+            $break = app(TaxCalculator::class)->calculate($taxable, $rateInt, $regime, $inclusive);
+            $cgst = $break['cgst'];
+            $sgst = $break['sgst'];
+            $igst = $break['igst'];
+            $vat = $break['vat'];
 
             $invoiceNo = 'INV-'.now()->year.'-'.str_pad((string) $order->id, 6, '0', STR_PAD_LEFT);
 
@@ -145,6 +139,17 @@ class GuestOrderController extends Controller
 
             foreach ($lines as $line) {
                 $order->items()->create($line);
+
+                $inventory = Inventory::query()
+                    ->where('restaurant_id', $restaurant->id)
+                    ->where('menu_item_id', $line['menu_item_id'])
+                    ->lockForUpdate()
+                    ->first();
+                if ($inventory) {
+                    $newQty = max(0, (int) $inventory->quantity - (int) $line['qty']);
+                    $status = $newQty <= 0 ? 'out_of_stock' : ($newQty <= (int) $inventory->reorder_point ? 'low_stock' : 'in_stock');
+                    $inventory->update(['quantity' => $newQty, 'status' => $status]);
+                }
             }
 
             return $order;
@@ -158,6 +163,16 @@ class GuestOrderController extends Controller
             'restaurant' => $restaurant,
             'table' => $table,
             'order' => $order->id,
+        ]);
+    }
+
+    public function status(Restaurant $restaurant, string $table, int $order): JsonResponse
+    {
+        $orderRecord = Order::where('restaurant_id', $restaurant->id)->where('id', $order)->firstOrFail();
+
+        return response()->json([
+            'status' => $orderRecord->status->value,
+            'status_label' => $orderRecord->status->label(),
         ]);
     }
 

@@ -69,6 +69,8 @@ class KitchenController extends Controller
             'status_label' => $order->status->label(),
             'badge_class' => $order->status->badgeClass(),
             'created_at' => $order->created_at->toIso8601String(),
+            'elapsed_seconds' => max(0, now()->diffInSeconds($order->created_at)),
+            'is_overdue' => now()->diffInSeconds($order->created_at) >= 900,
             'items' => $order->items->map(fn ($item) => [
                 'name' => $item->name,
                 'qty' => $item->qty,

@@ -1,5 +1,5 @@
 ﻿<x-admin-layout :title="__('Menu')">
-    <div class="space-y-6">
+    <div class="space-y-6" x-data="{ submit(e, url) { api.post(url, new FormData(e.target)).then(() => location.reload()).catch(() => {}); } }">
         @if (session('status'))
             <div class="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700 ring-1 ring-emerald-200">{{ session('status') }}</div>
         @endif
@@ -31,7 +31,8 @@
                             {{ __('Add category') }}
                             <span class="text-brand-600" x-text="open ? '-' : '+'"></span>
                         </button>
-                        <form x-show="open" x-cloak method="POST" action="{{ route('admin.menu.categories.store') }}" class="mt-4 space-y-3">
+                        <form x-show="open" x-cloak method="POST" action="{{ route('admin.menu.categories.store') }}" class="mt-4 space-y-3"
+                              @submit.prevent="submit($event, '{{ route('admin.menu.categories.store') }}')">
                             @csrf
                             <x-text-input name="name" class="block w-full" placeholder="{{ __('e.g. Starters') }}" :value="old('name')" required />
                             <x-input-error :messages="$errors->get('name')" class="mt-1" />
@@ -44,7 +45,8 @@
                             {{ __('Add menu item') }}
                             <span class="text-brand-600" x-text="open ? '-' : '+'"></span>
                         </button>
-                        <form x-show="open" x-cloak method="POST" action="{{ route('admin.menu.items.store') }}" enctype="multipart/form-data" class="mt-4 space-y-3">
+                        <form x-show="open" x-cloak method="POST" action="{{ route('admin.menu.items.store') }}" enctype="multipart/form-data" class="mt-4 space-y-3"
+                              @submit.prevent="submit($event, '{{ route('admin.menu.items.store') }}')">
                             @csrf
                             <div>
                                 <x-input-label for="item-name" :value="__('Name')" />
@@ -64,8 +66,8 @@
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
                                     <x-input-label for="item-price" :value="__('Price')" />
-                                    <x-text-input id="item-price" name="price_paise" type="number" min="0" step="1" class="mt-1 block w-full" :value="old('price_paise')" required placeholder="e.g. 12500" />
-                                    <p class="mt-0.5 text-[10px] text-slate-400">{{ __('in paise (100 = 1.00)') }}</p>
+                                    <x-text-input id="item-price" name="price" type="number" min="0" step="0.01" class="mt-1 block w-full" :value="old('price')" required placeholder="e.g. 125.50" />
+                                    <p class="mt-0.5 text-[10px] text-slate-400">{{ __('in your currency (e.g. 125.50)') }}</p>
                                     <x-input-error :messages="$errors->get('price_paise')" class="mt-1" />
                                 </div>
                                 <div>
@@ -89,7 +91,8 @@
                         <div class="glass-card p-5" x-data="{ editing: false }">
                             <div class="flex flex-wrap items-center justify-between gap-3">
                                 @if ($canManage)
-                                    <form x-show="editing" x-cloak method="POST" action="{{ route('admin.menu.categories.update', $category) }}" class="flex flex-1 items-center gap-2">
+                                    <form x-show="editing" x-cloak method="POST" action="{{ route('admin.menu.categories.update', $category) }}" class="flex flex-1 items-center gap-2"
+                                          @submit.prevent="submit($event, '{{ route('admin.menu.categories.update', $category) }}')">
                                         @csrf
                                         @method('PUT')
                                         <x-text-input name="name" class="block flex-1" :value="$category->name" required />
@@ -104,7 +107,8 @@
                                 @if ($canManage)
                                     <div x-show="! editing" class="flex items-center gap-2">
                                         <button type="button" @click="editing = true" class="text-xs font-semibold text-brand-600 hover:underline">{{ __('Rename') }}</button>
-                                        <form method="POST" action="{{ route('admin.menu.categories.destroy', $category) }}" onsubmit="return confirm('{{ __('Delete category? Its items become uncategorized.') }}')">
+                                        <form method="POST" action="{{ route('admin.menu.categories.destroy', $category) }}"
+                                              @submit.prevent="if (confirm('{{ __('Delete category? Its items become uncategorized.') }}')) submit($event, '{{ route('admin.menu.categories.destroy', $category) }}')">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="text-xs font-semibold text-red-600 hover:underline">{{ __('Delete') }}</button>
@@ -142,13 +146,14 @@
                                                     </div>
                                                 </div>
                                                 @if ($canManage)
-                                                                                                        <form x-show="editing" x-cloak method="POST" action="{{ route('admin.menu.items.update', $item) }}" enctype="multipart/form-data" class="space-y-2">
+                                                                                                        <form x-show="editing" x-cloak method="POST" action="{{ route('admin.menu.items.update', $item) }}" enctype="multipart/form-data" class="space-y-2"
+                                                                      @submit.prevent="submit($event, '{{ route('admin.menu.items.update', $item) }}')">
                                                         @csrf
                                                         @method('PUT')
                                                         <x-text-input name="name" class="block w-full" :value="$item->name" required />
                                                         <x-text-input name="description" class="block w-full" :value="$item->description" placeholder="{{ __('Description') }}" />
                                                         <div class="flex gap-2">
-                                                            <x-text-input name="price_paise" type="number" min="0" class="block w-32" :value="$item->price_paise" required />
+                                                            <x-text-input name="price" type="number" min="0" step="0.01" class="block w-32" :value="number_format($item->price_paise / 100, 2, '.', '')" required />
                                                             <select name="category_id" class="glass-input border-gray-300 text-sm">
                                                                 <option value="">{{ __('Uncategorized') }}</option>
                                                                 @foreach ($categories as $cat)
@@ -191,19 +196,22 @@
                                                             <span x-show="editing">{{ __('Close') }}</span>
                                                             <span x-show="! editing">{{ __('Edit') }}</span>
                                                         </button>
-                                                        <form method="POST" action="{{ route('admin.menu.items.toggle', [$item, 'is_sold_out']) }}">
+                                                        <form method="POST" action="{{ route('admin.menu.items.toggle', [$item, 'is_sold_out']) }}"
+                                                              @submit.prevent="submit($event, '{{ route('admin.menu.items.toggle', [$item, 'is_sold_out']) }}')">
                                                             @csrf
                                                             <button type="submit" class="text-xs font-semibold {{ $item->is_sold_out ? 'text-emerald-600' : 'text-red-600' }} hover:underline">
                                                                 {{ $item->is_sold_out ? __('Mark available') : __('Mark sold out') }}
                                                             </button>
                                                         </form>
-                                                        <form method="POST" action="{{ route('admin.menu.items.toggle', [$item, 'is_available']) }}">
+                                                        <form method="POST" action="{{ route('admin.menu.items.toggle', [$item, 'is_available']) }}"
+                                                              @submit.prevent="submit($event, '{{ route('admin.menu.items.toggle', [$item, 'is_available']) }}')">
                                                             @csrf
                                                             <button type="submit" class="text-xs font-semibold text-slate-500 hover:underline">
                                                                 {{ $item->is_available ? __('Hide') : __('Show') }}
                                                             </button>
                                                         </form>
-                                                        <form method="POST" action="{{ route('admin.menu.items.destroy', $item) }}" onsubmit="return confirm('{{ __('Delete this item?') }}')">
+                                                        <form method="POST" action="{{ route('admin.menu.items.destroy', $item) }}"
+                                                              @submit.prevent="if (confirm('{{ __('Delete this item?') }}')) submit($event, '{{ route('admin.menu.items.destroy', $item) }}')">
                                                             @csrf
                                                             @method('DELETE')
                                                             <button type="submit" class="text-xs font-semibold text-red-600 hover:underline">{{ __('Delete') }}</button>

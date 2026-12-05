@@ -1,5 +1,5 @@
 <x-admin-layout :title="__('Order :code', ['code' => $order->code])">
-    <div class="space-y-6">
+    <div class="space-y-6" x-data="{ submit(e, url) { api.post(url, new FormData(e.target)).then(() => location.reload()).catch(() => {}); } }">
         @if (session('status'))
             <div class="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700 ring-1 ring-emerald-200">{{ session('status') }}</div>
         @endif
@@ -16,7 +16,8 @@
 
             <div class="flex flex-wrap gap-2">
                 @foreach ($nextStatuses as $next)
-                    <form method="POST" action="{{ route('admin.orders.status', $order) }}" class="flex items-center gap-2">
+                    <form method="POST" action="{{ route('admin.orders.status', $order) }}" class="flex items-center gap-2"
+                          @submit.prevent="submit($event, '{{ route('admin.orders.status', $order) }}')">
                         @csrf
                         <input type="hidden" name="status" value="{{ $next->value }}">
                         @if ($next === \App\Enums\OrderStatus::Cancelled)
@@ -117,10 +118,38 @@
                     </div>
                 </div>
 
+                @if ($order->status === \App\Enums\OrderStatus::Pending && $canManage)
+                    <div class="glass-card p-6">
+                        <h3 class="font-bold text-black">{{ __('Edit order items') }}</h3>
+                        <form method="POST" action="{{ route('admin.orders.items', $order) }}" class="mt-3 space-y-3"
+                              @submit.prevent="submit($event, '{{ route('admin.orders.items', $order) }}')">
+                            @csrf
+                            @foreach ($order->items as $i => $item)
+                                <div class="flex items-center gap-2">
+                                    <input type="hidden" name="items[{{ $i }}][menu_item_id]" value="{{ $item->menu_item_id }}" />
+                                    <span class="flex-1 text-sm text-slate-700">{{ $item->name }}</span>
+                                    <input type="number" name="items[{{ $i }}][qty]" min="1" max="999" value="{{ $item->qty }}" class="w-16 rounded-lg border-slate-200 text-sm" />
+                                </div>
+                            @endforeach
+                            <div class="flex items-center gap-2">
+                                <select name="items[{{ count($order->items) }}][menu_item_id]" class="flex-1 rounded-lg border-slate-200 text-sm">
+                                    <option value="">{{ __('Add item (optional)') }}</option>
+                                    @foreach ($menuItems as $mi)
+                                        <option value="{{ $mi->id }}">{{ $mi->name }} — {{ number_format($mi->price_paise / 100, 2) }}</option>
+                                    @endforeach
+                                </select>
+                                <input type="number" name="items[{{ count($order->items) }}][qty]" min="0" max="999" value="0" class="w-16 rounded-lg border-slate-200 text-sm" />
+                            </div>
+                            <button class="glass-btn glass-btn-primary w-full justify-center">{{ __('Save items') }}</button>
+                        </form>
+                        <p class="mt-2 text-xs text-slate-500">{{ __('Leave the add-item row empty to skip. Stock is adjusted automatically.') }}</p>
+                    </div>
+                @endif
                 @if (($order->due_paise ?? 0) > 0 && $canManage)
                     <div class="glass-card p-6">
                         <h3 class="font-bold text-black">{{ __('Collect due payment') }}</h3>
-                        <form method="POST" action="{{ route('admin.orders.settle', $order) }}" class="mt-3 space-y-3">
+                        <form method="POST" action="{{ route('admin.orders.settle', $order) }}" class="mt-3 space-y-3"
+                              @submit.prevent="submit($event, '{{ route('admin.orders.settle', $order) }}')">
                             @csrf
                             <div>
                                 <x-input-label for="settle_method" :value="__('Method')" />
@@ -138,12 +167,14 @@
                             <button class="glass-btn glass-btn-primary w-full justify-center">{{ __('Record payment') }}</button>
                         </form>
                     </div>
+                </div>
                 @endif
 
                 @if (($order->paid_paise ?? 0) > 0 && $canManage)
                     <div class="glass-card p-6">
                         <h3 class="font-bold text-black">{{ __('Refund / adjustment') }}</h3>
-                        <form method="POST" action="{{ route('admin.orders.refund', $order) }}" class="mt-3 space-y-3" onsubmit="return confirm('Record refund for this order?')">
+                        <form method="POST" action="{{ route('admin.orders.refund', $order) }}" class="mt-3 space-y-3"
+                              @submit.prevent="if (confirm('{{ __('Record refund for this order?') }}')) submit($event, '{{ route('admin.orders.refund', $order) }}')">
                             @csrf
                             <div>
                                 <x-input-label for="refund_paise" :value="__('Refund amount (paise)')" />
@@ -153,6 +184,10 @@
                                 <x-input-label for="refund_reason" :value="__('Reason')" />
                                 <x-text-input id="refund_reason" name="refund_reason" maxlength="255" class="mt-1 block w-full" placeholder="{{ __('e.g. wrong order / customer complaint') }}" />
                             </div>
+                            <label class="flex items-start gap-2 text-sm text-slate-600">
+                                <input type="checkbox" name="restock" value="1" class="mt-1 rounded border-slate-300" />
+                                <span>{{ __('Restock items (only applies on the first refund)') }}</span>
+                            </label>
                             <button class="glass-btn w-full justify-center border border-red-200 bg-red-50 text-red-700">{{ __('Record refund') }}</button>
                         </form>
                     </div>

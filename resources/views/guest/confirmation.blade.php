@@ -22,7 +22,7 @@
         <div class="mt-6 rounded border border-slate-200 p-4 text-left">
             <div class="flex items-center justify-between border-b border-slate-100 pb-2">
                 <span class="text-sm font-semibold">{{ $order->code }}</span>
-                <span class="text-sm text-slate-500">{{ $order->status->label() }}</span>
+                <span id="order-status" class="text-sm text-slate-500">{{ $order->status->label() }}</span>
             </div>
             <ul class="mt-2 divide-y divide-slate-100">
                 @foreach ($order->items as $item)
@@ -38,10 +38,41 @@
             </div>
         </div>
 
+        @if ($restaurant->setting('whatsapp_number'))
+            @php
+                $waDigits = preg_replace('/[^0-9]/', '', $restaurant->setting('whatsapp_number'));
+                $waText = urlencode(__('Order :code at :name — Total ₹:total', ['code' => $order->code, 'name' => $restaurant->name, 'total' => number_format($order->total_paise / 100, 0)]));
+            @endphp
+            <a href="https://wa.me/{{ $waDigits }}?text={{ $waText }}"
+               target="_blank" rel="noopener"
+               class="mt-4 inline-block text-sm font-medium text-emerald-700 underline">
+                {{ __('Share on WhatsApp') }}
+            </a>
+        @endif
+
         <a href="{{ route('guest.order', ['restaurant' => $restaurant, 'table' => $table]) }}"
            class="mt-6 inline-block text-sm font-medium text-slate-700 underline">
             {{ __('Order something else') }}
         </a>
     </div>
+    <script>
+        (function () {
+            const url = @json(route('guest.order.status', ['restaurant' => $restaurant, 'table' => $table, 'order' => $order->id]));
+            const el = document.getElementById('order-status');
+            const terminal = ['served', 'completed', 'cancelled'];
+            let status = @json($order->status->value);
+            if (terminal.includes(status)) return;
+            const timer = setInterval(async () => {
+                try {
+                    const r = await fetch(url, { headers: { Accept: 'application/json' } });
+                    if (!r.ok) return;
+                    const d = await r.json();
+                    if (el) el.textContent = d.status_label;
+                    status = d.status;
+                    if (terminal.includes(status)) clearInterval(timer);
+                } catch (e) {}
+            }, 5000);
+        })();
+    </script>
 </body>
 </html>

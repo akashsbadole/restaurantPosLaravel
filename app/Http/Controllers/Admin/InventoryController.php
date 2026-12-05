@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Inventory;
 use App\Models\MenuItem;
 use App\Support\CurrentRestaurant;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -30,7 +31,7 @@ class InventoryController extends Controller
         ]);
     }
 
-    public function update(Request $request, MenuItem $menuItem): RedirectResponse
+    public function update(Request $request, MenuItem $menuItem): JsonResponse|RedirectResponse
     {
         $restaurant = $this->current->restaurant();
         abort_unless($menuItem->restaurant_id === $restaurant->id, 404);
@@ -50,6 +51,12 @@ class InventoryController extends Controller
             ['quantity' => $quantity, 'reorder_point' => $reorder, 'max_stock' => $validated['max_stock'] ?? 9999, 'status' => $status]
         );
 
-        return back()->with('status', __('Inventory updated for :item', ['item' => $menuItem->name]));
+        $message = __('Inventory updated for :item', ['item' => $menuItem->name]);
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => $message]);
+        }
+
+        return back()->with('status', $message);
     }
 }

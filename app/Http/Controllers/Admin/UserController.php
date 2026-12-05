@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\InviteMemberRequest;
 use App\Models\User;
 use App\Support\CurrentRestaurant;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -28,7 +29,7 @@ class UserController extends Controller
         ]);
     }
 
-    public function store(InviteMemberRequest $request): RedirectResponse
+    public function store(InviteMemberRequest $request): JsonResponse|RedirectResponse
     {
         $restaurant = $this->current->restaurant();
         $role = RestaurantRole::from($request->validated('role'));
@@ -57,6 +58,10 @@ class UserController extends Controller
         });
 
         if (isset($result['error'])) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $result['error']], 422);
+            }
+
             return redirect()->route('admin.users.index')->with('error', $result['error']);
         }
 
@@ -64,10 +69,14 @@ class UserController extends Controller
             ? __('Member invited. Share this temporary password: :password', ['password' => $result['password']])
             : __('Member added.');
 
+        if ($request->expectsJson()) {
+            return response()->json(['status' => $status]);
+        }
+
         return redirect()->route('admin.users.index')->with('status', $status);
     }
 
-    public function updateRole(Request $request, int $userId): RedirectResponse
+    public function updateRole(Request $request, int $userId): JsonResponse|RedirectResponse
     {
         $request->validate(['role' => ['required', 'in:owner,manager,cashier,waiter,kitchen']]);
 
@@ -75,27 +84,49 @@ class UserController extends Controller
         $user = $restaurant->members()->findOrFail($userId);
 
         if ($user->id === $this->current->user()?->id && $request->role !== RestaurantRole::Owner->value) {
-            return redirect()->route('admin.users.index')
-                ->with('error', __('You cannot demote yourself.'));
+            $message = __('You cannot demote yourself.');
+
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $message], 422);
+            }
+
+            return redirect()->route('admin.users.index')->with('error', $message);
         }
 
         $restaurant->members()->updateExistingPivot($user->id, ['role' => $request->role]);
 
-        return redirect()->route('admin.users.index')->with('status', __('Role updated.'));
+        $message = __('Role updated.');
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => $message]);
+        }
+
+        return redirect()->route('admin.users.index')->with('status', $message);
     }
 
-    public function destroy(int $userId): RedirectResponse
+    public function destroy(Request $request, int $userId): JsonResponse|RedirectResponse
     {
         $restaurant = $this->current->restaurant();
         $user = $restaurant->members()->findOrFail($userId);
 
         if ($user->id === $this->current->user()?->id) {
-            return redirect()->route('admin.users.index')
-                ->with('error', __('You cannot remove yourself.'));
+            $message = __('You cannot remove yourself.');
+
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $message], 422);
+            }
+
+            return redirect()->route('admin.users.index')->with('error', $message);
         }
 
         $restaurant->members()->detach($user->id);
 
-        return redirect()->route('admin.users.index')->with('status', __('Member removed.'));
+        $message = __('Member removed.');
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => $message]);
+        }
+
+        return redirect()->route('admin.users.index')->with('status', $message);
     }
 }

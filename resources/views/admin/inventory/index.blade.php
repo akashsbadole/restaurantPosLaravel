@@ -1,5 +1,5 @@
 ﻿<x-admin-layout :title="__('Inventory')">
-    <div class="space-y-6">
+    <div class="space-y-6" x-data="{ submit(e, url) { api.post(url, new FormData(e.target)).then(() => location.reload()).catch(() => {}); } }">
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
                 <h1 class="text-2xl font-bold text-black">{{ __('Inventory') }}</h1>
@@ -38,7 +38,8 @@
                                 </span>
                             </td>
                             <td class="px-3 py-3" colspan="4">
-                                <form method="POST" action="{{ route('admin.inventory.update', $item) }}" class="flex flex-wrap items-center justify-end gap-2">
+                                <form method="POST" action="{{ route('admin.inventory.update', $item) }}" class="flex flex-wrap items-center justify-end gap-2"
+                                      @submit.prevent="submit($event, '{{ route('admin.inventory.update', $item) }}')">
                                     @csrf
                                     @method('PUT')
                                     <input type="number" name="quantity" min="0" value="{{ $inv->quantity ?? 0 }}" class="w-24 rounded-lg border-slate-200 text-sm px-2 py-1.5 text-end" />

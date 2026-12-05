@@ -1,5 +1,5 @@
 <x-admin-layout :title="__('Tables & assignments')">
-    <div class="space-y-6">
+    <div class="space-y-6" x-data="{ submit(e, url) { api.post(url, new FormData(e.target)).then(() => location.reload()).catch(() => {}); } }">
         @if (session('status'))
             <div class="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700 ring-1 ring-emerald-200">{{ session('status') }}</div>
         @endif
@@ -10,7 +10,8 @@
         <div class="glass-card max-w-4xl p-6">
             <h2 class="font-bold text-black">{{ __('Add / assign table') }}</h2>
             <p class="mt-1 text-sm text-slate-500">{{ __('Create a table and assign a waiter and manager.') }}</p>
-            <form method="POST" action="{{ route('admin.tables.store') }}" class="mt-4 grid gap-4 sm:grid-cols-4">
+            <form method="POST" action="{{ route('admin.tables.store') }}" class="mt-4 grid gap-4 sm:grid-cols-4"
+                  @submit.prevent="submit($event, '{{ route('admin.tables.store') }}')">
                 @csrf
                 <div>
                     <x-input-label for="name" :value="__('Table name/number')" />
@@ -54,7 +55,8 @@
                     @forelse ($tables as $table)
                         <tr>
                             <td class="px-3 py-3">
-                                <form id="update-table-{{ $table->id }}" method="POST" action="{{ route('admin.tables.update', $table) }}">
+                                <form id="update-table-{{ $table->id }}" method="POST" action="{{ route('admin.tables.update', $table) }}"
+                                      @submit.prevent="submit($event, '{{ route('admin.tables.update', $table) }}')">
                                     @csrf
                                     @method('PUT')
                                 </form>
@@ -82,7 +84,8 @@
                             <td class="px-3 py-3 text-end">
                                 <div class="flex gap-2 justify-end">
                                     <button form="update-table-{{ $table->id }}" type="submit" class="text-xs font-semibold text-blue-600 hover:underline">{{ __('Save') }}</button>
-                                    <form method="POST" action="{{ route('admin.tables.destroy', $table) }}" onsubmit="return confirm('{{ __('Remove this table?') }}')">
+                                    <form method="POST" action="{{ route('admin.tables.destroy', $table) }}"
+                                          @submit.prevent="if (confirm('{{ __('Remove this table?') }}')) submit($event, '{{ route('admin.tables.destroy', $table) }}')">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="text-xs font-semibold text-red-600 hover:underline">{{ __('Remove') }}</button>

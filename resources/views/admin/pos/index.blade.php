@@ -122,7 +122,8 @@
         </div>
 
         <div class="xl:sticky xl:top-20 xl:self-start">
-            <form method="POST" action="{{ route('admin.pos.orders.store') }}" class="glass-card p-3 sm:p-4">
+            <form method="POST" action="{{ route('admin.pos.orders.store') }}" class="glass-card p-3 sm:p-4"
+                  @submit.prevent="submitOrder($event)">
                 @csrf
                 <div class="flex items-center justify-between gap-2">
                     <h2 class="text-sm font-bold text-black">{{ __('New order') }}</h2>
@@ -265,8 +266,28 @@
                             :class="cart.length === 0 ? 'opacity-50 cursor-not-allowed' : ''">
                         {{ __('Create order') }}
                     </button>
+                    <button type="button" @click="holdOrder()" :disabled="cart.length === 0"
+                            class="glass-btn glass-btn-blue border border-slate-300 mt-2 w-full justify-center !py-2 text-xs"
+                            :class="cart.length === 0 ? 'opacity-50 cursor-not-allowed' : ''">
+                        {{ __('Hold / park order') }}
+                    </button>
                 </div>
             </form>
+
+            <div class="glass-card p-3" x-show="held.length">
+                <h3 class="text-xs font-bold text-slate-700">{{ __('Held orders') }} (<span x-text="held.length"></span>)</h3>
+                <ul class="mt-2 space-y-2">
+                    <template x-for="(h, i) in held" :key="i">
+                        <li class="flex items-center justify-between gap-2 rounded-lg bg-slate-50 p-2 text-xs">
+                            <span class="truncate" x-text="(h.type || 'dine_in') + ' · ' + (h.cart?.length || 0) + ' items'"></span>
+                            <div class="flex gap-1">
+                                <button type="button" @click="resumeHold(i)" class="glass-btn glass-btn-primary !py-0.5 !px-2 text-[10px]">{{ __('Resume') }}</button>
+                                <button type="button" @click="removeHold(i)" class="text-[10px] text-red-500">X</button>
+                            </div>
+                        </li>
+                    </template>
+                </ul>
+            </div>
         </div>
     </div>
 
@@ -274,6 +295,7 @@
         function posApp() {
             return {
                 cart: [],
+                held: JSON.parse(localStorage.getItem('pos-held') || '[]'),
                 query: '',
                 type: 'dine_in',
                 discountRupees: 0,
@@ -341,9 +363,56 @@
                     if (existing) existing.qty += 1; else this.cart.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
                     this.syncPayment();
                 },
+                holdOrder() {
+                    if (!this.cart.length) return;
+                    this.held.push({
+                        cart: this.cart.map(l => ({...l})),
+                        type: this.type,
+                        selectedTableId: this.selectedTableId,
+                        tableNumber: this.tableNumber,
+                        discountRupees: this.discountRupees,
+                        paymentMethod: this.paymentMethod,
+                        paymentStatus: this.paymentStatus,
+                    });
+                    localStorage.setItem('pos-held', JSON.stringify(this.held));
+                    this.cart = [];
+                    this.discountRupees = 0;
+                    this.syncPayment();
+                },
+                resumeHold(i) {
+                    const h = this.held[i];
+                    if (!h) return;
+                    this.cart = (h.cart || []).map(l => ({...l}));
+                    this.type = h.type || 'dine_in';
+                    this.selectedTableId = h.selectedTableId || '';
+                    this.tableNumber = h.tableNumber || '';
+                    this.discountRupees = h.discountRupees || 0;
+                    this.paymentMethod = h.paymentMethod || 'cash';
+                    this.paymentStatus = h.paymentStatus || 'paid';
+                    this.syncPayment();
+                    this.removeHold(i);
+                },
+                removeHold(i) {
+                    this.held.splice(i, 1);
+                    localStorage.setItem('pos-held', JSON.stringify(this.held));
+                },
                 inc(index) { this.cart[index].qty += 1; },
                 dec(index) { if (this.cart[index].qty > 1) this.cart[index].qty -= 1; else this.remove(index); },
                 remove(index) { this.cart.splice(index, 1); },
+                async submitOrder(event) {
+                    const form = event.target;
+                    const button = form.querySelector('button[type="submit"]');
+                    if (button) button.disabled = true;
+                    try {
+                        const data = await api.post(@json(route('admin.pos.orders.store')), new FormData(form));
+                        this.cart = [];
+                        this.discountRupees = 0;
+                        this.syncPayment();
+                        window.location.href = data?.redirect_url || @json(route('admin.orders.index'));
+                    } catch (error) {
+                        if (button) button.disabled = false;
+                    }
+                },
                 format(paise) {
                     return (paise / 100).toLocaleString('{{ str_replace('_', '-', app()->getLocale()) }}', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' {{ $currency }}';
                 },

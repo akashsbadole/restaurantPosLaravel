@@ -31,7 +31,7 @@ class MenuManagementTest extends TestCase
         $this->actingAsMember($user, $restaurant)->post(route('admin.menu.items.store'), [
             'name' => 'Spring Rolls',
             'description' => 'Crispy veg rolls',
-            'price_paise' => 12500,
+            'price' => 125,
             'category_id' => $category->id,
         ])->assertRedirect();
 
@@ -76,7 +76,7 @@ class MenuManagementTest extends TestCase
         $this->actingAsMember($user, $restaurant)
             ->put(route('admin.menu.items.update', $item), [
                 'name' => 'Cheese Burger',
-                'price_paise' => 25000,
+                'price' => 250,
                 'category_id' => $category->id,
             ])
             ->assertRedirect();
@@ -132,7 +132,7 @@ class MenuManagementTest extends TestCase
         $this->actingAsMember($user, $restaurant)
             ->post(route('admin.menu.items.store'), [
                 'name' => 'Second item',
-                'price_paise' => 200,
+                'price' => 2,
             ])
             ->assertRedirect(route('billing.plans'));
 

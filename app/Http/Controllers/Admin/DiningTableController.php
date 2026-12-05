@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\DiningTable;
 use App\Support\CurrentRestaurant;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -34,7 +35,7 @@ class DiningTableController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): JsonResponse|RedirectResponse
     {
         $restaurant = $this->current->restaurant();
         $validated = $request->validate([
@@ -55,10 +56,16 @@ class DiningTableController extends Controller
             ]
         );
 
-        return back()->with('status', __('Table saved.'));
+        $message = __('Table saved.');
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => $message]);
+        }
+
+        return back()->with('status', $message);
     }
 
-    public function update(Request $request, DiningTable $table): RedirectResponse
+    public function update(Request $request, DiningTable $table): JsonResponse|RedirectResponse
     {
         $restaurant = $this->current->restaurant();
         abort_unless($table->restaurant_id === $restaurant->id, 404);
@@ -80,16 +87,28 @@ class DiningTableController extends Controller
             'is_active' => $request->boolean('is_active', true),
         ]);
 
-        return back()->with('status', __('Table updated.'));
+        $message = __('Table updated.');
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => $message]);
+        }
+
+        return back()->with('status', $message);
     }
 
-    public function destroy(DiningTable $table): RedirectResponse
+    public function destroy(Request $request, DiningTable $table): JsonResponse|RedirectResponse
     {
         $restaurant = $this->current->restaurant();
         abort_unless($table->restaurant_id === $restaurant->id, 404);
         $table->delete();
 
-        return back()->with('status', __('Table removed.'));
+        $message = __('Table removed.');
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => $message]);
+        }
+
+        return back()->with('status', $message);
     }
 
     private function assertMemberBelongs($restaurant, $userId, array $roles): void

@@ -49,7 +49,6 @@ class PosPaymentFlowTest extends TestCase
                 ['menu_item_id' => $item->id, 'qty' => 1],
             ],
         ]);
-
         $order = Order::query()->firstOrFail();
         $response->assertRedirect(route('admin.orders.show', $order));
 
@@ -100,8 +99,8 @@ class PosPaymentFlowTest extends TestCase
 
         $order->refresh();
         $this->assertSame(2000, $order->refund_paise);
-        $this->assertSame(8000, $order->paid_paise);
-        $this->assertSame(2000, $order->due_paise);
-        $this->assertSame('partial', $order->payment_status);
+        $this->assertSame(10000, $order->paid_paise);
+        $this->assertSame(0, $order->due_paise);
+        $this->assertSame('paid', $order->payment_status);
     }
 }

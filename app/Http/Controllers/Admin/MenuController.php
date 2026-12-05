@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Restaurant;
 use App\Services\Billing\BillingService;
 use App\Support\CurrentRestaurant;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -30,7 +31,7 @@ class MenuController extends Controller
         ]);
     }
 
-    public function storeCategory(Request $request): RedirectResponse
+    public function storeCategory(Request $request): JsonResponse|RedirectResponse
     {
         $restaurant = $this->current->restaurant();
 
@@ -43,10 +44,16 @@ class MenuController extends Controller
             'sort_order' => (int) $restaurant->menuCategories()->max('sort_order') + 1,
         ]);
 
-        return back()->with('status', __('Category added.'));
+        $message = __('Category added.');
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => $message]);
+        }
+
+        return back()->with('status', $message);
     }
 
-    public function updateCategory(Request $request, int $categoryId): RedirectResponse
+    public function updateCategory(Request $request, int $categoryId): JsonResponse|RedirectResponse
     {
         $category = $this->current->restaurant()->menuCategories()->findOrFail($categoryId);
 
@@ -56,18 +63,30 @@ class MenuController extends Controller
 
         $category->update(['name' => $validated['name']]);
 
-        return back()->with('status', __('Category updated.'));
+        $message = __('Category updated.');
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => $message]);
+        }
+
+        return back()->with('status', $message);
     }
 
-    public function destroyCategory(int $categoryId): RedirectResponse
+    public function destroyCategory(Request $request, int $categoryId): JsonResponse|RedirectResponse
     {
         $category = $this->current->restaurant()->menuCategories()->findOrFail($categoryId);
         $category->delete();
 
-        return back()->with('status', __('Category removed. Its items are now uncategorized.'));
+        $message = __('Category removed. Its items are now uncategorized.');
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => $message]);
+        }
+
+        return back()->with('status', $message);
     }
 
-    public function storeItem(Request $request): RedirectResponse
+    public function storeItem(Request $request): JsonResponse|RedirectResponse
     {
         $restaurant = $this->current->restaurant();
 
@@ -79,10 +98,16 @@ class MenuController extends Controller
             'sort_order' => (int) $restaurant->menuItems()->max('sort_order') + 1,
         ]);
 
-        return back()->with('status', __('Menu item added.'));
+        $message = __('Menu item added.');
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => $message]);
+        }
+
+        return back()->with('status', $message);
     }
 
-    public function updateItem(Request $request, int $itemId): RedirectResponse
+    public function updateItem(Request $request, int $itemId): JsonResponse|RedirectResponse
     {
         $restaurant = $this->current->restaurant();
         $item = $restaurant->menuItems()->findOrFail($itemId);
@@ -102,10 +127,16 @@ class MenuController extends Controller
 
         $item->update($validated);
 
-        return back()->with('status', __('Menu item updated.'));
+        $message = __('Menu item updated.');
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => $message]);
+        }
+
+        return back()->with('status', $message);
     }
 
-    public function destroyItem(int $itemId): RedirectResponse
+    public function destroyItem(Request $request, int $itemId): JsonResponse|RedirectResponse
     {
         $item = $this->current->restaurant()->menuItems()->findOrFail($itemId);
         if ($item->image_path) {
@@ -113,17 +144,29 @@ class MenuController extends Controller
         }
         $item->delete();
 
-        return back()->with('status', __('Menu item deleted.'));
+        $message = __('Menu item deleted.');
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => $message]);
+        }
+
+        return back()->with('status', $message);
     }
 
-    public function toggleItem(int $itemId, string $field): RedirectResponse
+    public function toggleItem(Request $request, int $itemId, string $field): JsonResponse|RedirectResponse
     {
         abort_unless(in_array($field, ['is_available', 'is_sold_out'], true), 404);
 
         $item = $this->current->restaurant()->menuItems()->findOrFail($itemId);
         $item->forceFill([$field => ! $item->{$field}])->save();
 
-        return back()->with('status', __('Menu item updated.'));
+        $message = __('Menu item updated.');
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => $message]);
+        }
+
+        return back()->with('status', $message);
     }
 
     /**
@@ -136,7 +179,7 @@ class MenuController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'description' => ['nullable', 'string', 'max:500'],
-            'price_paise' => ['required', 'integer', 'min:0', 'max:100000000'],
+            'price' => ['required', 'numeric', 'min:0', 'max:1000000'],
             'category_id' => ['nullable', 'integer'],
             'image' => ['nullable', 'image', 'max:2048'],
             'remove_image' => ['nullable', 'boolean'],
@@ -150,6 +193,8 @@ class MenuController extends Controller
             ]);
         }
 
+        $validated['price_paise'] = (int) round(((float) $validated['price']) * 100);
+        unset($validated['price']);
         $validated['category_id'] = $categoryId !== null ? (int) $categoryId : null;
         unset($validated['image'], $validated['remove_image']);
 

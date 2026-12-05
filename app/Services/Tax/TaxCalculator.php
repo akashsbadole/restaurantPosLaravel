@@ -14,41 +14,37 @@ class TaxCalculator
      * @param  string  $taxRegime  One of: 'gst_intra', 'gst_inter', 'vat', 'none'
      * @return array ['cgst' => int, 'sgst' => int, 'igst' => int, 'vat' => int, 'total_tax' => int]
      */
-    public function calculate(int $subtotalPaise, int $taxRatePercent, string $taxRegime): array
+    public function calculate(int $subtotalPaise, int $taxRatePercent, string $taxRegime, bool $inclusive = false): array
     {
         $cgst = 0;
         $sgst = 0;
         $igst = 0;
         $vat = 0;
 
+        if ($taxRatePercent <= 0 || $subtotalPaise <= 0) {
+            return ['cgst' => 0, 'sgst' => 0, 'igst' => 0, 'vat' => 0, 'total_tax' => 0];
+        }
+
+        if ($inclusive) {
+            $totalTax = (int) round($subtotalPaise - $subtotalPaise / (1 + $taxRatePercent / 100));
+        } else {
+            $totalTax = (int) round($subtotalPaise * $taxRatePercent / 100);
+        }
+
         switch ($taxRegime) {
             case 'gst_intra':
-                // CGST and SGST are each half of the total tax rate
-                $totalTaxPercent = $taxRatePercent;
-                $cgst = (int) round($subtotalPaise * $totalTaxPercent / 200);
-                $sgst = (int) round($subtotalPaise * $totalTaxPercent / 200);
-                // Recalculate total to match exact rounding
-                $totalTax = $cgst + $sgst;
-                // Adjust if rounding caused a 1 paise difference
-                $expectedTotal = (int) round($subtotalPaise * $totalTaxPercent / 100);
-                if ($totalTax !== $expectedTotal) {
-                    $diff = $expectedTotal - $totalTax;
-                    // Distribute the difference starting with CGST
-                    $cgst += $diff;
-                }
+                $cgst = (int) round($totalTax / 2);
+                $sgst = $totalTax - $cgst;
                 break;
-
             case 'gst_inter':
-                // Full IGST
-                $igst = (int) round($subtotalPaise * $taxRatePercent / 100);
+                $igst = $totalTax;
                 break;
-
             case 'vat':
-                $vat = (int) round($subtotalPaise * $taxRatePercent / 100);
+                $vat = $totalTax;
                 break;
-
             case 'none':
-                // All zero, already set
+            default:
+                $totalTax = 0;
                 break;
         }
 
