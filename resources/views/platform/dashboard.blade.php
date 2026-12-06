@@ -28,7 +28,7 @@
         <div class="grid gap-6 lg:grid-cols-2 border border-slate-200 rounded-xl p-4">
             <div class="glass-card overflow-x-auto p-6">
                 <h2 class="font-bold text-black">{{ __('Latest restaurants') }}</h2>
-                <table class="glass-table mt-4 w-full text-sm border border-blue-500 rounded-md">
+                <table class="glass-table mt-4 w-full text-sm border border-slate-200 rounded-xl">
                     <thead>
                         <tr>
                             <th class="px-3 py-2 text-start">{{ __('Name') }}</th>
@@ -58,7 +58,7 @@
 
             <div class="glass-card overflow-x-auto p-6">
                 <h2 class="font-bold text-black">{{ __('Latest payments') }}</h2>
-                <table class="glass-table mt-4 w-full text-sm border border-blue-500 rounded-md">
+                <table class="glass-table mt-4 w-full text-sm border border-slate-200 rounded-xl">
                     <thead>
                         <tr>
                             <th class="px-3 py-2 text-start">{{ __('Restaurant') }}</th>

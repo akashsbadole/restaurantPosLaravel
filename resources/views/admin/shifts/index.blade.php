@@ -56,7 +56,7 @@
                 @if ($transactions->isNotEmpty())
                     <div class="mt-4">
                         <h3 class="text-sm font-semibold text-slate-700">{{ __('Transactions') }}</h3>
-                        <table class="glass-table mt-2 w-full text-sm border border-blue-500 rounded-md">
+                        <table class="glass-table mt-2 w-full text-sm border border-slate-200 rounded-xl">
                             <thead><tr><th class="px-3 py-2 text-start">{{ __('Type') }}</th><th class="px-3 py-2 text-start">{{ __('Method') }}</th><th class="px-3 py-2 text-end">{{ __('Amount') }}</th></tr></thead>
                             <tbody>
                                 @foreach ($transactions as $txn)
@@ -87,7 +87,7 @@
 
         <div class="glass-card overflow-x-auto p-6">
             <h2 class="font-bold text-black">{{ __('Shift history') }}</h2>
-            <table class="glass-table mt-4 w-full min-w-[640px] text-sm border border-blue-500 rounded-md">
+            <table class="glass-table mt-4 w-full min-w-[640px] text-sm border border-slate-200 rounded-xl">
                 <thead>
                     <tr>
                         <th class="px-3 py-2 text-start">{{ __('Opened') }}</th>

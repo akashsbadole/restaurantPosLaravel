@@ -14,7 +14,7 @@
         @endif
 
         <div class="glass-card overflow-x-auto p-5">
-            <table class="glass-table w-full min-w-[900px] text-sm border border-blue-500 rounded-md">
+            <table class="glass-table w-full min-w-[900px] text-sm border border-slate-200 rounded-xl">
                 <thead>
                     <tr>
                         <th class="px-3 py-2 text-start">{{ __('Item') }}</th>
@@ -42,9 +42,9 @@
                                       @submit.prevent="submit($event, '{{ route('admin.inventory.update', $item) }}')">
                                     @csrf
                                     @method('PUT')
-                                    <input type="number" name="quantity" min="0" value="{{ $inv->quantity ?? 0 }}" class="w-24 rounded-lg border-slate-200 text-sm px-2 py-1.5 text-end" />
-                                    <input type="number" name="reorder_point" min="0" value="{{ $inv->reorder_point ?? 0 }}" class="w-24 rounded-lg border-slate-200 text-sm px-2 py-1.5 text-end" />
-                                    <input type="number" name="max_stock" min="1" value="{{ $inv->max_stock ?? 9999 }}" class="w-24 rounded-lg border-slate-200 text-sm px-2 py-1.5 text-end" />
+                                    <input type="number" name="quantity" min="0" value="{{ $inv?->quantity ?? 0 }}" class="w-24 rounded-lg border-slate-200 text-sm px-2 py-1.5 text-end" />
+                                    <input type="number" name="reorder_point" min="0" value="{{ $inv?->reorder_point ?? 0 }}" class="w-24 rounded-lg border-slate-200 text-sm px-2 py-1.5 text-end" />
+                                    <input type="number" name="max_stock" min="1" value="{{ $inv?->max_stock ?? 9999 }}" class="w-24 rounded-lg border-slate-200 text-sm px-2 py-1.5 text-end" />
                                     <button class="glass-btn glass-btn-blue !py-1.5 text-xs">{{ __('Save') }}</button>
                                 </form>
                             </td>

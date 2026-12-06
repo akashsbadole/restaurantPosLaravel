@@ -15,6 +15,8 @@
             </div>
 
             <div class="flex flex-wrap gap-2">
+                <a href="{{ route('admin.orders.receipt', $order) }}" target="_blank" class="glass-btn glass-btn-primary text-sm">{{ __('Print Receipt') }}</a>
+                <a href="{{ route('admin.orders.kitchen-ticket', $order) }}" target="_blank" class="glass-btn glass-btn-blue text-sm">{{ __('Kitchen Ticket') }}</a>
                 @foreach ($nextStatuses as $next)
                     <form method="POST" action="{{ route('admin.orders.status', $order) }}" class="flex items-center gap-2"
                           @submit.prevent="submit($event, '{{ route('admin.orders.status', $order) }}')">
@@ -60,7 +62,7 @@
                     <p class="mt-2 text-xs text-red-600">{{ __('Cancelled reason:') }} {{ $order->cancelled_reason }}</p>
                 @endif
 
-                <table class="glass-table mt-5 w-full text-sm border border-blue-500 rounded-md">
+                <table class="glass-table mt-5 w-full text-sm border border-slate-200 rounded-xl">
                     <thead>
                         <tr>
                             <th class="px-3 py-2 text-start">{{ __('Item') }}</th>
@@ -123,10 +125,6 @@
                             <div class="text-xs text-slate-500">{{ __('Discount reason:') }} {{ $order->discount_reason }}</div>
                         @endif
                     </dl>
-                    <div class="mt-4 flex gap-2">
-                        <a href="{{ route('admin.orders.receipt', $order) }}" class="glass-btn glass-btn-blue text-xs">{{ __('Receipt') }}</a>
-                        <a href="{{ route('admin.orders.receipt.pdf', $order) }}" class="glass-btn glass-btn-blue text-xs">{{ __('PDF') }}</a>
-                    </div>
                 </div>
 
                 @if ($order->status === \App\Enums\OrderStatus::Pending && $canManage)

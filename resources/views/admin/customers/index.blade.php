@@ -49,7 +49,7 @@
                 </div>
             </div>
 
-            <table class="glass-table mt-2 w-full min-w-[640px] text-sm border border-blue-500 rounded-md">
+            <table class="glass-table mt-2 w-full min-w-[640px] text-sm border border-slate-200 rounded-xl">
                 <thead>
                     <tr>
                         <th class="px-3 py-2 text-start">{{ __('Name') }}</th>

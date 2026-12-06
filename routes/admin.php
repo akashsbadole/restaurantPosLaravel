@@ -119,6 +119,7 @@ Route::middleware(['auth', 'restaurant.member', 'branch'])->group(function () {
     Route::post('/admin/orders/{orderId}/refund', [OrderController::class, 'refund'])->name('admin.orders.refund');
     Route::get('/admin/orders/{order}/receipt', [OrderController::class, 'receipt'])->name('admin.orders.receipt');
     Route::get('/admin/orders/{order}/receipt/pdf', [OrderController::class, 'receiptPdf'])->name('admin.orders.receipt.pdf');
+    Route::get('/admin/orders/{order}/kitchen-ticket', [OrderController::class, 'kitchenTicket'])->name('admin.orders.kitchen-ticket');
 
     Route::get('/admin/kitchen', [KitchenController::class, 'index'])->name('admin.kitchen.index');
     Route::get('/admin/kitchen/orders', [KitchenController::class, 'orders'])->name('admin.kitchen.orders');

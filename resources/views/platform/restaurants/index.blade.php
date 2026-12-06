@@ -14,7 +14,7 @@
                 <button type="submit" class="glass-btn glass-btn-blue">{{ __('Search') }}</button>
             </form>
 
-            <table class="glass-table mt-4 w-full min-w-[720px] text-sm border border-blue-500 rounded-md">
+            <table class="glass-table mt-4 w-full min-w-[720px] text-sm border border-slate-200 rounded-xl">
                 <thead>
                     <tr>
                         <th class="px-3 py-2 text-start">{{ __('Restaurant') }}</th>

@@ -57,7 +57,7 @@
         <div class="grid gap-6 lg:grid-cols-2">
             <div class="glass-card p-5 overflow-x-auto">
                 <h2 class="font-bold text-black mb-3">{{ __('Recent expenses') }}</h2>
-                <table class="glass-table w-full min-w-[520px] text-sm border border-blue-500 rounded-md">
+                <table class="glass-table w-full min-w-[520px] text-sm border border-slate-200 rounded-xl">
                     <thead><tr><th class="px-3 py-2 text-start">Date</th><th class="px-3 py-2 text-start">Category</th><th class="px-3 py-2 text-start">Method</th><th class="px-3 py-2 text-end">Amount</th></tr></thead>
                     <tbody>
                         @forelse($expenses as $e)
@@ -71,7 +71,7 @@
             </div>
             <div class="glass-card p-5 overflow-x-auto">
                 <h2 class="font-bold text-black mb-3">{{ __('Recent purchases') }}</h2>
-                <table class="glass-table w-full min-w-[520px] text-sm border border-blue-500 rounded-md">
+                <table class="glass-table w-full min-w-[520px] text-sm border border-slate-200 rounded-xl">
                     <thead><tr><th class="px-3 py-2 text-start">Date</th><th class="px-3 py-2 text-start">Item</th><th class="px-3 py-2 text-start">Qty</th><th class="px-3 py-2 text-end">Amount</th></tr></thead>
                     <tbody>
                         @forelse($purchases as $p)

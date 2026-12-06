@@ -23,7 +23,7 @@
                 @csrf
                 <input type="hidden" name="date" value="{{ $date }}">
                 <div class="overflow-x-auto">
-                    <table class="glass-table w-full min-w-[760px] text-sm border border-blue-500 rounded-md">
+                    <table class="glass-table w-full min-w-[760px] text-sm border border-slate-200 rounded-xl">
                         <thead>
                             <tr>
                                 <th class="px-3 py-2 text-start">{{ __('Staff') }}</th>

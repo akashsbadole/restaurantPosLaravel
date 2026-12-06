@@ -188,7 +188,7 @@
                                 @endif
                             </div>
 
-                            <table class="glass-table mt-4 w-full text-sm border border-blue-500 rounded-md">
+                            <table class="glass-table mt-4 w-full text-sm border border-slate-200 rounded-xl">
                                 <thead>
                                     <tr>
                                         <th class="px-3 py-2 text-start">{{ __('Item') }}</th>

@@ -17,7 +17,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\QrCode;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -457,9 +457,26 @@ class OrderController extends Controller
 
         $restaurant = $order->restaurant;
 
+        $upiQrSvg = '';
+        if ($restaurant->setting('upi_id')) {
+            $upiAmount = number_format($order->total_paise / 100, 2);
+            $upiQrUrl = 'upi://pay?pa='.urlencode($restaurant->setting('upi_id'))
+                .'&pn='.urlencode($restaurant->setting('upi_name') ?? $restaurant->name)
+                .'&am='.urlencode($upiAmount)
+                .'&cu='.$order->restaurant->currency
+                .'&tn='.urlencode($order->code);
+            $qrCode = QrCode::format('svg')
+                ->size(220)
+                ->margin(1)
+                ->encoding('UTF-8')
+                ->generate($upiQrUrl);
+            $upiQrSvg = '<img src="data:image/svg+xml;base64,'.base64_encode((string) $qrCode).'" style="width:140px;height:140px;" alt="UPI QR">';
+        }
+
         return view('admin.orders.receipt', [
             'order' => $order,
             'restaurant' => $restaurant,
+            'upiQrSvg' => $upiQrSvg,
         ]);
     }
 
@@ -502,6 +519,19 @@ class OrderController extends Controller
         return response($dompdf->output(), 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'inline; filename="receipt-'.$order->code.'.pdf"',
+        ]);
+    }
+
+    public function kitchenTicket(int $orderId): View
+    {
+        $order = $this->current->restaurant()
+            ->orders()
+            ->with(['items.modifiers', 'restaurant', 'waiter', 'diningTable'])
+            ->findOrFail($orderId);
+
+        return view('admin.orders.kitchen-ticket', [
+            'order' => $order,
+            'restaurant' => $order->restaurant,
         ]);
     }
 }

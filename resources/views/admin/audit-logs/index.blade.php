@@ -6,7 +6,7 @@
         </div>
 
         <div class="glass-card overflow-x-auto p-5">
-            <table class="glass-table w-full min-w-[900px] text-sm border border-blue-500 rounded-md">
+            <table class="glass-table w-full min-w-[900px] text-sm border border-slate-200 rounded-xl">
                 <thead><tr><th class="px-3 py-2 text-start">Time</th><th class="px-3 py-2 text-start">User</th><th class="px-3 py-2 text-start">Action</th><th class="px-3 py-2 text-start">Description</th><th class="px-3 py-2 text-start">Details</th></tr></thead>
                 <tbody>
                     @forelse($logs as $log)

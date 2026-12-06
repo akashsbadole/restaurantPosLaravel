@@ -45,7 +45,7 @@
 
         <div class="glass-card overflow-x-auto p-6">
             <h2 class="font-bold text-black">{{ __('Order history') }}</h2>
-            <table class="glass-table mt-4 w-full min-w-[560px] text-sm border border-blue-500 rounded-md">
+            <table class="glass-table mt-4 w-full min-w-[560px] text-sm border border-slate-200 rounded-xl">
                 <thead>
                     <tr>
                         <th class="px-3 py-2 text-start">{{ __('Code') }}</th>
@@ -75,7 +75,7 @@
 
         <div class="glass-card overflow-x-auto p-6">
             <h2 class="font-bold text-black">{{ __('Loyalty activity') }}</h2>
-            <table class="glass-table mt-4 w-full min-w-[420px] text-sm border border-blue-500 rounded-md">
+            <table class="glass-table mt-4 w-full min-w-[420px] text-sm border border-slate-200 rounded-xl">
                 <thead>
                     <tr>
                         <th class="px-3 py-2 text-start">{{ __('Date') }}</th>
