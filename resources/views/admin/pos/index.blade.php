@@ -1,5 +1,5 @@
 <x-admin-layout :title="__('Point of Sale')">
-    <div x-data="posApp()" x-init="syncPayment(); $nextTick(() => $refs.productSearch?.focus())" class="grid gap-3 xl:grid-cols-[minmax(0,1fr)_440px]">
+    <div x-data="posApp()" x-init="init(); syncPayment(); $nextTick(() => $refs.productSearch?.focus())" class="grid gap-3 xl:grid-cols-[minmax(0,1fr)_440px]">
         <div class="space-y-3">
             @if (session('status'))
                 <div class="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700 ring-1 ring-emerald-200">{{ session('status') }}</div>
@@ -42,11 +42,12 @@
                     </div>
                     <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5 2xl:grid-cols-6">
                         @foreach ($category->items as $item)
+                            @php($payload = ['id' => $item->id, 'name' => $item->name, 'price' => $item->price_paise, 'modifiers' => $item->modifierGroups->map(fn ($g) => ['id' => $g->id, 'name' => $g->name, 'min_select' => $g->min_select, 'max_select' => $g->max_select, 'options' => $g->options->map(fn ($o) => ['id' => $o->id, 'name' => $o->name, 'price' => $o->price_paise])->values()])->values()])
                             @unless ($item->is_sold_out)
                                 <button type="button" data-pos-item data-category="{{ $category->id }}" data-name="{{ e(\Illuminate\Support\Str::lower($item->name)) }}"
                                         x-show="matches(@js($item->name))"
-                                        @click='add(@json(["id" => $item->id, "name" => $item->name, "price" => $item->price_paise]))'
-                                        @keydown.enter.prevent='add(@json(["id" => $item->id, "name" => $item->name, "price" => $item->price_paise]))'
+                                        @click='add(@json($payload))'
+                                        @keydown.enter.prevent='add(@json($payload))'
                                         class="overflow-hidden rounded-lg border border-slate-200 bg-white text-left transition hover:border-brand-300 hover:shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200">
                                     <div class="h-20 bg-slate-100 sm:h-24">
                                         @if ($item->image_path)
@@ -93,11 +94,12 @@
                     <h2 class="text-sm font-bold text-black">{{ __('Other items') }}</h2>
                     <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5 2xl:grid-cols-6">
                         @foreach ($looseItems as $item)
+                            @php($payload = ['id' => $item->id, 'name' => $item->name, 'price' => $item->price_paise, 'modifiers' => $item->modifierGroups->map(fn ($g) => ['id' => $g->id, 'name' => $g->name, 'min_select' => $g->min_select, 'max_select' => $g->max_select, 'options' => $g->options->map(fn ($o) => ['id' => $o->id, 'name' => $o->name, 'price' => $o->price_paise])->values()])->values()])
                             @unless ($item->is_sold_out)
                                 <button type="button" data-pos-item data-category="loose" data-name="{{ e(\Illuminate\Support\Str::lower($item->name)) }}"
                                         x-show="matches(@js($item->name))"
-                                        @click='add(@json(["id" => $item->id, "name" => $item->name, "price" => $item->price_paise]))'
-                                        @keydown.enter.prevent='add(@json(["id" => $item->id, "name" => $item->name, "price" => $item->price_paise]))'
+                                        @click='add(@json($payload))'
+                                        @keydown.enter.prevent='add(@json($payload))'
                                         class="overflow-hidden rounded-lg border border-slate-200 bg-white text-left transition hover:border-brand-300 hover:shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200">
                                     <div class="h-20 bg-slate-100 sm:h-24">
                                         @if ($item->image_path)
@@ -128,6 +130,7 @@
                 <div class="flex items-center justify-between gap-2">
                     <h2 class="text-sm font-bold text-black">{{ __('New order') }}</h2>
                     <span class="text-[10px] text-slate-400" x-text="cart.length + ' {{ __('items') }}'"></span>
+                    <span class="text-[10px] font-semibold text-amber-600" x-show="syncStatus" x-text="syncStatus"></span>
                 </div>
 
                 <input type="hidden" name="type" :value="type">
@@ -231,6 +234,7 @@
                                     <span class="text-xs font-semibold leading-4 text-slate-700" x-text="line.name"></span>
                                     <button type="button" @click="remove(index); if(paymentStatus==='paid') syncPayment()" class="text-[10px] font-semibold text-red-500">X</button>
                                 </div>
+                                <div x-show="line.modifiers && line.modifiers.length" class="text-[10px] text-slate-500" x-text="(line.modifiers || []).map(m => m.name).join(', ')"></div>
                                 <div class="mt-1.5 flex items-center justify-between gap-2">
                                     <div class="flex items-center gap-1.5">
                                         <button type="button" @click="dec(index); if(paymentStatus==='paid') syncPayment()" class="h-6 w-6 rounded-md border border-slate-200 bg-white text-xs font-bold">-</button>
@@ -242,6 +246,9 @@
                                 <div style="display:none">
                                     <input type="hidden" :name="`items[${index}][menu_item_id]`" :value="line.id">
                                     <input type="hidden" :name="`items[${index}][qty]`" :value="line.qty">
+                                    <template x-for="m in (line.modifiers || [])" :key="m.id">
+                                        <input type="hidden" :name="`items[${index}][modifiers][]`" :value="m.id">
+                                    </template>
                                 </div>
                             </li>
                         </template>
@@ -289,12 +296,39 @@
                 </ul>
             </div>
         </div>
+
+        <div x-show="picker" x-cloak class="fixed inset-0 z-[70] flex items-end justify-center bg-black/40 sm:items-center sm:p-4" @click.self="closePicker()">
+            <div class="max-h-[80vh] w-full overflow-auto rounded-t-2xl bg-white p-4 sm:max-w-md sm:rounded-2xl">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-bold text-black" x-text="picker?.item?.name"></h3>
+                    <button type="button" @click="closePicker()" class="text-slate-400 hover:text-slate-600">&#10005;</button>
+                </div>
+                <template x-for="group in (picker?.groups || [])" :key="group.id">
+                    <div class="mt-3">
+                        <div class="text-xs font-semibold text-slate-600" x-text="`${group.name} (${group.min_select}-${group.max_select})`"></div>
+                        <div class="mt-1 space-y-1">
+                            <template x-for="opt in group.options" :key="opt.id">
+                                <label class="flex items-center gap-2 text-sm text-slate-700">
+                                    <input type="checkbox" class="rounded border-slate-300" :checked="isChecked(group.id, opt.id)" @change="toggleOption(group, opt)">
+                                    <span x-text="opt.name"></span>
+                                    <span class="text-xs text-slate-400" x-text="'+' + format(opt.price)"></span>
+                                </label>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+                <button type="button" @click="confirmPicker()" class="glass-btn glass-btn-primary mt-4 w-full justify-center">{{ __('Add to order') }}</button>
+            </div>
+        </div>
     </div>
 
     <script>
         function posApp() {
             return {
                 cart: [],
+                picker: null,
+                clientUuid: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()),
+                syncStatus: '',
                 held: JSON.parse(localStorage.getItem('pos-held') || '[]'),
                 query: '',
                 type: 'dine_in',
@@ -358,11 +392,68 @@
                     if (this.paymentStatus === 'paid') this.paidRupees = this.total / 100;
                     if (this.paymentStatus === 'unpaid') this.paidRupees = 0;
                 },
+                init() {
+                    try {
+                        const saved = localStorage.getItem('pos-cart');
+                        if (saved) this.cart = JSON.parse(saved);
+                    } catch (e) {}
+                    this.$watch('cart', (value) => {
+                        try { localStorage.setItem('pos-cart', JSON.stringify(value)); } catch (e) {}
+                    });
+                    window.addEventListener('pos:online', () => this.flushQueue());
+                    if (!navigator.onLine) this.syncStatus = 'offline';
+                },
+                async flushQueue() {
+                    if (!window.posQueue) return;
+                    const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+                    const sent = await window.posQueue.flush(@json(route('admin.pos.orders.store')), csrf);
+                    this.syncStatus = sent > 0 ? ('synced ' + sent) : (window.posQueue.size() > 0 ? 'pending' : 'online');
+                    if (sent > 0) this.clientUuid = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now());
+                },
                 add(item) {
-                    const existing = this.cart.find(line => line.id === item.id);
-                    if (existing) existing.qty += 1; else this.cart.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
+                    if (item.modifiers && item.modifiers.length) {
+                        const selections = {};
+                        item.modifiers.forEach(g => { selections[g.id] = []; });
+                        this.picker = { item, groups: item.modifiers, selections };
+                        return;
+                    }
+                    this.pushLine(item, []);
+                },
+                pushLine(item, modifiers) {
+                    const extra = modifiers.reduce((sum, m) => sum + m.price, 0);
+                    const price = item.price + extra;
+                    const sig = item.id + '|' + modifiers.map(m => m.id).sort().join(',');
+                    const existing = this.cart.find(line => line.sig === sig);
+                    if (existing) existing.qty += 1;
+                    else this.cart.push({ id: item.id, name: item.name, price, qty: 1, modifiers, sig });
                     this.syncPayment();
                 },
+                isChecked(groupId, optionId) {
+                    return (this.picker?.selections?.[groupId] || []).includes(optionId);
+                },
+                toggleOption(group, opt) {
+                    const list = this.picker.selections[group.id] || [];
+                    if (list.includes(opt.id)) {
+                        this.picker.selections[group.id] = list.filter(id => id !== opt.id);
+                    } else {
+                        const next = list.concat(opt.id);
+                        if (group.max_select && next.length > group.max_select) next.shift();
+                        this.picker.selections[group.id] = next;
+                    }
+                },
+                confirmPicker() {
+                    if (!this.picker) return;
+                    const modifiers = [];
+                    this.picker.groups.forEach(g => {
+                        (this.picker.selections[g.id] || []).forEach(id => {
+                            const opt = g.options.find(o => o.id === id);
+                            if (opt) modifiers.push({ id: opt.id, name: opt.name, price: opt.price });
+                        });
+                    });
+                    this.pushLine(this.picker.item, modifiers);
+                    this.closePicker();
+                },
+                closePicker() { this.picker = null; },
                 holdOrder() {
                     if (!this.cart.length) return;
                     this.held.push({
@@ -399,15 +490,44 @@
                 inc(index) { this.cart[index].qty += 1; },
                 dec(index) { if (this.cart[index].qty > 1) this.cart[index].qty -= 1; else this.remove(index); },
                 remove(index) { this.cart.splice(index, 1); },
+                buildPayload(form) {
+                    const fd = new FormData(form);
+                    const payload = {
+                        client_uuid: this.clientUuid,
+                        type: this.type,
+                        discount_paise: this.discountPaise,
+                        payment_method: this.paymentMethod,
+                        payment_status: this.paymentStatus,
+                        paid_paise: this.paidPaise,
+                        items: this.cart.map(l => ({ menu_item_id: l.id, qty: l.qty, modifiers: (l.modifiers || []).map(m => m.id) })),
+                    };
+                    ['dining_table_id', 'table_number', 'customer_name', 'customer_phone', 'notes', 'discount_reason', 'redeem_points'].forEach(k => {
+                        const v = fd.get(k);
+                        if (v) payload[k] = v;
+                    });
+                    return payload;
+                },
                 async submitOrder(event) {
                     const form = event.target;
                     const button = form.querySelector('button[type="submit"]');
                     if (button) button.disabled = true;
                     try {
+                        if (!navigator.onLine) {
+                            if (window.posQueue) window.posQueue.enqueue(this.buildPayload(form));
+                            this.syncStatus = 'queued offline';
+                            this.cart = [];
+                            this.discountRupees = 0;
+                            this.syncPayment();
+                            try { localStorage.setItem('pos-cart', '[]'); } catch (e) {}
+                            this.clientUuid = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now());
+                            if (button) button.disabled = false;
+                            return;
+                        }
                         const data = await api.post(@json(route('admin.pos.orders.store')), new FormData(form));
                         this.cart = [];
                         this.discountRupees = 0;
                         this.syncPayment();
+                        try { localStorage.setItem('pos-cart', '[]'); } catch (e) {}
                         window.location.href = data?.redirect_url || @json(route('admin.orders.index'));
                     } catch (error) {
                         if (button) button.disabled = false;

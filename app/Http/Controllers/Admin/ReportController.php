@@ -66,15 +66,68 @@ class ReportController extends Controller
                 return ['name' => $category->name, 'revenue' => $revenue];
             })->filter(fn ($r) => $r['revenue'] > 0)->values();
 
+        // Hourly heatmap (0-23) and staff performance, computed in PHP for DB portability.
+        $heatmap = array_fill(0, 24, 0);
+        $staffTotals = [];
+        $statOrders = (clone $sales)->get(['created_at', 'total_paise', 'created_by']);
+        foreach ($statOrders as $o) {
+            $hour = (int) $o->created_at->format('G');
+            $heatmap[$hour] = ($heatmap[$hour] ?? 0) + 1;
+            if ($o->created_by) {
+                $staffTotals[$o->created_by] = ($staffTotals[$o->created_by] ?? 0) + (int) $o->total_paise;
+            }
+        }
+        $staffNames = $restaurant->members()->get(['users.id', 'users.name'])->pluck('name', 'id');
+        $staffPerformance = collect($staffTotals)
+            ->map(fn ($revenue, $userId) => ['name' => $staffNames[$userId] ?? __('Unknown'), 'revenue' => $revenue])
+            ->sortByDesc('revenue')->values();
+
         return view('admin.reports.index', [
             'restaurant' => $restaurant,
             'summary' => $summary,
             'topItems' => $topItems,
             'categoryRevenue' => $categoryRevenue,
             'recentOrders' => $orders,
+            'heatmap' => $heatmap,
+            'staffPerformance' => $staffPerformance,
             'from' => $from->toDateString(),
             'to' => $to->toDateString(),
         ]);
+    }
+
+    public function gstrExport(Request $request): StreamedResponse
+    {
+        $restaurant = $this->current->restaurant();
+        $from = $request->date('from') ? Carbon::parse($request->date('from'))->startOfDay() : Carbon::today()->startOfMonth();
+        $to = $request->date('to') ? Carbon::parse($request->date('to'))->endOfDay() : Carbon::today()->endOfDay();
+        $filename = 'gstr1-'.$from->format('Ymd').'-'.$to->format('Ymd').'.csv';
+
+        $orders = Order::query()
+            ->where('restaurant_id', $restaurant->id)
+            ->whereBetween('created_at', [$from, $to])
+            ->where('status', '!=', 'cancelled')
+            ->where('total_paise', '>', 0)
+            ->latest('id')
+            ->get();
+
+        return response()->streamDownload(function () use ($orders, $restaurant) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['GSTIN', 'Invoice No', 'Date', 'Place of Supply', 'Taxable', 'CGST', 'SGST', 'IGST', 'Invoice Total']);
+            foreach ($orders as $o) {
+                fputcsv($out, [
+                    $restaurant->setting('gstin') ?? '',
+                    $o->invoice_no,
+                    $o->created_at?->format('Y-m-d'),
+                    $o->place_of_supply ?? '',
+                    ($o->subtotal_paise - $o->discount_paise) / 100,
+                    $o->cgst_paise / 100,
+                    $o->sgst_paise / 100,
+                    $o->igst_paise / 100,
+                    $o->total_paise / 100,
+                ]);
+            }
+            fclose($out);
+        }, $filename, ['Content-Type' => 'text/csv']);
     }
 
     public function export(Request $request): StreamedResponse

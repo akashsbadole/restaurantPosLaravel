@@ -6,7 +6,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('admin.settings.update') }}" class="glass-card max-w-3xl p-6">
+        <form method="POST" action="{{ route('admin.settings.update') }}" data-ajax class="glass-card max-w-3xl p-6">
             @csrf
             @method('PUT')
 
@@ -111,6 +111,38 @@
                     <x-input-label for="receipt_footer" :value="__('Receipt footer')" />
                     <x-text-input id="receipt_footer" name="receipt_footer" class="mt-1 block w-full glass-input" :value="old('receipt_footer', $restaurant->setting('receipt_footer'))" />
                     <x-input-error :messages="$errors->get('receipt_footer')" class="mt-2" />
+                </div>
+            </div>
+
+            <h2 class="mt-8 font-bold text-black">{{ __('Features') }}</h2>
+            <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                <label class="inline-flex items-center gap-2 text-sm text-slate-700">
+                    <input type="checkbox" name="online_ordering_enabled" value="1" class="rounded border-slate-300" @checked($restaurant->setting('online_ordering_enabled') === '1')>
+                    {{ __('Enable online ordering (takeaway / delivery)') }}
+                </label>
+                <label class="inline-flex items-center gap-2 text-sm text-slate-700">
+                    <input type="checkbox" name="require_shift" value="1" class="rounded border-slate-300" @checked($restaurant->setting('require_shift') === '1')>
+                    {{ __('Require an open shift before POS orders') }}
+                </label>
+                <label class="inline-flex items-center gap-2 text-sm text-slate-700">
+                    <input type="checkbox" name="recipe_deduction_enabled" value="1" class="rounded border-slate-300" @checked($restaurant->setting('recipe_deduction_enabled') === '1')>
+                    {{ __('Deduct raw ingredients from recipes') }}
+                </label>
+                <label class="inline-flex items-center gap-2 text-sm text-slate-700">
+                    <input type="checkbox" name="low_stock_whatsapp_digest" value="1" class="rounded border-slate-300" @checked($restaurant->setting('low_stock_whatsapp_digest') === '1')>
+                    {{ __('Low-stock WhatsApp digest') }}
+                </label>
+                <div>
+                    <x-input-label for="delivery_fee" :value="__('Delivery fee (online orders)')" />
+                    <x-text-input id="delivery_fee" name="delivery_fee" type="number" min="0" step="0.01" class="mt-1 block w-full glass-input" :value="old('delivery_fee', number_format(((int) $restaurant->setting('delivery_fee_paise', 0)) / 100, 2, '.', ''))" />
+                </div>
+                <div>
+                    <x-input-label for="loyalty_points_per_100_paise" :value="__('Loyalty points per ₹100 spent')" />
+                    <x-text-input id="loyalty_points_per_100_paise" name="loyalty_points_per_100_paise" type="number" min="0" step="1" class="mt-1 block w-full glass-input" :value="old('loyalty_points_per_100_paise', $restaurant->setting('loyalty_points_per_100_paise', 1))" />
+                </div>
+                <div>
+                    <x-input-label for="loyalty_redeem_rate_paise" :value="__('Paise off per redeemed point')" />
+                    <x-text-input id="loyalty_redeem_rate_paise" name="loyalty_redeem_rate_paise" type="number" min="0" step="1" class="mt-1 block w-full glass-input" :value="old('loyalty_redeem_rate_paise', $restaurant->setting('loyalty_redeem_rate_paise', 10))" />
                 </div>
             </div>
 

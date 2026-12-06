@@ -74,6 +74,9 @@
                             <tr>
                                 <td class="px-3 py-3">
                                     <div class="font-medium text-slate-700">{{ $item->name }}</div>
+                                    @if ($item->modifiers->isNotEmpty())
+                                        <div class="text-xs text-slate-500">{{ $item->modifiers->pluck('name')->implode(', ') }}</div>
+                                    @endif
                                     @if ($item->notes)
                                         <div class="text-xs text-slate-400">{{ $item->notes }}</div>
                                     @endif
@@ -104,6 +107,14 @@
                         <div class="flex justify-between text-slate-500"><dt>{{ __('Payment') }}</dt><dd>{{ strtoupper($order->payment_method ?? '-') }} / {{ strtoupper($order->payment_status ?? 'unpaid') }}</dd></div>
                         <div class="flex justify-between text-slate-500"><dt>{{ __('Paid') }}</dt><dd>{{ number_format(($order->paid_paise ?? 0) / 100, 2) }}</dd></div>
                         <div class="flex justify-between {{ ($order->due_paise ?? 0) > 0 ? 'text-amber-600 font-semibold' : 'text-emerald-600' }}"><dt>{{ __('Due') }}</dt><dd>{{ number_format(($order->due_paise ?? 0) / 100, 2) }}</dd></div>
+                        @if ($order->payments->isNotEmpty())
+                            <div class="mt-2 border-t border-white/40 pt-2">
+                                <div class="text-xs font-semibold text-slate-500">{{ __('Payments') }}</div>
+                                @foreach ($order->payments as $payment)
+                                    <div class="flex justify-between text-xs text-slate-500"><span>{{ strtoupper($payment->method) }}</span><span>{{ number_format($payment->amount_paise / 100, 2) }}</span></div>
+                                @endforeach
+                            </div>
+                        @endif
                         @if(($order->refund_paise ?? 0) > 0)
                             <div class="flex justify-between text-red-600"><dt>{{ __('Refunded') }}</dt><dd>{{ number_format($order->refund_paise/100,2) }}</dd></div>
                             @if($order->refund_reason)<div class="text-xs text-slate-500">{{ __('Reason:') }} {{ $order->refund_reason }}</div>@endif
@@ -168,6 +179,45 @@
                         </form>
                     </div>
                 </div>
+                @endif
+
+                @if ($canManage && ! $order->isTerminal())
+                    <div class="glass-card p-6">
+                        <h3 class="font-bold text-black">{{ __('Split bill') }}</h3>
+                        <form method="POST" action="{{ route('admin.orders.assign-split', $order) }}" class="mt-3 space-y-2"
+                              @submit.prevent="submit($event, '{{ route('admin.orders.assign-split', $order) }}')">
+                            @csrf
+                            @foreach ($order->items as $i => $item)
+                                <div class="flex items-center gap-2">
+                                    <input type="hidden" name="labels[{{ $i }}][item_id]" value="{{ $item->id }}">
+                                    <span class="flex-1 text-sm text-slate-700">{{ $item->qty }} × {{ $item->name }}</span>
+                                    <input name="labels[{{ $i }}][guest_label]" maxlength="60" value="{{ $item->guest_label }}" placeholder="{{ __('Guest A') }}" class="w-28 rounded-lg border-slate-200 text-sm" />
+                                </div>
+                            @endforeach
+                            <button class="glass-btn glass-btn-blue w-full justify-center">{{ __('Save labels') }}</button>
+                        </form>
+
+                        @php($guestLabels = $order->items->pluck('guest_label')->filter()->unique())
+                        @if ($guestLabels->isNotEmpty() && ($order->due_paise ?? 0) > 0)
+                            <div class="mt-3 space-y-2">
+                                <div class="text-xs font-semibold text-slate-500">{{ __('Settle per guest') }}</div>
+                                @foreach ($guestLabels as $label)
+                                    <form method="POST" action="{{ route('admin.orders.settle-split', $order) }}" class="flex items-center gap-2"
+                                          @submit.prevent="submit($event, '{{ route('admin.orders.settle-split', $order) }}')">
+                                        @csrf
+                                        <input type="hidden" name="guest_label" value="{{ $label }}">
+                                        <span class="flex-1 text-sm text-slate-700">{{ $label }}</span>
+                                        <select name="payment_method" class="rounded-lg border-slate-200 px-2 py-1.5 text-xs">
+                                            <option value="cash">{{ __('Cash') }}</option>
+                                            <option value="upi">{{ __('UPI') }}</option>
+                                            <option value="card">{{ __('Card') }}</option>
+                                        </select>
+                                        <button class="glass-btn glass-btn-primary !py-1.5 text-xs">{{ __('Settle') }}</button>
+                                    </form>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
                 @endif
 
                 @if (($order->paid_paise ?? 0) > 0 && $canManage)

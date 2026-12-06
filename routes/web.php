@@ -5,6 +5,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DataRequestController;
 use App\Http\Controllers\GuestOrderController;
 use App\Http\Controllers\LegalController;
+use App\Http\Controllers\OnlineOrderController;
 use App\Http\Controllers\Pages\PagesController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -44,11 +45,17 @@ Route::get('/pricing', [PagesController::class, 'pricing'])->name('pricing');
 Route::get('/contact', [ContactController::class, 'create'])->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
 
-// Guest ordering from table QR codes
-Route::get('/menu/{restaurant:slug}/{table}', [GuestOrderController::class, 'index'])->name('guest.order');
-Route::post('/menu/{restaurant:slug}/{table}', [GuestOrderController::class, 'store'])->name('guest.order.store');
-Route::get('/menu/{restaurant:slug}/{table}/confirmed/{order}', [GuestOrderController::class, 'confirmation'])->name('guest.order.confirmation');
-Route::get('/menu/{restaurant:slug}/{table}/status/{order}', [GuestOrderController::class, 'status'])->name('guest.order.status');
+// Guest ordering from table QR codes + first-party online ordering (guest-identified)
+Route::middleware('guest')->group(function () {
+    Route::get('/menu/{restaurant:slug}/{table}', [GuestOrderController::class, 'index'])->name('guest.order');
+    Route::post('/menu/{restaurant:slug}/{table}', [GuestOrderController::class, 'store'])->name('guest.order.store');
+    Route::get('/menu/{restaurant:slug}/{table}/confirmed/{order}', [GuestOrderController::class, 'confirmation'])->name('guest.order.confirmation');
+    Route::get('/menu/{restaurant:slug}/{table}/status/{order}', [GuestOrderController::class, 'status'])->name('guest.order.status');
+
+    Route::get('/order/{restaurant:slug}', [OnlineOrderController::class, 'index'])->name('online.order');
+    Route::post('/order/{restaurant:slug}', [OnlineOrderController::class, 'store'])->name('online.order.store');
+    Route::get('/order/{restaurant:slug}/track', [OnlineOrderController::class, 'track'])->name('online.track');
+});
 
 // Enquiry form from welcome page (legacy)
 Route::get('/enquiry', function () {

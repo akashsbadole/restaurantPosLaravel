@@ -84,6 +84,60 @@
                             <x-primary-button class="w-full justify-center">{{ __('Add item') }}</x-primary-button>
                         </form>
                     </div>
+
+                    <div class="glass-card p-5" x-data="{ open: false }">
+                        <button type="button" @click="open = ! open" class="flex w-full items-center justify-between font-bold text-black">
+                            {{ __('Modifier groups') }}
+                            <span class="text-brand-600" x-text="open ? '-' : '+'"></span>
+                        </button>
+                        <div x-show="open" x-cloak class="mt-4 space-y-3">
+                            <form method="POST" action="{{ route('admin.menu.groups.store') }}" class="space-y-2"
+                                  @submit.prevent="submit($event, '{{ route('admin.menu.groups.store') }}')">
+                                @csrf
+                                <x-text-input name="name" class="block w-full" placeholder="{{ __('e.g. Size') }}" :value="old('name')" required />
+                                <div class="flex gap-2">
+                                    <x-text-input name="min_select" type="number" min="0" max="20" class="block w-20" placeholder="Min" :value="old('min_select', 0)" />
+                                    <x-text-input name="max_select" type="number" min="1" max="20" class="block w-20" placeholder="Max" :value="old('max_select', 1)" />
+                                    <x-primary-button class="!py-1.5 text-xs">{{ __('Add') }}</x-primary-button>
+                                </div>
+                            </form>
+
+                            <div class="space-y-3">
+                                @forelse ($modifierGroups as $group)
+                                    <div class="rounded-lg border border-slate-200 p-3">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-sm font-semibold text-slate-700">{{ $group->name }} <span class="text-xs font-normal text-slate-400">({{ $group->min_select }}-{{ $group->max_select }})</span></span>
+                                            <form method="POST" action="{{ route('admin.menu.groups.destroy', $group) }}"
+                                                  @submit.prevent="if (confirm('{{ __('Delete this group?') }}')) submit($event, '{{ route('admin.menu.groups.destroy', $group) }}')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="text-xs font-semibold text-red-600 hover:underline">{{ __('Delete') }}</button>
+                                            </form>
+                                        </div>
+                                        <ul class="mt-2 space-y-1">
+                                            @forelse ($group->options as $option)
+                                                <li class="flex items-center justify-between text-xs text-slate-500">
+                                                    <span>{{ $option->name }}</span>
+                                                    <span>+{{ number_format($option->price_paise / 100, 2) }}</span>
+                                                </li>
+                                            @empty
+                                                <li class="text-xs text-slate-400">{{ __('No options yet.') }}</li>
+                                            @endforelse
+                                        </ul>
+                                        <form method="POST" action="{{ route('admin.menu.options.store', $group) }}" class="mt-2 flex gap-2"
+                                              @submit.prevent="submit($event, '{{ route('admin.menu.options.store', $group) }}')">
+                                            @csrf
+                                            <x-text-input name="name" class="block flex-1 text-xs" placeholder="{{ __('Option name') }}" required />
+                                            <x-text-input name="price" type="number" min="0" step="0.01" class="block w-24 text-xs" placeholder="Price" />
+                                            <button type="submit" class="glass-btn glass-btn-blue !py-1 text-xs">{{ __('Add') }}</button>
+                                        </form>
+                                    </div>
+                                @empty
+                                    <p class="text-xs text-slate-400">{{ __('No modifier groups yet.') }}</p>
+                                @endforelse
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="space-y-6">
@@ -169,6 +223,18 @@
                                                         </div>
                                                         @if($item->image_path)
                                                             <label class="inline-flex items-center gap-2 text-xs text-slate-500"><input type="checkbox" name="remove_image" value="1" class="rounded border-slate-300"> {{ __('Remove image') }}</label>
+                                                        @endif
+                                                        @if ($modifierGroups->isNotEmpty())
+                                                            <div class="text-xs text-slate-500">
+                                                                <span class="font-medium">{{ __('Modifier groups:') }}</span>
+                                                                @foreach ($modifierGroups as $group)
+                                                                    <label class="mr-3 inline-flex items-center gap-1">
+                                                                        <input type="checkbox" name="modifier_groups[]" value="{{ $group->id }}" class="rounded border-slate-300"
+                                                                            @checked($item->modifierGroups->contains($group->id))>
+                                                                        {{ $group->name }}
+                                                                    </label>
+                                                                @endforeach
+                                                            </div>
                                                         @endif
                                                         <div class="flex gap-2">
                                                             <x-primary-button class="!py-1.5 text-xs">{{ __('Save') }}</x-primary-button>

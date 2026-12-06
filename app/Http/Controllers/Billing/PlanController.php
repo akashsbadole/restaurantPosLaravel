@@ -21,9 +21,7 @@ class PlanController extends Controller
             'plans' => Plan::active()->get(),
             'subscription' => $subscription,
             'currentPlan' => $subscription?->plan,
-            'trialDaysLeft' => $subscription !== null && $subscription->isTrialing()
-                ? (int) now()->diffInDays($subscription->trial_ends_at, false)
-                : null,
+            'trialDaysLeft' => $subscription?->trialDaysLeft(),
             'status' => $subscription?->status,
         ]);
     }

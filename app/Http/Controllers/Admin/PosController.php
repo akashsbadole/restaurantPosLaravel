@@ -2,28 +2,29 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\OrderStatus;
 use App\Enums\OrderType;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\DiningTable;
-use App\Models\Inventory;
 use App\Models\MenuCategory;
 use App\Models\Restaurant;
+use App\Models\Shift;
 use App\Notifications\NewOrderPlaced;
-use App\Services\Tax\TaxCalculator;
+use App\Services\Ordering\OrderService;
 use App\Support\CurrentRestaurant;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\Notification;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class PosController extends Controller
 {
-    public function __construct(private CurrentRestaurant $current) {}
+    public function __construct(
+        private CurrentRestaurant $current,
+        private OrderService $orders,
+    ) {}
 
     public function index(): View
     {
@@ -31,13 +32,14 @@ class PosController extends Controller
 
         $categories = $restaurant->menuCategories()
             ->where('is_active', true)
-            ->with(['items' => fn ($query) => $query->where('is_available', true)])
+            ->with(['items' => fn ($query) => $query->where('is_available', true)->with('modifierGroups.options')])
             ->get()
             ->filter(fn (MenuCategory $category) => $category->items->isNotEmpty());
 
         $looseItems = $restaurant->menuItems()
             ->whereNull('category_id')
             ->where('is_available', true)
+            ->with('modifierGroups.options')
             ->get();
 
         $tables = DiningTable::query()
@@ -63,6 +65,18 @@ class PosController extends Controller
     {
         $restaurant = $this->current->restaurant();
 
+        if ($restaurant->setting('require_shift') === '1') {
+            $hasOpen = $this->current->user() && Shift::query()
+                ->where('user_id', $this->current->user()->id)
+                ->where('status', Shift::STATUS_OPEN)
+                ->exists();
+            if (! $hasOpen) {
+                throw ValidationException::withMessages([
+                    'shift' => __('Open a shift before taking orders.'),
+                ]);
+            }
+        }
+
         $validated = $request->validate([
             'type' => ['required', 'in:'.implode(',', array_column(OrderType::cases(), 'value'))],
             'dining_table_id' => ['nullable', 'integer', 'exists:dining_tables,id'],
@@ -72,17 +86,20 @@ class PosController extends Controller
             'notes' => ['nullable', 'string', 'max:500'],
             'discount_paise' => ['nullable', 'integer', 'min:0'],
             'discount_reason' => ['nullable', 'string', 'max:255'],
-            'payment_method' => ['required', 'in:cash,upi,card'],
-            'payment_status' => ['required', 'in:paid,unpaid,partial'],
+            'payment_method' => ['nullable', 'in:cash,upi,card'],
+            'payment_status' => ['nullable', 'in:paid,unpaid,partial'],
             'paid_paise' => ['nullable', 'integer', 'min:0'],
+            'redeem_points' => ['nullable', 'integer', 'min:0'],
+            'client_uuid' => ['nullable', 'string', 'max:36'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.menu_item_id' => ['required', 'integer'],
             'items.*.qty' => ['required', 'integer', 'min:1', 'max:999'],
             'items.*.notes' => ['nullable', 'string', 'max:255'],
+            'items.*.modifiers' => ['nullable', 'array'],
+            'items.*.modifiers.*' => ['integer'],
         ]);
 
         $type = OrderType::from($validated['type']);
-        $table = null;
         if (! empty($validated['dining_table_id'])) {
             $table = DiningTable::query()
                 ->where('restaurant_id', $restaurant->id)
@@ -100,135 +117,29 @@ class PosController extends Controller
             ]);
         }
 
-        $menuItems = $restaurant->menuItems()
-            ->whereIn('id', array_column($validated['items'], 'menu_item_id'))
-            ->get()
-            ->keyBy('id');
-
-        $order = DB::transaction(function () use ($restaurant, $validated, $type, $menuItems, $table) {
-            $lines = [];
-
-            foreach ($validated['items'] as $line) {
-                $menuItem = $menuItems->get((int) $line['menu_item_id']);
-
-                if ($menuItem === null || ! $menuItem->isOrderable()) {
-                    throw ValidationException::withMessages([
-                        'items' => __('A selected item is unavailable or sold out: :name', [
-                            'name' => $menuItem?->name ?? __('unknown item'),
-                        ]),
-                    ]);
-                }
-
-                $qty = (int) $line['qty'];
-
-                $lines[] = [
-                    'menu_item_id' => $menuItem->id,
-                    'name' => $menuItem->name,
-                    'unit_price_paise' => $menuItem->price_paise,
-                    'qty' => $qty,
-                    'notes' => $line['notes'] ?? null,
-                    'line_total_paise' => $menuItem->price_paise * $qty,
-                ];
-            }
-
-            $subtotal = array_sum(array_column($lines, 'line_total_paise'));
-            $discount = min((int) ($validated['discount_paise'] ?? 0), $subtotal);
-            $taxable = $subtotal - $discount;
-
-            $taxRate = (float) ($restaurant->setting('tax_rate') ?? 0);
-            $rateInt = (int) $taxRate;
-            $regime = TaxCalculator::getRegimeForRestaurant($restaurant);
-            $inclusive = $restaurant->tax_mode === 'inclusive';
-
-            if ($taxRate > 0 && $taxable > 0) {
-                $break = app(TaxCalculator::class)->calculate($taxable, $rateInt, $regime, $inclusive);
-                $tax = $break['total_tax'];
-                $total = $inclusive ? $taxable : ($taxable + $tax);
-            } else {
-                $tax = 0;
-                $total = $taxable;
-            }
-
-            $paymentStatus = $validated['payment_status'];
-            $paid = (int) ($validated['paid_paise'] ?? 0);
-            if ($paymentStatus === 'paid') {
-                $paid = $total;
-            } elseif ($paymentStatus === 'unpaid') {
-                $paid = 0;
-            } else {
-                $paid = min(max($paid, 0), $total);
-                if ($paid === 0 || $paid >= $total) {
-                    throw ValidationException::withMessages(['paid_paise' => __('Partial payment must be between 0 and total.')]);
-                }
-            }
-            $due = max($total - $paid, 0);
-
-            $order = $restaurant->orders()->create([
-                'branch_id' => $this->current->branch()?->id,
-                'dining_table_id' => $table?->id,
-                'type' => $type,
-                'status' => OrderStatus::Pending,
-                'table_number' => $validated['table_number'] ?? null,
-                'customer_name' => $validated['customer_name'] ?? null,
-                'customer_phone' => $validated['customer_phone'] ?? null,
-                'notes' => $validated['notes'] ?? null,
-                'subtotal_paise' => $subtotal,
-                'discount_paise' => $discount,
-                'discount_reason' => $discount > 0 ? ($validated['discount_reason'] ?? null) : null,
-                'tax_paise' => $tax,
-                'total_paise' => $total,
-                'payment_method' => $validated['payment_method'],
-                'payment_status' => $paymentStatus,
-                'paid_paise' => $paid,
-                'due_paise' => $due,
-                'settled_at' => $due === 0 ? now() : null,
-                'created_by' => $this->current->user()?->id,
-                'waiter_id' => $table?->waiter_id,
-            ]);
-
-            $order->forceFill(['code' => '#'.str_pad((string) $order->id, 5, '0', STR_PAD_LEFT)])->save();
-
-            $taxRate = (float) ($restaurant->setting('tax_rate') ?? 0);
-            $rateInt = (int) $taxRate;
-            $regime = TaxCalculator::getRegimeForRestaurant($restaurant);
-            $inclusive = $restaurant->tax_mode === 'inclusive';
-
-            $taxableForBreakdown = $subtotal - $discount;
-            $break = app(TaxCalculator::class)->calculate($taxableForBreakdown, $rateInt, $regime, $inclusive);
-            $cgst = $break['cgst'];
-            $sgst = $break['sgst'];
-            $igst = $break['igst'];
-            $vat = $break['vat'];
-            $tax = $break['total_tax'];
-
-            $taxRegime = $regime;
-            $invoiceNo = 'INV-'.now()->year.'-'.str_pad((string) $order->id, 6, '0', STR_PAD_LEFT);
-            $order->forceFill([
-                'tax_regime' => $taxRegime,
-                'cgst_paise' => $cgst,
-                'sgst_paise' => $sgst,
-                'igst_paise' => $igst,
-                'vat_paise' => $vat,
-                'invoice_no' => $invoiceNo,
-            ])->save();
-
-            foreach ($lines as $line) {
-                $order->items()->create($line);
-
-                $inventory = Inventory::query()
-                    ->where('restaurant_id', $restaurant->id)
-                    ->where('menu_item_id', $line['menu_item_id'])
-                    ->lockForUpdate()
-                    ->first();
-                if ($inventory) {
-                    $newQty = max(0, (int) $inventory->quantity - (int) $line['qty']);
-                    $status = $newQty <= 0 ? 'out_of_stock' : ($newQty <= (int) $inventory->reorder_point ? 'low_stock' : 'in_stock');
-                    $inventory->update(['quantity' => $newQty, 'status' => $status]);
-                }
-            }
-
-            return $order;
-        });
+        $order = $this->orders->create($restaurant, $validated['items'], [
+            'type' => $type,
+            'dining_table_id' => $validated['dining_table_id'] ?? null,
+            'table_number' => $validated['table_number'] ?? null,
+            'customer_name' => $validated['customer_name'] ?? null,
+            'customer_phone' => $validated['customer_phone'] ?? null,
+            'notes' => $validated['notes'] ?? null,
+            'discount_paise' => $validated['discount_paise'] ?? 0,
+            'discount_reason' => $validated['discount_reason'] ?? null,
+            'payment_method' => $validated['payment_method'] ?? 'cash',
+            'payment_status' => $validated['payment_status'] ?? 'unpaid',
+            'paid_paise' => $validated['paid_paise'] ?? 0,
+            'redeem_points' => $validated['redeem_points'] ?? 0,
+            'client_uuid' => $validated['client_uuid'] ?? null,
+            'branch_id' => $this->current->branch()?->id,
+            'created_by' => $this->current->user()?->id,
+            'shift_id' => $this->current->user()
+                ? Shift::query()
+                    ->where('user_id', $this->current->user()->id)
+                    ->where('status', Shift::STATUS_OPEN)
+                    ->value('id')
+                : null,
+        ]);
 
         $this->notifyMembers($restaurant, new NewOrderPlaced($order), $this->current->user()?->id);
 

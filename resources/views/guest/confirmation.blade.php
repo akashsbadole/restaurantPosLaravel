@@ -55,12 +55,16 @@
             {{ __('Order something else') }}
         </a>
     </div>
+    @php
+        $statusUrl = route('guest.order.status', ['restaurant' => $restaurant, 'table' => $table, 'order' => $order->id]);
+        $initialStatus = $order->status->value;
+    @endphp
     <script>
         (function () {
-            const url = @json(route('guest.order.status', ['restaurant' => $restaurant, 'table' => $table, 'order' => $order->id]));
+            const url = @json($statusUrl);
             const el = document.getElementById('order-status');
             const terminal = ['served', 'completed', 'cancelled'];
-            let status = @json($order->status->value);
+            let status = @json($initialStatus);
             if (terminal.includes(status)) return;
             const timer = setInterval(async () => {
                 try {

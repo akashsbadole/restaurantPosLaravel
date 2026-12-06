@@ -28,6 +28,8 @@ class MenuController extends Controller
             'canManage' => $this->current->canManage(),
             'menuLimit' => $this->menuLimit($restaurant),
             'menuCount' => $restaurant->menuItems()->count(),
+            'modifierGroups' => $restaurant->modifierGroups()->with('options')->get(),
+            'itemsWithGroups' => $restaurant->menuItems()->with('modifierGroups')->get(),
         ]);
     }
 
@@ -127,6 +129,12 @@ class MenuController extends Controller
 
         $item->update($validated);
 
+        if ($request->exists('modifier_groups')) {
+            $ids = array_values(array_filter((array) $request->input('modifier_groups', [])));
+            $valid = $restaurant->modifierGroups()->whereIn('id', $ids)->pluck('id')->all();
+            $item->modifierGroups()->sync($valid);
+        }
+
         $message = __('Menu item updated.');
 
         if ($request->expectsJson()) {
@@ -161,6 +169,182 @@ class MenuController extends Controller
         $item->forceFill([$field => ! $item->{$field}])->save();
 
         $message = __('Menu item updated.');
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => $message]);
+        }
+
+        return back()->with('status', $message);
+    }
+
+    public function storeGroup(Request $request): JsonResponse|RedirectResponse
+    {
+        $restaurant = $this->current->restaurant();
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'min_select' => ['nullable', 'integer', 'min:0', 'max:20'],
+            'max_select' => ['nullable', 'integer', 'min:1', 'max:20'],
+        ]);
+
+        $restaurant->modifierGroups()->create([
+            'name' => $validated['name'],
+            'min_select' => $validated['min_select'] ?? 0,
+            'max_select' => $validated['max_select'] ?? 1,
+            'sort_order' => (int) $restaurant->modifierGroups()->max('sort_order') + 1,
+        ]);
+
+        $message = __('Modifier group added.');
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => $message]);
+        }
+
+        return back()->with('status', $message);
+    }
+
+    public function updateGroup(Request $request, int $groupId): JsonResponse|RedirectResponse
+    {
+        $group = $this->current->restaurant()->modifierGroups()->findOrFail($groupId);
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'min_select' => ['nullable', 'integer', 'min:0', 'max:20'],
+            'max_select' => ['nullable', 'integer', 'min:1', 'max:20'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+
+        $group->update([
+            'name' => $validated['name'],
+            'min_select' => $validated['min_select'] ?? 0,
+            'max_select' => $validated['max_select'] ?? 1,
+            'is_active' => $validated['is_active'] ?? $group->is_active,
+        ]);
+
+        $message = __('Modifier group updated.');
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => $message]);
+        }
+
+        return back()->with('status', $message);
+    }
+
+    public function destroyGroup(Request $request, int $groupId): JsonResponse|RedirectResponse
+    {
+        $group = $this->current->restaurant()->modifierGroups()->findOrFail($groupId);
+        $group->delete();
+
+        $message = __('Modifier group removed.');
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => $message]);
+        }
+
+        return back()->with('status', $message);
+    }
+
+    public function storeOption(Request $request, int $groupId): JsonResponse|RedirectResponse
+    {
+        $group = $this->current->restaurant()->modifierGroups()->findOrFail($groupId);
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'price' => ['nullable', 'numeric', 'min:0', 'max:1000000'],
+        ]);
+
+        $group->options()->create([
+            'name' => $validated['name'],
+            'price_paise' => (int) round(((float) ($validated['price'] ?? 0)) * 100),
+            'sort_order' => (int) $group->options()->max('sort_order') + 1,
+        ]);
+
+        $message = __('Modifier option added.');
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => $message]);
+        }
+
+        return back()->with('status', $message);
+    }
+
+    public function updateOption(Request $request, int $optionId): JsonResponse|RedirectResponse
+    {
+        $option = $this->current->restaurant()->modifierGroups()
+            ->with('options')
+            ->get()
+            ->flatMap->options
+            ->firstWhere('id', $optionId);
+        abort_unless($option, 404);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'price' => ['nullable', 'numeric', 'min:0', 'max:1000000'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+
+        $option->update([
+            'name' => $validated['name'],
+            'price_paise' => (int) round(((float) ($validated['price'] ?? 0)) * 100),
+            'is_active' => $validated['is_active'] ?? $option->is_active,
+        ]);
+
+        $message = __('Modifier option updated.');
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => $message]);
+        }
+
+        return back()->with('status', $message);
+    }
+
+    public function destroyOption(Request $request, int $optionId): JsonResponse|RedirectResponse
+    {
+        $option = $this->current->restaurant()->modifierGroups()
+            ->with('options')
+            ->get()
+            ->flatMap->options
+            ->firstWhere('id', $optionId);
+        abort_unless($option, 404);
+        $option->delete();
+
+        $message = __('Modifier option removed.');
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => $message]);
+        }
+
+        return back()->with('status', $message);
+    }
+
+    public function attachGroup(Request $request, int $itemId): JsonResponse|RedirectResponse
+    {
+        $restaurant = $this->current->restaurant();
+        $item = $restaurant->menuItems()->findOrFail($itemId);
+        $validated = $request->validate([
+            'modifier_group_id' => ['required', 'integer'],
+        ]);
+
+        if (! $restaurant->modifierGroups()->whereKey($validated['modifier_group_id'])->exists()) {
+            throw ValidationException::withMessages([
+                'modifier_group_id' => __('That modifier group does not exist.'),
+            ]);
+        }
+
+        $item->modifierGroups()->syncWithoutDetaching([$validated['modifier_group_id']]);
+
+        $message = __('Modifier group attached.');
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => $message]);
+        }
+
+        return back()->with('status', $message);
+    }
+
+    public function detachGroup(Request $request, int $itemId, int $groupId): JsonResponse|RedirectResponse
+    {
+        $item = $this->current->restaurant()->menuItems()->findOrFail($itemId);
+        $item->modifierGroups()->detach($groupId);
+
+        $message = __('Modifier group detached.');
 
         if ($request->expectsJson()) {
             return response()->json(['status' => $message]);

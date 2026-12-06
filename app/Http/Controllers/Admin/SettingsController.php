@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateSettingsRequest;
 use App\Support\CurrentRestaurant;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -23,7 +24,7 @@ class SettingsController extends Controller
         ]);
     }
 
-    public function update(UpdateSettingsRequest $request): RedirectResponse
+    public function update(UpdateSettingsRequest $request): JsonResponse|RedirectResponse
     {
         $restaurant = $this->current->restaurant();
 
@@ -46,6 +47,21 @@ class SettingsController extends Controller
         $restaurant->setSetting('receipt_address', $request->validated('receipt_address') ?: null);
         $restaurant->setSetting('receipt_phone', $request->validated('receipt_phone') ?: null);
 
-        return redirect()->route('admin.settings')->with('status', __('Settings saved.'));
+        // Feature toggles
+        $restaurant->setSetting('online_ordering_enabled', $request->boolean('online_ordering_enabled') ? '1' : '0');
+        $restaurant->setSetting('require_shift', $request->boolean('require_shift') ? '1' : '0');
+        $restaurant->setSetting('recipe_deduction_enabled', $request->boolean('recipe_deduction_enabled') ? '1' : '0');
+        $restaurant->setSetting('low_stock_whatsapp_digest', $request->boolean('low_stock_whatsapp_digest') ? '1' : '0');
+        $restaurant->setSetting('delivery_fee_paise', (string) (int) round(((float) $request->input('delivery_fee', 0)) * 100));
+        $restaurant->setSetting('loyalty_points_per_100_paise', (string) (int) $request->input('loyalty_points_per_100_paise', 1));
+        $restaurant->setSetting('loyalty_redeem_rate_paise', (string) (int) $request->input('loyalty_redeem_rate_paise', 10));
+
+        $message = __('Settings saved.');
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => $message]);
+        }
+
+        return redirect()->route('admin.settings')->with('status', $message);
     }
 }

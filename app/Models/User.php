@@ -60,4 +60,9 @@ class User extends Authenticatable
 
         return $role !== null && in_array($role, RestaurantRole::manage(), true);
     }
+
+    public function hasMarketingConsent(): bool
+    {
+        return $this->marketing_consent_at !== null && $this->marketing_opted_out_at === null;
+    }
 }

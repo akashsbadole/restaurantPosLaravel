@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use App\Enums\InventoryStatus;
+use App\Support\BelongsToRestaurant;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
@@ -22,6 +24,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 ])]
 class MenuItem extends Model
 {
+    use BelongsToRestaurant;
+
     protected function casts(): array
     {
         return [
@@ -50,6 +54,16 @@ class MenuItem extends Model
     public function inventory(): HasOne
     {
         return $this->hasOne(Inventory::class);
+    }
+
+    public function modifierGroups(): BelongsToMany
+    {
+        return $this->belongsToMany(ModifierGroup::class, 'menu_item_modifier_group');
+    }
+
+    public function recipeItems(): HasMany
+    {
+        return $this->hasMany(RecipeItem::class);
     }
 
     public function isOrderable(): bool

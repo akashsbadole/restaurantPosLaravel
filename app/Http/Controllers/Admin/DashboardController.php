@@ -57,9 +57,7 @@ class DashboardController extends Controller
             'todayCashPaise' => $todayCashPaise,
             'todayUpiPaise' => $todayUpiPaise,
             'lowStockCount' => $lowStockCount,
-            'trialDaysLeft' => $subscription?->isTrialing()
-                ? (int) now()->diffInDays($subscription->trial_ends_at, false)
-                : null,
+            'trialDaysLeft' => $subscription?->trialDaysLeft(),
             'setupChecklist' => $checklist,
         ]);
     }

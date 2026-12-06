@@ -11,13 +11,6 @@
             </div>
         @endif
 
-        @if ($trialDaysLeft !== null && $trialDaysLeft <= 7)
-            <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800 ring-1 ring-amber-200">
-                <span>{{ __('Your :days-day trial ends soon. Choose a plan to keep premium features.', ['days' => $trialDaysLeft]) }}</span>
-                <a href="{{ route('billing.plans') }}" class="glass-btn glass-btn-primary !py-1.5 text-xs">{{ __('Choose a plan') }}</a>
-            </div>
-        @endif
-
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 border border-slate-200 rounded-xl">
             @php
                 $cards = [

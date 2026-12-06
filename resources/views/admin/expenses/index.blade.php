@@ -25,7 +25,7 @@
         <div class="grid gap-6 lg:grid-cols-2">
             <div class="glass-card p-6">
                 <h2 class="font-bold text-black">{{ __('Add expense') }}</h2>
-                <form method="POST" action="{{ route('admin.expenses.store') }}" class="mt-4 grid gap-3 sm:grid-cols-2">
+                <form method="POST" action="{{ route('admin.expenses.store') }}" data-ajax class="mt-4 grid gap-3 sm:grid-cols-2">
                     @csrf
                     <div><x-input-label for="ex_category" :value="__('Category')" /><x-text-input id="ex_category" name="category" class="mt-1 block w-full" placeholder="Rent / Salary / Gas" required /></div>
                     <div><x-input-label for="ex_vendor" :value="__('Vendor (optional)')" /><x-text-input id="ex_vendor" name="vendor_name" class="mt-1 block w-full" /></div>
@@ -39,7 +39,7 @@
 
             <div class="glass-card p-6">
                 <h2 class="font-bold text-black">{{ __('Add purchase') }}</h2>
-                <form method="POST" action="{{ route('admin.purchases.store') }}" class="mt-4 grid gap-3 sm:grid-cols-2">
+                <form method="POST" action="{{ route('admin.purchases.store') }}" data-ajax class="mt-4 grid gap-3 sm:grid-cols-2">
                     @csrf
                     <div><x-input-label for="pu_item" :value="__('Item')" /><x-text-input id="pu_item" name="item_name" class="mt-1 block w-full" placeholder="Vegetables / Oil" required /></div>
                     <div><x-input-label for="pu_supplier" :value="__('Supplier (optional)')" /><x-text-input id="pu_supplier" name="supplier_name" class="mt-1 block w-full" /></div>

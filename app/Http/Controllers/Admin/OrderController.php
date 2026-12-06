@@ -5,8 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
-use App\Models\Inventory;
+use App\Models\Shift;
 use App\Notifications\OrderStatusChanged;
+use App\Services\Inventory\InventoryService;
+use App\Services\Ordering\LoyaltyService;
+use App\Services\Ordering\PaymentService;
 use App\Services\Tax\TaxCalculator;
 use App\Support\CurrentRestaurant;
 use Dompdf\Dompdf;
@@ -20,7 +23,12 @@ use Illuminate\View\View;
 
 class OrderController extends Controller
 {
-    public function __construct(private CurrentRestaurant $current) {}
+    public function __construct(
+        private CurrentRestaurant $current,
+        private InventoryService $inventory,
+        private LoyaltyService $loyalty,
+        private PaymentService $payments,
+    ) {}
 
     public function index(Request $request): View
     {
@@ -53,7 +61,7 @@ class OrderController extends Controller
     {
         $order = $this->current->restaurant()
             ->orders()
-            ->with(['items', 'creator', 'branch', 'diningTable', 'waiter', 'cancelledBy'])
+            ->with(['items.modifiers', 'payments', 'creator', 'branch', 'diningTable', 'waiter', 'cancelledBy'])
             ->findOrFail($orderId);
 
         return view('admin.orders.show', [
@@ -99,24 +107,14 @@ class OrderController extends Controller
                 $updates['cancelled_at'] = now();
                 $updates['cancelled_by'] = $request->user()?->id;
 
-                foreach ($order->items as $item) {
-                    if (! $item->menu_item_id) {
-                        continue;
-                    }
-                    $inventory = Inventory::query()
-                        ->where('restaurant_id', $order->restaurant_id)
-                        ->where('menu_item_id', $item->menu_item_id)
-                        ->lockForUpdate()
-                        ->first();
-                    if ($inventory) {
-                        $newQty = (int) $inventory->quantity + (int) $item->qty;
-                        $status = $newQty <= 0 ? 'out_of_stock' : ($newQty <= (int) $inventory->reorder_point ? 'low_stock' : 'in_stock');
-                        $inventory->update(['quantity' => $newQty, 'status' => $status]);
-                    }
-                }
+                $this->inventory->restoreForOrder($order);
             }
             $order->update($updates);
         });
+
+        if ($next === OrderStatus::Completed) {
+            $this->loyalty->award($order->load('customer'));
+        }
 
         $order->restaurant->members()
             ->where('users.id', '!=', $request->user()?->id)
@@ -144,10 +142,20 @@ class OrderController extends Controller
         }
         $order = $this->current->restaurant()->orders()->findOrFail($orderId);
         $validated = $request->validate([
-            'payment_method' => ['required', 'in:cash,upi,card'],
-            'amount_paise' => ['nullable', 'integer', 'min:1'],
+            'payment_method' => ['nullable', 'required_without:payments', 'in:cash,upi,card'],
+            'amount_paise' => ['nullable', 'required_without:payments', 'integer', 'min:1'],
+            'payments' => ['nullable', 'array'],
+            'payments.*.method' => ['required_with:payments', 'in:cash,upi,card'],
+            'payments.*.amount_paise' => ['required_with:payments', 'integer', 'min:1'],
         ]);
-        $amount = min((int) ($validated['amount_paise'] ?? $order->due_paise), (int) $order->due_paise);
+
+        $payments = $validated['payments'] ?? [[
+            'method' => $validated['payment_method'],
+            'amount_paise' => $validated['amount_paise'],
+        ]];
+
+        $total = array_sum(array_map(fn ($p) => (int) $p['amount_paise'], $payments));
+        $amount = min($total, (int) $order->due_paise);
         if ($amount <= 0) {
             $message = __('Order is already settled.');
 
@@ -157,19 +165,116 @@ class OrderController extends Controller
 
             return back()->with('status', $message);
         }
-        $paid = (int) $order->paid_paise + $amount;
-        $due = max((int) $order->total_paise - $paid, 0);
-        $order->update([
-            'payment_method' => $validated['payment_method'],
-            'payment_status' => $due === 0 ? 'paid' : 'partial',
-            'paid_paise' => $paid,
-            'due_paise' => $due,
-            'settled_at' => $due === 0 ? now() : $order->settled_at,
+
+        $shift = $this->current->user()
+            ? Shift::query()
+                ->where('user_id', $this->current->user()->id)
+                ->where('status', Shift::STATUS_OPEN)
+                ->value('id')
+            : null;
+
+        $this->payments->record($order, $payments, $shift ? Shift::find($shift) : null);
+
+        AuditLog::record('order.payment_settled', $order, 'Order payment settled', null, [
+            'amount_paise' => $amount,
+            'payments' => $payments,
+            'paid_paise' => $order->paid_paise,
+            'due_paise' => $order->due_paise,
         ]);
 
-        AuditLog::record('order.payment_settled', $order, 'Order payment settled', null, ['amount_paise' => $amount, 'payment_method' => $order->payment_method, 'paid_paise' => $order->paid_paise, 'due_paise' => $order->due_paise]);
+        $message = __('Payment recorded for :code.', ['code' => $order->code]);
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => $message]);
+        }
+
+        return back()->with('status', $message);
+    }
+
+    public function settleSplit(Request $request, int $orderId): JsonResponse|RedirectResponse
+    {
+        if (! $this->current->canManage() && ! $this->current->hasRole('cashier')) {
+            abort(403);
+        }
+        $order = $this->current->restaurant()->orders()->with('items')->findOrFail($orderId);
+        $validated = $request->validate([
+            'guest_label' => ['required', 'string', 'max:60'],
+            'payment_method' => ['required', 'in:cash,upi,card'],
+        ]);
+
+        $label = $validated['guest_label'];
+        $items = $order->items->where('guest_label', $label);
+        if ($items->isEmpty()) {
+            $message = __('No items assigned to that guest.');
+
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $message], 422);
+            }
+
+            return back()->with('error', $message);
+        }
+
+        $subtotal = (int) $items->sum('line_total_paise');
+        $share = $order->total_paise > 0 ? (int) round($subtotal * $order->total_paise / max(1, $order->subtotal_paise)) : $subtotal;
+        $amount = min($share, (int) $order->due_paise);
+
+        if ($amount <= 0) {
+            $message = __('Order is already settled.');
+
+            if ($request->expectsJson()) {
+                return response()->json(['status' => $message]);
+            }
+
+            return back()->with('status', $message);
+        }
+
+        $shift = $this->current->user()
+            ? Shift::query()
+                ->where('user_id', $this->current->user()->id)
+                ->where('status', Shift::STATUS_OPEN)
+                ->value('id')
+            : null;
+
+        $this->payments->record($order, [[
+            'method' => $validated['payment_method'],
+            'amount_paise' => $amount,
+        ]], $shift ? Shift::find($shift) : null);
+
+        AuditLog::record('order.payment_settled', $order, 'Split payment settled', null, [
+            'guest_label' => $label,
+            'amount_paise' => $amount,
+        ]);
 
         $message = __('Payment recorded for :code.', ['code' => $order->code]);
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => $message]);
+        }
+
+        return back()->with('status', $message);
+    }
+
+    public function assignSplit(Request $request, int $orderId): JsonResponse|RedirectResponse
+    {
+        if (! $this->current->canManage() && ! $this->current->hasRole('cashier')) {
+            abort(403);
+        }
+        $order = $this->current->restaurant()->orders()->with('items')->findOrFail($orderId);
+        $validated = $request->validate([
+            'labels' => ['required', 'array'],
+            'labels.*.item_id' => ['required', 'integer'],
+            'labels.*.guest_label' => ['nullable', 'string', 'max:60'],
+        ]);
+
+        $byId = $order->items->keyBy('id');
+        foreach ($validated['labels'] as $row) {
+            $item = $byId->get((int) $row['item_id']);
+            if ($item) {
+                $item->update(['guest_label' => $row['guest_label'] ?: null]);
+            }
+        }
+
+        $message = __('Split labels updated.');
 
         if ($request->expectsJson()) {
             return response()->json(['status' => $message]);
@@ -201,21 +306,7 @@ class OrderController extends Controller
             ]);
 
             if ($restock && $firstRefund) {
-                foreach ($order->items as $item) {
-                    if (! $item->menu_item_id) {
-                        continue;
-                    }
-                    $inventory = Inventory::query()
-                        ->where('restaurant_id', $order->restaurant_id)
-                        ->where('menu_item_id', $item->menu_item_id)
-                        ->lockForUpdate()
-                        ->first();
-                    if ($inventory) {
-                        $newQty = (int) $inventory->quantity + (int) $item->qty;
-                        $status = $newQty <= 0 ? 'out_of_stock' : ($newQty <= (int) $inventory->reorder_point ? 'low_stock' : 'in_stock');
-                        $inventory->update(['quantity' => $newQty, 'status' => $status]);
-                    }
-                }
+                $this->inventory->restoreForOrder($order);
             }
         });
 
@@ -278,21 +369,7 @@ class OrderController extends Controller
 
         DB::transaction(function () use ($order, $validated, $menuItems, $restaurant) {
             // reverse old stock
-            foreach ($order->items as $old) {
-                if (! $old->menu_item_id) {
-                    continue;
-                }
-                $inv = Inventory::query()
-                    ->where('restaurant_id', $restaurant->id)
-                    ->where('menu_item_id', $old->menu_item_id)
-                    ->lockForUpdate()
-                    ->first();
-                if ($inv) {
-                    $newQty = (int) $inv->quantity + (int) $old->qty;
-                    $status = $newQty <= 0 ? 'out_of_stock' : ($newQty <= (int) $inv->reorder_point ? 'low_stock' : 'in_stock');
-                    $inv->update(['quantity' => $newQty, 'status' => $status]);
-                }
-            }
+            $this->inventory->restoreForOrder($order);
 
             $order->items()->delete();
 
@@ -341,17 +418,10 @@ class OrderController extends Controller
 
             foreach ($lines as $line) {
                 $order->items()->create($line);
-                $inv = Inventory::query()
-                    ->where('restaurant_id', $restaurant->id)
-                    ->where('menu_item_id', $line['menu_item_id'])
-                    ->lockForUpdate()
-                    ->first();
-                if ($inv) {
-                    $newQty = max(0, (int) $inv->quantity - (int) $line['qty']);
-                    $status = $newQty <= 0 ? 'out_of_stock' : ($newQty <= (int) $inv->reorder_point ? 'low_stock' : 'in_stock');
-                    $inv->update(['quantity' => $newQty, 'status' => $status]);
-                }
             }
+
+            $order->load('items');
+            $this->inventory->deductForOrder($order);
         });
 
         AuditLog::record('order.items_updated', $order, 'Order items updated', null, ['items' => count($validated['items'])]);
@@ -369,7 +439,7 @@ class OrderController extends Controller
     {
         $order = $this->current->restaurant()
             ->orders()
-            ->with(['items', 'restaurant', 'creator', 'branch', 'diningTable', 'waiter'])
+            ->with(['items.modifiers', 'payments', 'restaurant', 'creator', 'branch', 'diningTable', 'waiter'])
             ->findOrFail($orderId);
 
         $restaurant = $order->restaurant;
@@ -384,7 +454,7 @@ class OrderController extends Controller
     {
         $order = $this->current->restaurant()
             ->orders()
-            ->with(['items', 'restaurant', 'creator', 'branch', 'diningTable', 'waiter'])
+            ->with(['items.modifiers', 'payments', 'restaurant', 'creator', 'branch', 'diningTable', 'waiter'])
             ->findOrFail($orderId);
 
         $restaurant = $order->restaurant;

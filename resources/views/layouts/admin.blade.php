@@ -106,6 +106,20 @@
             </header>
 
             <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8 print:p-0">
+                @if (($trialBanner ?? null) !== null)
+                    @if ($trialBanner['state'] === 'active')
+                        <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800 ring-1 ring-amber-200 print:hidden">
+                            <span>{{ __('Your :days-day trial ends soon. Choose a plan to keep premium features.', ['days' => $trialBanner['daysLeft']]) }}</span>
+                            <a href="{{ route('billing.plans') }}" class="glass-btn glass-btn-primary !py-1.5 text-xs">{{ __('Choose a plan') }}</a>
+                        </div>
+                    @else
+                        <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-200 print:hidden">
+                            <span>{{ __('Your 14-day trial has expired. Subscribe to keep premium features.') }}</span>
+                            <a href="{{ route('billing.plans') }}" class="glass-btn glass-btn-primary !py-1.5 text-xs">{{ __('Subscribe now') }}</a>
+                        </div>
+                    @endif
+                @endif
+
                 {{ $slot }}
             </main>
             <footer class="mt-auto w-full border-t border-slate-200 bg-white px-4 py-3 text-xs text-slate-500 sm:px-6 lg:px-8 print:hidden">
@@ -140,5 +154,13 @@
             };
         }
     </script>
+    <div x-data="toasts()" x-init="init()" class="fixed bottom-4 right-4 z-[80] flex w-full max-w-xs flex-col gap-2 print:hidden">
+        <template x-for="t in items" :key="t.id">
+            <div class="rounded-xl px-4 py-3 text-sm font-medium text-white shadow-lg ring-1"
+                 :class="t.type === 'error' ? 'bg-red-600 ring-red-700' : 'bg-emerald-600 ring-emerald-700'"
+                 x-text="t.message"></div>
+        </template>
+    </div>
+    <script src="{{ asset('js/pwa.js') }}" defer></script>
 </body>
 </html>

@@ -16,6 +16,7 @@
                 </div>
                 <button class="glass-btn glass-btn-primary">{{ __('Apply') }}</button>
                 <a href="{{ route('admin.reports.export', ['from'=>$from,'to'=>$to]) }}" class="glass-btn glass-btn-blue">{{ __('Export CSV') }}</a>
+                <a href="{{ route('admin.reports.gstr', ['from'=>$from,'to'=>$to]) }}" class="glass-btn glass-btn-blue">{{ __('GSTR-1 CSV') }}</a>
             </form>
         </div>
 
@@ -58,6 +59,37 @@
                         </div>
                     @empty
                         <p class="text-sm text-slate-400">{{ __('No category sales in this period.') }}</p>
+                    @endforelse
+                </div>
+            </div>
+        </div>
+
+        <div class="grid gap-6 lg:grid-cols-2">
+            <div class="glass-card p-5 border border-slate-200">
+                <h2 class="font-bold text-black mb-4">{{ __('Sales by hour') }}</h2>
+                <div class="space-y-1">
+                    @foreach ($heatmap as $hour => $count)
+                        @php($max = max($heatmap) ?: 1)
+                        <div class="flex items-center gap-2 text-xs">
+                            <span class="w-10 text-slate-400">{{ sprintf('%02d:00', $hour) }}</span>
+                            <div class="h-3 flex-1 rounded bg-slate-100">
+                                <div class="h-3 rounded bg-blue-500" style="width: {{ round($count / $max * 100) }}%"></div>
+                            </div>
+                            <span class="w-8 text-end text-slate-500">{{ $count }}</span>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+            <div class="glass-card p-5 border border-slate-200">
+                <h2 class="font-bold text-black mb-4">{{ __('Staff performance') }}</h2>
+                <div class="space-y-2">
+                    @forelse($staffPerformance as $row)
+                        <div class="flex items-center justify-between gap-3 rounded-xl bg-white/60 p-3 text-sm">
+                            <div class="font-medium text-slate-700">{{ $row['name'] }}</div>
+                            <div class="font-semibold">{{ number_format($row['revenue']/100,2) }}</div>
+                        </div>
+                    @empty
+                        <p class="text-sm text-slate-400">{{ __('No staff sales in this period.') }}</p>
                     @endforelse
                 </div>
             </div>

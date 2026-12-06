@@ -75,6 +75,7 @@ class KitchenController extends Controller
                 'name' => $item->name,
                 'qty' => $item->qty,
                 'notes' => $item->notes,
+                'modifiers' => $item->modifiers->map(fn ($m) => $m->name)->values(),
             ])->values(),
             'next_statuses' => array_map(fn (OrderStatus $status) => [
                 'value' => $status->value,

@@ -38,6 +38,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'cancelled_by',
     'created_by',
     'waiter_id',
+    'customer_id',
+    'shift_id',
+    'client_uuid',
+    'guest_id',
 ])]
 class Order extends Model
 {
@@ -92,6 +96,21 @@ class Order extends Model
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class);
+    }
+
+    public function shift(): BelongsTo
+    {
+        return $this->belongsTo(Shift::class);
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(OrderPayment::class);
     }
 
     public function isTerminal(): bool

@@ -68,6 +68,36 @@ class Restaurant extends Model
         return $this->hasMany(Order::class);
     }
 
+    public function customers(): HasMany
+    {
+        return $this->hasMany(Customer::class);
+    }
+
+    public function diningTables(): HasMany
+    {
+        return $this->hasMany(DiningTable::class);
+    }
+
+    public function modifierGroups(): HasMany
+    {
+        return $this->hasMany(ModifierGroup::class);
+    }
+
+    public function shifts(): HasMany
+    {
+        return $this->hasMany(Shift::class);
+    }
+
+    public function reservations(): HasMany
+    {
+        return $this->hasMany(Reservation::class);
+    }
+
+    public function rawIngredients(): HasMany
+    {
+        return $this->hasMany(RawIngredient::class);
+    }
+
     public function setting(string $key, ?string $default = null): ?string
     {
         $cached = $this->settings->firstWhere('key', $key);

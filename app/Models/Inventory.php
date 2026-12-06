@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\InventoryStatus;
+use App\Support\BelongsToRestaurant;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['restaurant_id', 'menu_item_id', 'quantity', 'reorder_point', 'max_stock', 'status'])]
 class Inventory extends Model
 {
+    use BelongsToRestaurant;
+
     protected function casts(): array
     {
         return [

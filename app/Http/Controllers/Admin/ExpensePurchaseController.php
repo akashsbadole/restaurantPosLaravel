@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\Expense;
 use App\Models\Purchase;
 use App\Support\CurrentRestaurant;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -40,7 +41,7 @@ class ExpensePurchaseController extends Controller
         ]);
     }
 
-    public function storeExpense(Request $request): RedirectResponse
+    public function storeExpense(Request $request): JsonResponse|RedirectResponse
     {
         $restaurant = $this->current->restaurant();
         $data = $request->validate([
@@ -66,10 +67,16 @@ class ExpensePurchaseController extends Controller
 
         AuditLog::record('expense.created', $expense, 'Expense added', null, $expense->only(['category', 'amount_paise', 'expense_date', 'payment_method']));
 
-        return back()->with('status', __('Expense saved.'));
+        $message = __('Expense saved.');
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => $message]);
+        }
+
+        return back()->with('status', $message);
     }
 
-    public function storePurchase(Request $request): RedirectResponse
+    public function storePurchase(Request $request): JsonResponse|RedirectResponse
     {
         $restaurant = $this->current->restaurant();
         $data = $request->validate([
@@ -99,6 +106,12 @@ class ExpensePurchaseController extends Controller
 
         AuditLog::record('purchase.created', $purchase, 'Purchase added', null, $purchase->only(['item_name', 'total_paise', 'purchase_date', 'payment_method']));
 
-        return back()->with('status', __('Purchase saved.'));
+        $message = __('Purchase saved.');
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => $message]);
+        }
+
+        return back()->with('status', $message);
     }
 }

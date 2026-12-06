@@ -15,6 +15,10 @@
         <div class="mb-4 flex flex-wrap gap-2 print:hidden">
             <button type="button" onclick="window.print()" class="glass-btn glass-btn-primary text-sm">{{ __('Print receipt') }}</button>
             <a href="{{ route('admin.orders.receipt.pdf', $order) }}" target="_blank" class="glass-btn glass-btn-blue text-sm">{{ __('Open PDF') }}</a>
+            @if($restaurant->setting('whatsapp_number'))
+                @php($waText = $restaurant->name . ' - ' . $order->code . ' - ' . __('Total') . ' ' . $order->restaurant->currency . ' ' . number_format($order->total_paise / 100, 2))
+                <a href="{{ \App\Support\WhatsApp::link($restaurant->setting('whatsapp_number'), $waText) }}" target="_blank" rel="noopener" class="glass-btn glass-btn-blue text-sm">{{ __('WhatsApp') }}</a>
+            @endif
             <a href="{{ route('admin.orders.show', $order) }}" class="glass-btn glass-btn-blue text-sm">{{ __('Back to order') }}</a>
         </div>
 
@@ -100,6 +104,9 @@
                             <tr class="border-b border-slate-100">
                                 <td class="px-3 py-3 font-medium text-slate-700">
                                     {{ $item->name }}
+                                    @if($item->modifiers->isNotEmpty())
+                                        <div class="text-xs text-slate-500">{{ $item->modifiers->pluck('name')->implode(', ') }}</div>
+                                    @endif
                                     @if($item->menuItem?->hsn_sac)
                                         <div class="text-xs text-slate-400">HSN/SAC: {{ $item->menuItem->hsn_sac }}</div>
                                     @endif
@@ -184,6 +191,17 @@
                         <dt>{{ __('Due') }}</dt>
                         <dd>{{ number_format(($order->due_paise ?? 0) / 100, 2) }} {{ $order->restaurant->currency }}</dd>
                     </div>
+                    @if($order->payments->isNotEmpty())
+                        <div class="mt-2 border-t border-slate-100 pt-2">
+                            <div class="text-xs font-semibold text-slate-500">{{ __('Payments') }}</div>
+                            @foreach($order->payments as $payment)
+                                <div class="flex justify-between text-xs text-slate-500">
+                                    <span>{{ strtoupper($payment->method) }}</span>
+                                    <span>{{ number_format($payment->amount_paise / 100, 2) }}</span>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
                 </dl>
             </div>
 

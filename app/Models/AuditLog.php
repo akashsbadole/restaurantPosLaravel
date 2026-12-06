@@ -2,12 +2,16 @@
 
 namespace App\Models;
 
+use App\Support\BelongsToRestaurant;
+use App\Support\CurrentRestaurant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class AuditLog extends Model
 {
+    use BelongsToRestaurant;
+
     protected $fillable = [
         'restaurant_id', 'branch_id', 'user_id', 'auditable_type', 'auditable_id',
         'action', 'description', 'old_values', 'new_values', 'ip_address',
@@ -39,8 +43,9 @@ class AuditLog extends Model
     public static function record(string $action, ?Model $auditable = null, ?string $description = null, ?array $old = null, ?array $new = null): self
     {
         $req = request();
-        $restaurantId = session('current_restaurant_id');
-        $branchId = session('current_branch_id');
+        $current = app(CurrentRestaurant::class);
+        $restaurantId = static::currentRestaurantId();
+        $branchId = $current->branch()?->id;
 
         return self::query()->create([
             'restaurant_id' => $restaurantId,

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\BelongsToRestaurant;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,6 +20,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 ])]
 class Subscription extends Model
 {
+    use BelongsToRestaurant;
+
     public const STATUS_TRIALING = 'trialing';
 
     public const STATUS_ACTIVE = 'active';
@@ -70,5 +73,28 @@ class Subscription extends Model
         return $this->status === self::STATUS_TRIALING
             && $this->trial_ends_at !== null
             && $this->trial_ends_at->isFuture();
+    }
+
+    /**
+     * Whole days remaining in the trial, or null when there is no trial end date.
+     * Never negative: an elapsed trial reports 0.
+     */
+    public function trialDaysLeft(): ?int
+    {
+        if ($this->trial_ends_at === null) {
+            return null;
+        }
+
+        return max(0, (int) ceil(now()->diffInSeconds($this->trial_ends_at) / 86400));
+    }
+
+    /**
+     * True when the trial end date has passed and no usable paid period is active.
+     */
+    public function isTrialExpired(): bool
+    {
+        return $this->trial_ends_at !== null
+            && $this->trial_ends_at->isPast()
+            && ! $this->isUsable();
     }
 }

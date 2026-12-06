@@ -1,47 +1,44 @@
-const CACHE = 'Appixen -v1';
-const ASSETS = ['/', '/manifest.webmanifest', '/icon.svg'];
+const CACHE = 'appixen-shell-v1';
+const SHELL = ['/', '/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', (event) => {
-    event.waitUntil(
-        caches.open(CACHE).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
-    );
+    event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
     event.waitUntil(
-        caches.keys()
-            .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
-            .then(() => self.clients.claim())
+        caches.keys().then((keys) =>
+            Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
+        ).then(() => self.clients.claim())
     );
 });
 
 self.addEventListener('fetch', (event) => {
-    const request = event.request;
+    const req = event.request;
 
-    if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) {
+    if (req.method !== 'GET') {
         return;
     }
 
-    if (request.mode === 'navigate') {
+    const url = new URL(req.url);
+    if (url.origin !== self.location.origin) {
+        return;
+    }
+
+    // Network-first for pages/navigation; fall back to cache when offline.
+    if (req.mode === 'navigate') {
         event.respondWith(
-            fetch(request)
-                .then((response) => {
-                    const copy = response.clone();
-                    caches.open(CACHE).then((cache) => cache.put(request, copy));
-                    return response;
-                })
-                .catch(() => caches.match(request).then((cached) => cached || Response.error()))
+            fetch(req).catch(() => caches.match(req).then((hit) => hit || caches.match('/')))
         );
         return;
     }
 
+    // Cache-first for static assets.
     event.respondWith(
-        caches.match(request).then((cached) => cached || fetch(request).then((response) => {
-            if (response.ok) {
-                const copy = response.clone();
-                caches.open(CACHE).then((cache) => cache.put(request, copy));
-            }
-            return response;
+        caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+            const copy = res.clone();
+            caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
+            return res;
         }))
     );
 });

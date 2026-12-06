@@ -50,7 +50,7 @@
         <tbody>
             @foreach($order->items as $item)
                 <tr>
-                    <td>{{ $item->name }}</td>
+                    <td>{{ $item->name }}@if($item->modifiers->isNotEmpty())<div class="muted" style="font-size:8px;">{{ $item->modifiers->pluck('name')->implode(', ') }}</div>@endif</td>
                     <td class="center">{{ $item->qty }}</td>
                     <td class="right">{{ number_format($item->line_total_paise / 100, 2) }}</td>
                 </tr>
@@ -75,6 +75,9 @@
         <tr><td>Paid</td><td class="right">{{ number_format(($order->paid_paise ?? 0) / 100, 2) }}</td></tr>
         <tr><td>Due</td><td class="right">{{ number_format(($order->due_paise ?? 0) / 100, 2) }}</td></tr>
         @if(($order->refund_paise ?? 0) > 0)<tr><td>Refund</td><td class="right">{{ number_format($order->refund_paise / 100, 2) }}</td></tr>@endif
+        @foreach($order->payments as $payment)
+            <tr><td class="muted">Paid ({{ strtoupper($payment->method) }})</td><td class="right muted">{{ number_format($payment->amount_paise / 100, 2) }}</td></tr>
+        @endforeach
     </table>
 
     @if($upiQrSvg)

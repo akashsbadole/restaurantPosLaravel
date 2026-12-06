@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\BelongsToRestaurant;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -21,6 +22,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 ])]
 class Payment extends Model
 {
+    use BelongsToRestaurant;
+
     public const STATUS_PENDING = 'pending';
 
     public const STATUS_CAPTURED = 'captured';

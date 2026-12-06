@@ -49,6 +49,8 @@
             </header>
 
             <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+                {{ $header ?? '' }}
+
                 {{ $slot }}
             </main>
             <footer class="mt-auto border-t border-slate-200 bg-white px-4 py-3 text-xs text-slate-500 sm:px-6 lg:px-8 print:hidden">

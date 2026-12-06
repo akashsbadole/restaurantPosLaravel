@@ -7,6 +7,7 @@ use App\Services\Billing\FakeGateway;
 use App\Services\Billing\PaytmGateway;
 use App\Services\Billing\RazorpayGateway;
 use App\Support\CurrentRestaurant;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -34,6 +35,35 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        View::composer('layouts.admin', function ($view): void {
+            if (! request()->routeIs('admin.*')) {
+                $view->with('trialBanner', null);
+
+                return;
+            }
+
+            $restaurant = rescue(
+                fn () => app(CurrentRestaurant::class)->restaurant(),
+                null,
+                report: false,
+            );
+
+            if ($restaurant === null) {
+                $view->with('trialBanner', null);
+
+                return;
+            }
+
+            $subscription = $restaurant->subscriptions()->latest('id')->first();
+            $daysLeft = $subscription?->trialDaysLeft();
+
+            $state = match (true) {
+                $subscription?->isTrialing() && $daysLeft !== null && $daysLeft <= 7 => 'active',
+                $subscription?->isTrialExpired() === true => 'expired',
+                default => null,
+            };
+
+            $view->with('trialBanner', $state !== null ? ['state' => $state, 'daysLeft' => $daysLeft] : null);
+        });
     }
 }
