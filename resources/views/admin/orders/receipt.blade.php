@@ -136,13 +136,13 @@
             @endif
             @if($order->tax_regime === 'gst_intra' || $order->tax_regime === 'gst_inter')
                 @if($order->cgst_paise > 0)
-                    <tr><td class="muted">{{ __('CGST') }} @{{ number_format(($order->cgst_paise * 100 / $order->subtotal_paise), 2) }}%</td><td class="text-end muted">{{ number_format($order->cgst_paise / 100, 2) }}</td></tr>
+                    <tr><td class="muted">{{ __('CGST') }} {{ number_format(($order->cgst_paise * 100 / $order->subtotal_paise), 2) }}%</td><td class="text-end muted">{{ number_format($order->cgst_paise / 100, 2) }}</td></tr>
                 @endif
                 @if($order->sgst_paise > 0)
-                    <tr><td class="muted">{{ __('SGST') }} @{{ number_format(($order->sgst_paise * 100 / $order->subtotal_paise), 2) }}%</td><td class="text-end muted">{{ number_format($order->sgst_paise / 100, 2) }}</td></tr>
+                    <tr><td class="muted">{{ __('SGST') }} {{ number_format(($order->sgst_paise * 100 / $order->subtotal_paise), 2) }}%</td><td class="text-end muted">{{ number_format($order->sgst_paise / 100, 2) }}</td></tr>
                 @endif
                 @if($order->igst_paise > 0)
-                    <tr><td class="muted">{{ __('IGST') }} @{{ number_format(($order->igst_paise * 100 / $order->subtotal_paise), 2) }}%</td><td class="text-end muted">{{ number_format($order->igst_paise / 100, 2) }}</td></tr>
+                    <tr><td class="muted">{{ __('IGST') }} {{ number_format(($order->igst_paise * 100 / $order->subtotal_paise), 2) }}%</td><td class="text-end muted">{{ number_format($order->igst_paise / 100, 2) }}</td></tr>
                 @endif
             @endif
             <tr class="grand"><td>{{ __('TOTAL') }}</td><td class="text-end">{{ number_format($order->total_paise / 100, 2) }} {{ $order->restaurant->currency }}</td></tr>
