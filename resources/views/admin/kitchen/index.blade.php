@@ -64,7 +64,6 @@
                                             <span> · <span class="font-semibold" :class="order.is_overdue ? 'text-red-600' : (order.elapsed_seconds >= 480 ? 'text-amber-600' : 'text-slate-400')" x-text="formatElapsed(order)"></span></span>
                                         </div>
                                     </div>
-                                    </div>
                                     <span class="rounded-full px-2 py-0.5 text-[11px] font-semibold" :class="order.badge_class" x-text="order.status_label"></span>
                                 </div>
 
@@ -74,7 +73,9 @@
                                             <span>
                                                 <span class="font-semibold" x-text="line.qty + 'x'"></span>
                                                 <span x-text="line.name"></span>
-                                                <span x-if="line.notes" class="text-xs text-slate-400" x-text="'(' + line.notes + ')'"></span>
+                                                <template x-if="line.notes">
+                                                    <span class="text-xs text-slate-400" x-text="'(' + line.notes + ')'"></span>
+                                                </template>
                                             </span>
                                         </li>
                                     </template>
@@ -89,7 +90,7 @@
                             :class="next.is_cancel
                                 ? 'glass-btn !py-1 text-[11px] text-red-600 ring-1 ring-red-200 bg-red-50'
                                 : 'glass-btn glass-btn-primary !py-1 text-[11px]'">
-                        <span x-text="next.is_cancel ? @json(__('Cancel')) : next.label"></span>
+                                        <span x-text="next.is_cancel ? @js(__('Cancel')) : next.label"></span>
                     </button>
                 </form>
             </template>
@@ -165,7 +166,7 @@
                                             :class="next.is_cancel
                                                 ? 'glass-btn !py-1.5 text-sm text-red-600 ring-1 ring-red-200 bg-red-50'
                                                 : 'glass-btn glass-btn-primary !py-1.5 text-sm'">
-                                        <span x-text="next.is_cancel ? @json(__('Cancel')) : next.label"></span>
+                        <span x-text="next.is_cancel ? @js(__('Cancel')) : next.label"></span>
                                     </button>
                                 </form>
                             </template>

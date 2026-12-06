@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\BackupController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DiningTableController;
@@ -36,6 +37,8 @@ Route::middleware(['auth', 'restaurant.member', 'branch'])->group(function () {
         Route::delete('/admin/users/{userId}', [UserController::class, 'destroy'])->name('admin.users.destroy');
 
         Route::get('/admin/customers', [CustomerController::class, 'index'])->name('admin.customers.index');
+        Route::get('/admin/customers/export', [CustomerController::class, 'export'])->name('admin.customers.export');
+        Route::post('/admin/customers/import', [CustomerController::class, 'import'])->name('admin.customers.import');
         Route::post('/admin/customers', [CustomerController::class, 'store'])->name('admin.customers.store');
         Route::put('/admin/customers/{customerId}', [CustomerController::class, 'update'])->name('admin.customers.update');
         Route::get('/admin/customers/{customerId}', [CustomerController::class, 'show'])->name('admin.customers.show');
@@ -57,6 +60,10 @@ Route::middleware(['auth', 'restaurant.member', 'branch'])->group(function () {
         Route::post('/admin/purchases', [ExpensePurchaseController::class, 'storePurchase'])->name('admin.purchases.store');
         Route::get('/admin/audit-logs', [AuditLogController::class, 'index'])->name('admin.audit-logs.index');
 
+        Route::get('/admin/backups', [BackupController::class, 'index'])->name('admin.backups.index');
+        Route::post('/admin/backups', [BackupController::class, 'create'])->name('admin.backups.create');
+        Route::get('/admin/backups/{filename}/download', [BackupController::class, 'download'])->name('admin.backups.download');
+
         Route::get('/admin/inventory/raw', [RawIngredientController::class, 'index'])->name('admin.raw.index');
         Route::post('/admin/inventory/raw', [RawIngredientController::class, 'store'])->name('admin.raw.store');
         Route::put('/admin/inventory/raw/{ingredientId}', [RawIngredientController::class, 'update'])->name('admin.raw.update');
@@ -73,6 +80,8 @@ Route::middleware(['auth', 'restaurant.member', 'branch'])->group(function () {
         Route::post('/admin/menu/items', [MenuController::class, 'storeItem'])
             ->middleware('plan-limit:menu_items')
             ->name('admin.menu.items.store');
+        Route::get('/admin/menu/items/export', [MenuController::class, 'exportItems'])->name('admin.menu.items.export');
+        Route::post('/admin/menu/items/import', [MenuController::class, 'importItems'])->name('admin.menu.items.import');
         Route::put('/admin/menu/items/{itemId}', [MenuController::class, 'updateItem'])->name('admin.menu.items.update');
         Route::delete('/admin/menu/items/{itemId}', [MenuController::class, 'destroyItem'])->name('admin.menu.items.destroy');
         Route::post('/admin/menu/items/{itemId}/toggle/{field}', [MenuController::class, 'toggleItem'])->name('admin.menu.items.toggle');

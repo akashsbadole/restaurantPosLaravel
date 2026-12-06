@@ -50,7 +50,7 @@ class OrderAdvancedTest extends TestCase
 
         return $restaurant->diningTables()->create(array_merge([
             'branch_id' => $branch?->id,
-            'name' => fake()->word(),
+            'name' => fake()->unique()->word(),
             'capacity' => fake()->numberBetween(2, 10),
             'is_active' => true,
         ], $attributes));

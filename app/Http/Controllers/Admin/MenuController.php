@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class MenuController extends Controller
 {
@@ -31,6 +32,94 @@ class MenuController extends Controller
             'modifierGroups' => $restaurant->modifierGroups()->with('options')->get(),
             'itemsWithGroups' => $restaurant->menuItems()->with('modifierGroups')->get(),
         ]);
+    }
+
+    public function exportItems(): StreamedResponse
+    {
+        $restaurant = $this->current->restaurant();
+        $filename = 'menu-items-'.$restaurant->id.'-'.now()->format('Ymd-His').'.csv';
+
+        $items = $restaurant->menuItems()->with('category')->latest('id')->get();
+        $categories = $restaurant->menuCategories()->pluck('name', 'id');
+
+        return response()->streamDownload(function () use ($items, $categories) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['Name', 'Description', 'Price', 'Category', 'Available', 'Sold Out']);
+            foreach ($items as $item) {
+                fputcsv($out, [
+                    $item->name,
+                    $item->description,
+                    $item->price_paise / 100,
+                    $item->category_id ? ($categories[$item->category_id] ?? '') : '',
+                    $item->is_available ? '1' : '0',
+                    $item->is_sold_out ? '1' : '0',
+                ]);
+            }
+            fclose($out);
+        }, $filename, ['Content-Type' => 'text/csv']);
+    }
+
+    public function importItems(Request $request): JsonResponse|RedirectResponse
+    {
+        $restaurant = $this->current->restaurant();
+        $request->validate([
+            'file' => ['required', 'file', 'mimes:csv,txt'],
+        ]);
+
+        $handle = fopen($request->file('file')->getRealPath(), 'r');
+        if ($handle === false) {
+            return back()->with('error', __('Could not read the uploaded file.'));
+        }
+
+        $header = fgetcsv($handle);
+        if ($header === false) {
+            fclose($handle);
+
+            return back()->with('error', __('The uploaded file is empty.'));
+        }
+
+        $categoryMap = $restaurant->menuCategories()->pluck('id', 'name');
+        $sortOrder = (int) $restaurant->menuItems()->max('sort_order');
+        $imported = 0;
+        $skipped = 0;
+
+        while (($row = fgetcsv($handle)) !== false) {
+            if (count(array_filter($row, fn ($v) => trim((string) $v) !== '')) === 0) {
+                continue;
+            }
+
+            $name = trim((string) ($row[0] ?? ''));
+            $price = trim((string) ($row[2] ?? ''));
+
+            if ($name === '' || $price === '' || ! is_numeric($price)) {
+                $skipped++;
+
+                continue;
+            }
+
+            $categoryName = trim((string) ($row[3] ?? ''));
+            $categoryId = $categoryName !== '' ? $categoryMap[$categoryName] ?? null : null;
+
+            $restaurant->menuItems()->create([
+                'name' => $name,
+                'description' => trim((string) ($row[1] ?? '')) ?: null,
+                'price_paise' => (int) round(((float) $price) * 100),
+                'category_id' => $categoryId,
+                'is_available' => ! in_array(trim((string) ($row[4] ?? '1')), ['0', 'false', 'no'], true),
+                'is_sold_out' => in_array(trim((string) ($row[5] ?? '0')), ['1', 'true', 'yes'], true),
+                'sort_order' => ++$sortOrder,
+            ]);
+            $imported++;
+        }
+        fclose($handle);
+
+        $message = __(':count menu items imported, :skipped skipped.', ['count' => $imported, 'skipped' => $skipped]);
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => $message, 'imported' => $imported, 'skipped' => $skipped]);
+        }
+
+        return back()->with('status', $message);
     }
 
     public function storeCategory(Request $request): JsonResponse|RedirectResponse

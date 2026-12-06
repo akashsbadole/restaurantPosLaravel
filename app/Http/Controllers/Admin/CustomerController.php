@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class CustomerController extends Controller
 {
@@ -100,5 +101,88 @@ class CustomerController extends Controller
             'restaurant' => $restaurant,
             'customer' => $customer,
         ]);
+    }
+
+    public function export(): StreamedResponse
+    {
+        $restaurant = $this->current->restaurant();
+        $filename = 'customers-'.$restaurant->id.'-'.now()->format('Ymd-His').'.csv';
+
+        $customers = $restaurant->customers()->latest('id')->get();
+
+        return response()->streamDownload(function () use ($customers) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['Name', 'Phone', 'Email', 'Address', 'Notes', 'Loyalty Points', 'Total Spent', 'Visits']);
+            foreach ($customers as $customer) {
+                fputcsv($out, [
+                    $customer->name,
+                    $customer->phone,
+                    $customer->email,
+                    $customer->address,
+                    $customer->notes,
+                    $customer->loyalty_points,
+                    $customer->total_spent_paise / 100,
+                    $customer->visits,
+                ]);
+            }
+            fclose($out);
+        }, $filename, ['Content-Type' => 'text/csv']);
+    }
+
+    public function import(Request $request): JsonResponse|RedirectResponse
+    {
+        $restaurant = $this->current->restaurant();
+        $request->validate([
+            'file' => ['required', 'file', 'mimes:csv,txt'],
+        ]);
+
+        $path = $request->file('file')->getRealPath();
+        $handle = fopen($path, 'r');
+        if ($handle === false) {
+            return back()->with('status', __('Could not read the uploaded file.'));
+        }
+
+        $header = fgetcsv($handle);
+        if ($header === false) {
+            fclose($handle);
+
+            return back()->with('status', __('The uploaded file is empty.'));
+        }
+
+        $imported = 0;
+        $skipped = 0;
+        while (($row = fgetcsv($handle)) !== false) {
+            if (count(array_filter($row, fn ($v) => trim((string) $v) !== '')) === 0) {
+                continue;
+            }
+
+            $data = [
+                'name' => trim((string) ($row[0] ?? '')),
+                'phone' => trim((string) ($row[1] ?? '')) ?: null,
+                'email' => trim((string) ($row[2] ?? '')) ?: null,
+                'address' => trim((string) ($row[3] ?? '')) ?: null,
+                'notes' => trim((string) ($row[4] ?? '')) ?: null,
+            ];
+
+            if ($data['name'] === '') {
+                $skipped++;
+
+                continue;
+            }
+
+            $restaurant->customers()->create($data + ['created_by' => $this->current->user()?->id]);
+            $imported++;
+        }
+        fclose($handle);
+
+        AuditLog::record('customer.imported', null, 'Customers imported', null, ['imported' => $imported, 'skipped' => $skipped]);
+
+        $message = __(':count customers imported, :skipped skipped.', ['count' => $imported, 'skipped' => $skipped]);
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => $message, 'imported' => $imported, 'skipped' => $skipped]);
+        }
+
+        return back()->with('status', $message);
     }
 }

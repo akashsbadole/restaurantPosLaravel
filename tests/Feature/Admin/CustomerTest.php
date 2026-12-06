@@ -5,6 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Models\Restaurant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Tests\Support\InteractsWithRestaurants;
 use Tests\TestCase;
 
@@ -152,5 +153,58 @@ class CustomerTest extends TestCase
             ->get(route('admin.customers.show', $customer))
             ->assertOk()
             ->assertSee('Loyal Customer');
+    }
+
+    public function test_owner_can_export_customers_csv(): void
+    {
+        [$owner, $restaurant] = $this->setupOwner();
+        $restaurant->customers()->create(['name' => 'Export Me', 'phone' => '9990001111']);
+
+        $response = $this->actingAsMember($owner, $restaurant)
+            ->get(route('admin.customers.export'))
+            ->assertOk()
+            ->assertHeader('content-type', 'text/csv; charset=UTF-8');
+
+        $response->streamedContent();
+    }
+
+    public function test_owner_can_import_customers_csv(): void
+    {
+        [$owner, $restaurant] = $this->setupOwner();
+
+        $csv = "Name,Phone,Email\nImported One,1112223333,one@example.com\nImported Two,4445556666,two@example.com\n";
+        $file = UploadedFile::fake()->createWithContent('customers.csv', $csv);
+
+        $this->actingAsMember($owner, $restaurant)
+            ->post(route('admin.customers.import'), ['file' => $file])
+            ->assertRedirect()
+            ->assertSessionHas('status');
+
+        $this->assertDatabaseHas('customers', ['restaurant_id' => $restaurant->id, 'name' => 'Imported One']);
+        $this->assertDatabaseHas('customers', ['restaurant_id' => $restaurant->id, 'name' => 'Imported Two']);
+    }
+
+    public function test_import_skips_rows_without_name(): void
+    {
+        [$owner, $restaurant] = $this->setupOwner();
+
+        $csv = "Name,Phone\n,1112223333\nValid,4445556666\n";
+        $file = UploadedFile::fake()->createWithContent('customers.csv', $csv);
+
+        $this->actingAsMember($owner, $restaurant)
+            ->post(route('admin.customers.import'), ['file' => $file])
+            ->assertSessionHas('status');
+
+        $this->assertDatabaseHas('customers', ['restaurant_id' => $restaurant->id, 'name' => 'Valid']);
+        $this->assertDatabaseMissing('customers', ['restaurant_id' => $restaurant->id, 'phone' => '1112223333']);
+    }
+
+    public function test_import_requires_file(): void
+    {
+        [$owner, $restaurant] = $this->setupOwner();
+
+        $this->actingAsMember($owner, $restaurant)
+            ->post(route('admin.customers.import'))
+            ->assertSessionHasErrors('file');
     }
 }

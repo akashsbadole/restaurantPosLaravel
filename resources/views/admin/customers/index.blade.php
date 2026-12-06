@@ -34,10 +34,20 @@
         </div>
 
         <div class="glass-card overflow-x-auto p-6">
-            <form method="GET" class="mb-4 flex gap-2">
-                <x-text-input name="q" placeholder="{{ __('Search name or phone') }}" class="glass-input" :value="request('q')" />
-                <x-primary-button>{{ __('Search') }}</x-primary-button>
-            </form>
+            <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+                <form method="GET" class="flex gap-2">
+                    <x-text-input name="q" placeholder="{{ __('Search name or phone') }}" class="glass-input" :value="request('q')" />
+                    <x-primary-button>{{ __('Search') }}</x-primary-button>
+                </form>
+                <div class="flex flex-wrap items-end gap-2">
+                    <a href="{{ route('admin.customers.export') }}" class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest shadow-sm hover:bg-gray-50">{{ __('Export CSV') }}</a>
+                    <form method="POST" action="{{ route('admin.customers.import') }}" enctype="multipart/form-data" class="flex items-end gap-2">
+                        @csrf
+                        <input type="file" name="file" accept=".csv,text/csv" required class="glass-input text-xs" />
+                        <x-primary-button>{{ __('Import CSV') }}</x-primary-button>
+                    </form>
+                </div>
+            </div>
 
             <table class="glass-table mt-2 w-full min-w-[640px] text-sm border border-blue-500 rounded-md">
                 <thead>

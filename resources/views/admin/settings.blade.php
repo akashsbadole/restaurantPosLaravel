@@ -150,5 +150,11 @@
                 <x-primary-button>{{ __('Save settings') }}</x-primary-button>
             </div>
         </form>
+
+        <div class="glass-card max-w-3xl p-6">
+            <h2 class="font-bold text-black">{{ __('Database backups') }}</h2>
+            <p class="mt-1 text-sm text-slate-500">{{ __('Create and download a snapshot of your restaurant data.') }}</p>
+            <a href="{{ route('admin.backups.index') }}" class="glass-btn glass-btn-blue mt-4 inline-flex !py-1.5 text-xs">{{ __('Manage backups') }}</a>
+        </div>
     </div>
 </x-admin-layout>

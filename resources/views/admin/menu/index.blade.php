@@ -87,6 +87,23 @@
 
                     <div class="glass-card p-5" x-data="{ open: false }">
                         <button type="button" @click="open = ! open" class="flex w-full items-center justify-between font-bold text-black">
+                            {{ __('Import / export items') }}
+                            <span class="text-brand-600" x-text="open ? '-' : '+'"></span>
+                        </button>
+                        <div x-show="open" x-cloak class="mt-4 space-y-3">
+                            <a href="{{ route('admin.menu.items.export') }}" class="glass-btn glass-btn-blue w-full justify-center !py-1.5 text-xs">{{ __('Export items CSV') }}</a>
+                            <form method="POST" action="{{ route('admin.menu.items.import') }}" enctype="multipart/form-data" class="space-y-2"
+                                  @submit.prevent="submit($event, '{{ route('admin.menu.items.import') }}')">
+                                @csrf
+                                <input type="file" name="file" accept=".csv,text/csv" required class="block w-full text-xs text-slate-600 file:mr-2 file:rounded file:border-0 file:bg-brand-50 file:px-2 file:py-1 file:text-xs file:font-semibold file:text-brand-700" />
+                                <p class="text-[10px] text-slate-400">{{ __('Columns: Name, Description, Price, Category, Available, Sold Out') }}</p>
+                                <x-primary-button class="w-full justify-center !py-1.5 text-xs">{{ __('Import items CSV') }}</x-primary-button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-5" x-data="{ open: false }">
+                        <button type="button" @click="open = ! open" class="flex w-full items-center justify-between font-bold text-black">
                             {{ __('Modifier groups') }}
                             <span class="text-brand-600" x-text="open ? '-' : '+'"></span>
                         </button>
