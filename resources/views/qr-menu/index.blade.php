@@ -8,7 +8,7 @@
 </head>
 <body class="text-slate-900 antialiased" style="background: #ffffff;">
     <div class="flex min-h-screen">
-        <div x-data="{ sidebarOpen: false }" class="fixed inset-0 z-40 lg:hidden" :class="sidebarOpen ? '' : 'hidden'">
+        <div x-data="{ sidebarOpen: false, sidebarExpanded: true }" class="fixed inset-0 z-40 lg:hidden" :class="sidebarOpen ? '' : 'hidden'">
             <div class="absolute inset-0" @click="sidebarOpen = false"></div>
             <aside class="relative h-full w-64 p-4 text-slate-800">
                 @include('layouts.sidebar')

@@ -1,5 +1,14 @@
-const CACHE = 'appixen-shell-v1';
+const CACHE = 'appixen-shell-v2';
 const SHELL = ['/', '/manifest.webmanifest', '/icon.svg'];
+
+// Only these path prefixes are safe to cache-first. Everything else
+// (API/poll endpoints, dynamic pages) must always hit the network so the
+// UI never shows stale data (e.g. the kitchen board re-showing served orders).
+const STATIC_PREFIXES = ['/build/', '/js/', '/css/', '/images/', '/icons/', '/storage/menu-items/'];
+
+function isStaticAsset(url) {
+    return STATIC_PREFIXES.some((prefix) => url.pathname.startsWith(prefix));
+}
 
 self.addEventListener('install', (event) => {
     event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -33,12 +42,18 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Cache-first for static assets.
-    event.respondWith(
-        caches.match(req).then((hit) => hit || fetch(req).then((res) => {
-            const copy = res.clone();
-            caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
-            return res;
-        }))
-    );
+    // Cache-first ONLY for static assets. Dynamic/API requests always go to the
+    // network and are never written to the cache.
+    if (isStaticAsset(url)) {
+        event.respondWith(
+            caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+                const copy = res.clone();
+                caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
+                return res;
+            }))
+        );
+        return;
+    }
+
+    // Default: pass through to the network without caching.
 });

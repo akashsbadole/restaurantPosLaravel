@@ -203,6 +203,7 @@
                     this.refresh();
                     this.pollTimer = setInterval(() => this.refresh(), 2000);
                     this.tickTimer = setInterval(() => {
+                        if (this.draggedOrder) return;
                         this.orders = this.orders.map(o => ({...o, elapsed_seconds: (o.elapsed_seconds || 0) + 1}));
                     }, 1000);
                     document.addEventListener('visibilitychange', () => { if (!document.hidden) this.refresh(); });
@@ -301,9 +302,11 @@
                 },
 
                 async refresh() {
+                    if (this.draggedOrder) return;
                     try {
                         const response = await fetch(@json(route('admin.kitchen.orders')), {
                             headers: { 'Accept': 'application/json' },
+                            cache: 'no-store',
                         });
                         if (!response.ok) throw new Error('bad status');
                         const data = await response.json();

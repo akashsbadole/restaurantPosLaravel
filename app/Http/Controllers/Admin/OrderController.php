@@ -82,6 +82,19 @@ class OrderController extends Controller
         $order = $this->current->restaurant()->orders()->with('items')->findOrFail($orderId);
         $next = OrderStatus::from($validated['status']);
 
+        if ($order->status === $next) {
+            $message = __('Order :code is already :status.', [
+                'code' => $order->code,
+                'status' => $next->label(),
+            ]);
+
+            if ($request->expectsJson()) {
+                return response()->json(['status' => $message]);
+            }
+
+            return back()->with('status', $message);
+        }
+
         if (! $order->status->canTransitionTo($next)) {
             $message = __('Cannot move order from :from to :to.', [
                 'from' => $order->status->label(),

@@ -291,6 +291,40 @@ class OrderAdvancedTest extends TestCase
             ->assertSessionHas('error');
     }
 
+    public function test_same_status_transition_is_idempotent(): void
+    {
+        [$owner, $restaurant] = $this->setupOwner();
+        $order = $this->createOrder($restaurant, $owner, ['status' => OrderStatus::Served]);
+
+        $this->actingAsMember($owner, $restaurant)
+            ->post(route('admin.orders.status', $order->id), [
+                'status' => OrderStatus::Served->value,
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('status')
+            ->assertSessionMissing('error');
+
+        $this->assertDatabaseHas('orders', [
+            'id' => $order->id,
+            'status' => OrderStatus::Served->value,
+        ]);
+    }
+
+    public function test_same_status_transition_returns_json_success(): void
+    {
+        [$owner, $restaurant] = $this->setupOwner();
+        $order = $this->createOrder($restaurant, $owner, ['status' => OrderStatus::Served]);
+
+        $this->actingAsMember($owner, $restaurant)
+            ->postJson(route('admin.orders.status', $order->id), [
+                'status' => OrderStatus::Served->value,
+            ])
+            ->assertOk()
+            ->assertJsonPath('status', function ($value) {
+                return is_string($value);
+            });
+    }
+
     public function test_owner_can_settle_order_payment(): void
     {
         [$owner, $restaurant] = $this->setupOwner();
