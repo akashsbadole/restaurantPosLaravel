@@ -37,6 +37,8 @@
                 <div class="min-w-0">{{ $slot }}</div>
 
                 <div class="mt-8 pt-6 border-t border-[#e5e5e9] flex justify-center gap-5 text-xs text-[#888888]">
+                    <a href="{{ route('locale.switch', ['locale' => app()->getLocale() === 'mr' ? 'en' : 'mr']) }}"
+                        class="whitespace-nowrap hover:underline hover:text-[#0a84ff]">{{ app()->getLocale() === 'mr' ? 'मराठी' : 'English' }}</a>
                     <a href="{{ route('legal.privacy') }}"
                         class="whitespace-nowrap hover:underline hover:text-[#0a84ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a84ff]">Privacy</a>
                     <a href="{{ route('legal.terms') }}"

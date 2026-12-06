@@ -46,6 +46,7 @@
                 </div>
 
                 <div class="flex items-center gap-2">
+                    <a href="{{ route('locale.switch', ['locale' => app()->getLocale() === 'mr' ? 'en' : 'mr']) }}" class="text-sm text-blue-500 hover:text-blue-600 p-2 border border-blue-500 rounded-md" title="{{ __('Language') }}">{{ app()->getLocale() === 'mr' ? 'English' : 'मराठी' }}</a>
                     <a href="{{ route('dashboard') }}" class="text-sm text-blue-500 hover:text-blue-600 p-2 border border-blue-500 rounded-md">{{ __('Back to app') }}</a>
 
                     @php($unreadNotifications = Auth::user()->unreadNotifications()->latest()->limit(8)->get())

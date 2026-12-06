@@ -31,7 +31,7 @@
         </div>
 
         <div class="grid gap-6 lg:grid-cols-2">
-            <div class="glass-card p-6">
+            <div class="glass-card p-6 border border-slate-200 rounded-xl">
                 <h2 class="font-bold text-black">{{ __('Setup checklist') }}</h2>
                 <ul class="mt-4 space-y-3">
                     @foreach ($setupChecklist as $item)
@@ -54,7 +54,7 @@
                 </ul>
             </div>
 
-            <div class="glass-card p-6">
+            <div class="glass-card p-6 border border-slate-200 rounded-xl">
                 <h2 class="font-bold text-black">{{ __('Quick actions') }}</h2>
                 <div class="mt-4 grid grid-cols-2 gap-3">
                     <a href="{{ route('admin.menu.index') }}" class="glass-btn glass-btn-blue">{{ __('Menu') }}</a>

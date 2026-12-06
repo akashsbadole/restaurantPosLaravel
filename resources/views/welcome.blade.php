@@ -165,6 +165,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </nav>
 
         <div class="flex items-center gap-gutter-md">
+          <a href="{{ route('locale.switch', ['locale' => app()->getLocale() === 'mr' ? 'en' : 'mr']) }}" class="font-label text-label-lg text-light-on-surface hover:text-light-primary px-gutter-sm py-gutter-xs" data-design-text-token="label-lg">{{ app()->getLocale() === 'mr' ? 'मराठी' : 'English' }}</a>
           <a href="{{ route('login') }}" class="hidden sm:inline-flex font-label text-label-lg text-light-on-surface hover:text-light-primary px-gutter-sm py-gutter-xs" data-design-text-token="label-lg">Sign in</a>
           <!-- COMPONENT: button-primary -->
           <a href="{{ route('register') }}" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-5 py-3 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
