@@ -17,9 +17,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class OrderController extends Controller
 {
@@ -410,10 +410,9 @@ class OrderController extends Controller
             $discount = min((int) ($validated['discount_paise'] ?? $order->discount_paise), $subtotal);
             $taxable = $subtotal - $discount;
             $taxRate = (float) ($restaurant->setting('tax_rate') ?? 0);
-            $rateInt = (int) $taxRate;
             $regime = TaxCalculator::getRegimeForRestaurant($restaurant);
             $inclusive = $restaurant->tax_mode === 'inclusive';
-            $break = app(TaxCalculator::class)->calculate($taxable, $rateInt, $regime, $inclusive);
+            $break = app(TaxCalculator::class)->calculate($taxable, $taxRate, $regime, $inclusive);
             $tax = $break['total_tax'];
             $total = $inclusive ? $taxable : ($taxable + $tax);
 
@@ -421,6 +420,7 @@ class OrderController extends Controller
                 'subtotal_paise' => $subtotal,
                 'discount_paise' => $discount,
                 'tax_paise' => $tax,
+                'tax_rate' => $taxRate,
                 'total_paise' => $total,
                 'tax_regime' => $regime,
                 'cgst_paise' => $break['cgst'],
@@ -458,6 +458,7 @@ class OrderController extends Controller
         $restaurant = $order->restaurant;
 
         $upiQrSvg = '';
+        $waText = '';
         if ($restaurant->setting('upi_id')) {
             $upiAmount = number_format($order->total_paise / 100, 2);
             $upiQrUrl = 'upi://pay?pa='.urlencode($restaurant->setting('upi_id'))
@@ -472,11 +473,15 @@ class OrderController extends Controller
                 ->generate($upiQrUrl);
             $upiQrSvg = '<img src="data:image/svg+xml;base64,'.base64_encode((string) $qrCode).'" style="width:140px;height:140px;" alt="UPI QR">';
         }
+        if ($restaurant->setting('whatsapp_number')) {
+            $waText = $restaurant->name.' - '.$order->code.' - '.__('Total').' '.$order->restaurant->currency.' '.number_format($order->total_paise / 100, 2);
+        }
 
         return view('admin.orders.receipt', [
             'order' => $order,
             'restaurant' => $restaurant,
             'upiQrSvg' => $upiQrSvg,
+            'waText' => $waText,
         ]);
     }
 

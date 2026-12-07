@@ -10,9 +10,9 @@
         .receipt { width: 100%; max-width: 320px; margin: 0 auto; padding: 8px; }
         @media print {
             .no-print { display: none !important; }
-            .receipt { padding: 0; max-width: 100%; width: 100%; }
+            .receipt { padding: 4mm; max-width: 100%; width: 100%; }
             body { background: #fff; }
-            @page { margin: 0; size: auto; }
+            @page { margin: 3mm; size: auto; }
         }
         /* Thermal printer: 58mm ~ 320px at 203 DPI, 80mm ~ 440px */
         @media print and (max-width: 350px) {
@@ -60,7 +60,6 @@
         <button type="button" onclick="window.print()" class="btn btn-primary">{{ __('Print receipt') }}</button>
         <a href="{{ route('admin.orders.receipt.pdf', $order) }}" target="_blank" class="btn">{{ __('Open PDF') }}</a>
         @if($restaurant->setting('whatsapp_number'))
-            @php($waText = $restaurant->name . ' - ' . $order->code . ' - ' . __('Total') . ' ' . $order->restaurant->currency . ' ' . number_format($order->total_paise / 100, 2))
             <a href="{{ \App\Support\WhatsApp::link($restaurant->setting('whatsapp_number'), $waText) }}" target="_blank" rel="noopener" class="btn">{{ __('WhatsApp') }}</a>
         @endif
         <a href="{{ route('admin.orders.show', $order) }}" class="btn">{{ __('Back to order') }}</a>
@@ -135,14 +134,20 @@
                 <tr><td>{{ __('Tax') }}</td><td class="text-end">{{ number_format($order->tax_paise / 100, 2) }}</td></tr>
             @endif
             @if($order->tax_regime === 'gst_intra' || $order->tax_regime === 'gst_inter')
+                @php
+                    $taxableBase = $order->subtotal_paise - $order->discount_paise;
+                    $cgstRate = $order->tax_rate !== null ? $order->tax_rate / 2 : ($taxableBase > 0 ? $order->cgst_paise * 100 / $taxableBase : 0);
+                    $sgstRate = $order->tax_rate !== null ? $order->tax_rate / 2 : ($taxableBase > 0 ? $order->sgst_paise * 100 / $taxableBase : 0);
+                    $igstRate = $order->tax_rate !== null ? $order->tax_rate : ($taxableBase > 0 ? $order->igst_paise * 100 / $taxableBase : 0);
+                @endphp
                 @if($order->cgst_paise > 0)
-                    <tr><td class="muted">{{ __('CGST') }} {{ number_format(($order->cgst_paise * 100 / $order->subtotal_paise), 2) }}%</td><td class="text-end muted">{{ number_format($order->cgst_paise / 100, 2) }}</td></tr>
+                    <tr><td class="muted">{{ __('CGST') }} {{ number_format($cgstRate, 2) }}%</td><td class="text-end muted">{{ number_format($order->cgst_paise / 100, 2) }}</td></tr>
                 @endif
                 @if($order->sgst_paise > 0)
-                    <tr><td class="muted">{{ __('SGST') }} {{ number_format(($order->sgst_paise * 100 / $order->subtotal_paise), 2) }}%</td><td class="text-end muted">{{ number_format($order->sgst_paise / 100, 2) }}</td></tr>
+                    <tr><td class="muted">{{ __('SGST') }} {{ number_format($sgstRate, 2) }}%</td><td class="text-end muted">{{ number_format($order->sgst_paise / 100, 2) }}</td></tr>
                 @endif
                 @if($order->igst_paise > 0)
-                    <tr><td class="muted">{{ __('IGST') }} {{ number_format(($order->igst_paise * 100 / $order->subtotal_paise), 2) }}%</td><td class="text-end muted">{{ number_format($order->igst_paise / 100, 2) }}</td></tr>
+                    <tr><td class="muted">{{ __('IGST') }} {{ number_format($igstRate, 2) }}%</td><td class="text-end muted">{{ number_format($order->igst_paise / 100, 2) }}</td></tr>
                 @endif
             @endif
             <tr class="grand"><td>{{ __('TOTAL') }}</td><td class="text-end">{{ number_format($order->total_paise / 100, 2) }} {{ $order->restaurant->currency }}</td></tr>

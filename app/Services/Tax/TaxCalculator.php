@@ -10,11 +10,11 @@ class TaxCalculator
      * Calculate GST/VAT breakdown for an order.
      *
      * @param  int  $subtotalPaise  Subtotal amount in paise (tax-exclusive)
-     * @param  int  $taxRatePercent  Tax rate percentage (e.g., 18 for 18%)
+     * @param  float  $taxRatePercent  Tax rate percentage (e.g., 18.5 for 18.5%)
      * @param  string  $taxRegime  One of: 'gst_intra', 'gst_inter', 'vat', 'none'
      * @return array ['cgst' => int, 'sgst' => int, 'igst' => int, 'vat' => int, 'total_tax' => int]
      */
-    public function calculate(int $subtotalPaise, int $taxRatePercent, string $taxRegime, bool $inclusive = false): array
+    public function calculate(int $subtotalPaise, float $taxRatePercent, string $taxRegime, bool $inclusive = false): array
     {
         $cgst = 0;
         $sgst = 0;
@@ -142,12 +142,12 @@ class TaxCalculator
     /**
      * Get the tax rate percentage for a restaurant.
      */
-    public static function getTaxRatePercent(Restaurant $restaurant): ?int
+    public static function getTaxRatePercent(Restaurant $restaurant): ?float
     {
         $rate = $restaurant->setting('tax_rate');
 
         if ($rate !== null) {
-            return (int) $rate;
+            return (float) $rate;
         }
 
         // Fallback to existing tax_mode-based default

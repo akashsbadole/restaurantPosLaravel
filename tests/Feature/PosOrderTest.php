@@ -92,6 +92,54 @@ class PosOrderTest extends TestCase
         $this->assertSame(33000, $order->total_paise);
     }
 
+    public function test_five_percent_gst_snapshots_rate_and_splits_legs(): void
+    {
+        [$user, $restaurant, $item] = $this->setupMenu();
+        $restaurant->update(['tax_mode' => 'exclusive']);
+        $restaurant->setSetting('tax_rate', '5');
+        $restaurant->setSetting('tax_regime', 'gst_intra');
+
+        $this->actingAsMember($user, $restaurant)->post(route('admin.pos.orders.store'), [
+            'type' => 'takeaway',
+            'discount_paise' => 5000,
+            'items' => [['menu_item_id' => $item->id, 'qty' => 1]],
+        ]);
+
+        $order = Order::sole();
+        // Subtotal 30000, discount 5000 -> taxable 25000
+        // Tax (5%) = 1250, CGST/SGST = 625 each, total = 26250
+        $this->assertSame(30000, $order->subtotal_paise);
+        $this->assertSame(5000, $order->discount_paise);
+        $this->assertSame(1250, $order->tax_paise);
+        $this->assertSame(625, $order->cgst_paise);
+        $this->assertSame(625, $order->sgst_paise);
+        $this->assertSame(26250, $order->total_paise);
+        $this->assertSame(5.0, $order->tax_rate);
+    }
+
+    public function test_tax_calculated_on_discounted_amount(): void
+    {
+        [$user, $restaurant, $item] = $this->setupMenu();
+        $restaurant->update(['tax_mode' => 'exclusive']);
+        $restaurant->setSetting('tax_rate', '10');
+
+        // Subtotal: 30000 (₹300), Discount: 5000 (₹50)
+        // Taxable: 25000 (₹250)
+        // Tax (10%): 2500 (₹25)
+        // Total: 27500 (₹275)
+        $this->actingAsMember($user, $restaurant)->post(route('admin.pos.orders.store'), [
+            'type' => 'takeaway',
+            'discount_paise' => 5000,
+            'items' => [['menu_item_id' => $item->id, 'qty' => 1]],
+        ]);
+
+        $order = Order::sole();
+        $this->assertSame(30000, $order->subtotal_paise);
+        $this->assertSame(5000, $order->discount_paise);
+        $this->assertSame(2500, $order->tax_paise);
+        $this->assertSame(27500, $order->total_paise);
+    }
+
     public function test_dine_in_requires_table_number(): void
     {
         [$user, $restaurant, $item] = $this->setupMenu();

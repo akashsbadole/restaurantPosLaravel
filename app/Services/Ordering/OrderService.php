@@ -107,10 +107,9 @@ class OrderService
             $taxable = $subtotal - $discount;
 
             $taxRate = (float) ($restaurant->setting('tax_rate') ?? 0);
-            $rateInt = (int) $taxRate;
             $regime = TaxCalculator::getRegimeForRestaurant($restaurant);
             $inclusive = $restaurant->tax_mode === 'inclusive';
-            $break = app(TaxCalculator::class)->calculate($taxable, $rateInt, $regime, $inclusive);
+            $break = app(TaxCalculator::class)->calculate($taxable, $taxRate, $regime, $inclusive);
             $tax = $break['total_tax'];
             $total = $inclusive ? $taxable : ($taxable + $tax);
             $total += (int) ($meta['extra_paise'] ?? 0);
@@ -142,6 +141,7 @@ class OrderService
                 'discount_paise' => $discount,
                 'discount_reason' => $discount > 0 ? ($meta['discount_reason'] ?? null) : null,
                 'tax_paise' => $tax,
+                'tax_rate' => $taxRate,
                 'total_paise' => $total,
                 'tax_regime' => $regime,
                 'cgst_paise' => $break['cgst'],
