@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'restaurant_id',
     'name',
     'phone',
+    'language',
     'email',
     'address',
     'notes',

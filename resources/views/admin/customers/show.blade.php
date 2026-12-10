@@ -43,6 +43,26 @@
             </form>
         </div>
 
+        @if($totalDuePaise > 0)
+            <div class="glass-card p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="font-bold text-black">{{ __('Due / Udhaar') }}</h2>
+                        <p class="text-sm text-slate-500">{{ __('Total pending across :count order(s).', ['count' => $dueOrders->count()]) }}</p>
+                    </div>
+                    <div class="text-end">
+                        <div class="font-bold text-black text-lg">₹{{ number_format($totalDuePaise / 100, 0) }}</div>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <form method="POST" action="{{ route('admin.customers.remind', $customer) }}">
+                        @csrf
+                        <x-primary-button>{{ __('Send WhatsApp reminder') }}</x-primary-button>
+                    </form>
+                </div>
+            </div>
+        @endif
+
         <div class="glass-card overflow-x-auto p-6">
             <h2 class="font-bold text-black">{{ __('Order history') }}</h2>
             <table class="glass-table mt-4 w-full min-w-[560px] text-sm border border-slate-200 rounded-xl">
@@ -62,7 +82,12 @@
                             </td>
                             <td class="px-3 py-3 text-slate-500">{{ $order->created_at?->format('d M Y H:i') }}</td>
                             <td class="px-3 py-3 text-slate-500">{{ $order->status->label() }}</td>
-                            <td class="px-3 py-3 text-end text-slate-500">₹{{ number_format($order->total_paise / 100, 0) }}</td>
+                            <td class="px-3 py-3 text-end text-slate-500">
+                                ₹{{ number_format($order->total_paise / 100, 0) }}
+                                @if($order->due_paise > 0)
+                                    <br><span class="text-xs text-orange-600 font-medium">{{ __('Due') }}: ₹{{ number_format($order->due_paise / 100, 0) }}</span>
+                                @endif
+                            </td>
                         </tr>
                     @empty
                         <tr>

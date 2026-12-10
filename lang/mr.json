@@ -653,5 +653,8 @@
     "Your email address is unverified.": "तुमचा ईमेल पत्ता पडताळला नाही.",
     "Your last order": "तुमची शेवटची ऑर्डर",
     "Your name": "तुमचे नाव",
-    "Your restaurant is suspended. Please contact support.": "तुमचे रेस्टॉरंट स्थगित आहे. कृपया सहाय्याशी संपर्क साधा."
+    "Your restaurant is suspended. Please contact support.": "तुमचे रेस्टॉरंट स्थगित आहे. कृपया सहाय्याशी संपर्क साधा.",
+    "due_payment_reminder": ":name, तुमचे ऑर्डर :orders वर :restaurant कडून :total च्या थकबाकी आहे. कृपया रक्कम लवकरच厘 करा. UPI द्वारे पे करू शकता. धन्यवाद!",
+    "Due payment reminder(s) for :count customer(s)": ":count ग्राहकांसाठी बकाया पेमेंट रिमाइंडर",
+    "₹:total pending across :count due order(s).": ":count थकबाकी ऑर्डरवर ₹:total बाकी."
 }

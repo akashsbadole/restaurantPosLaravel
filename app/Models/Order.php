@@ -48,6 +48,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'shift_id',
     'client_uuid',
     'guest_id',
+    'whatsapp_reminded_at',
 ])]
 class Order extends Model
 {
@@ -66,6 +67,7 @@ class Order extends Model
             'refund_paise' => 'integer',
             'refunded_at' => 'datetime',
             'settled_at' => 'datetime',
+            'whatsapp_reminded_at' => 'datetime',
             'cancelled_at' => 'datetime',
         ];
     }

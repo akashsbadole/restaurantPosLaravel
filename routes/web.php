@@ -15,7 +15,7 @@ Route::get('/', function () {
 });
 
 Route::get('/locale/{locale}', function (string $locale) {
-    if (in_array($locale, ['en', 'mr'], true)) {
+    if (in_array($locale, ['en', 'mr', 'hi'], true)) {
         session(['locale' => $locale]);
     }
 

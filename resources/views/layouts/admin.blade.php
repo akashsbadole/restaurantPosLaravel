@@ -46,7 +46,8 @@
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <a href="{{ route('locale.switch', ['locale' => app()->getLocale() === 'mr' ? 'en' : 'mr']) }}" class="text-sm text-blue-500 hover:text-blue-600 p-2 border border-slate-200 rounded-xl" title="{{ __('Language') }}">{{ app()->getLocale() === 'mr' ? 'English' : 'मराठी' }}</a>
+                    @php $locs = ['en'=>'English','mr'=>'मराठी','hi'=>'हिंदी']; $cur = app()->getLocale(); $next = array_values(array_keys($locs))[(array_search($cur,array_keys($locs))+1)%3]; @endphp
+                    <a href="{{ route('locale.switch', ['locale' => $next]) }}" class="text-sm text-blue-500 hover:text-blue-600 p-2 border border-slate-200 rounded-xl" title="{{ __('Language') }}">{{ $locs[$cur] }}</a>
                     <a href="{{ route('dashboard') }}" class="text-sm text-blue-500 hover:text-blue-600 p-2 border border-slate-200 rounded-xl">{{ __('Back to app') }}</a>
 
                     @php($unreadNotifications = Auth::user()->unreadNotifications()->latest()->limit(8)->get())

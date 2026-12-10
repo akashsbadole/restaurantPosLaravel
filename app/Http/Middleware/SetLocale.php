@@ -11,7 +11,7 @@ class SetLocale
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $supported = ['en', 'mr'];
+        $supported = ['en', 'mr', 'hi'];
 
         $locale = session('locale');
 

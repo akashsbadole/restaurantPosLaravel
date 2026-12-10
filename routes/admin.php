@@ -42,6 +42,7 @@ Route::middleware(['auth', 'restaurant.member', 'branch'])->group(function () {
         Route::post('/admin/customers', [CustomerController::class, 'store'])->name('admin.customers.store');
         Route::put('/admin/customers/{customerId}', [CustomerController::class, 'update'])->name('admin.customers.update');
         Route::get('/admin/customers/{customerId}', [CustomerController::class, 'show'])->name('admin.customers.show');
+        Route::post('/admin/customers/{customerId}/remind', [CustomerController::class, 'remind'])->name('admin.customers.remind');
 
         Route::get('/admin/tables', [DiningTableController::class, 'index'])->name('admin.tables.index');
         Route::get('/admin/tables/floor', [TableController::class, 'floor'])->name('admin.tables.floor');
